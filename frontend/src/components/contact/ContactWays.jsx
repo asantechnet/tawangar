@@ -15,7 +15,7 @@ export default function ContactWays() {
   ];
 
   return <section className="px-4 pb-20 pt-12 sm:px-6 lg:px-8 lg:pb-28 lg:pt-20" aria-labelledby="contact-ways-title">
-    <div className="mx-auto grid max-w-7xl items-stretch gap-6 lg:grid-cols-12">
+    <div className="mx-auto grid items-stretch gap-6 lg:grid-cols-12">
       <div className="order-2 flex flex-col gap-6 lg:order-1 lg:col-span-8 xl:col-span-9">
         {status === "error" && <p role="alert">{locale === "en" ? "Contact details could not be loaded." : locale === "fa" ? "اطلاعات تماس بارگذاری نشد." : "د اړیکې معلومات پورته نه شول."}</p>}
         <div className="grid gap-10 pt-6 sm:grid-cols-3 sm:gap-6">

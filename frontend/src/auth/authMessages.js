@@ -216,4 +216,18 @@ export const authMessages = {
         "یوازې د کارن‌برخې ننداره ده. په دې ننداره کې هېڅ پټنوم نه دی بدل شوی.",
     },
   },
+  tr: {
+    layout: { language: "Dil seçin" },
+    common: { email: "E-posta adresi", emailPlaceholder: "admin@example.org", password: "Şifre", newPassword: "Yeni şifre", confirmPassword: "Yeni şifreyi doğrulayın", showPassword: "Şifreyi göster", hidePassword: "Şifreyi gizle", loading: "Yükleniyor", backToLogin: "Girişe dön", requestNewLink: "Yeni sıfırlama bağlantısı iste", emailRequired: "E-posta adresinizi girin.", emailInvalid: "Geçerli bir e-posta adresi girin.", passwordRequired: "Şifrenizi girin.", passwordMinimum: "En az 8 karakter kullanın.", confirmRequired: "Yeni şifreyi doğrulayın.", passwordsMatch: "Şifreler eşleşmelidir." },
+    login: { title: "Tekrar hoş geldiniz", remember: "Beni hatırla", forgot: "Şifrenizi mi unuttunuz?", success: "Giriş yaptınız.", submit: "Giriş yap", submitting: "Giriş kontrol ediliyor" },
+    forgot: { title: "Şifrenizi sıfırlayın", submit: "Sıfırlama bağlantısı iste", submitting: "İstek hazırlanıyor", tryAnother: "Başka bir e-posta kullan" },
+    reset: { title: "Yeni bir şifre seçin", submit: "Şifreyi güncelle", submitting: "Güncelleniyor" },
+  },
+  de: {
+    layout: { language: "Sprache auswählen" },
+    common: { email: "E-Mail-Adresse", emailPlaceholder: "admin@example.org", password: "Passwort", newPassword: "Neues Passwort", confirmPassword: "Neues Passwort bestätigen", showPassword: "Passwort anzeigen", hidePassword: "Passwort verbergen", loading: "Wird geladen", backToLogin: "Zurück zur Anmeldung", requestNewLink: "Neuen Link anfordern", emailRequired: "Geben Sie eine E-Mail-Adresse ein.", emailInvalid: "Geben Sie eine gültige E-Mail-Adresse ein.", passwordRequired: "Geben Sie ein Passwort ein.", passwordMinimum: "Verwenden Sie mindestens 8 Zeichen.", confirmRequired: "Bestätigen Sie das neue Passwort.", passwordsMatch: "Die Passwörter müssen übereinstimmen." },
+    login: { title: "Willkommen zurück", remember: "Angemeldet bleiben", forgot: "Passwort vergessen?", success: "Sie sind angemeldet.", submit: "Anmelden", submitting: "Anmeldung wird geprüft" },
+    forgot: { title: "Passwort zurücksetzen", submit: "Link anfordern", submitting: "Anfrage wird vorbereitet", tryAnother: "Andere E-Mail-Adresse verwenden" },
+    reset: { title: "Neues Passwort wählen", submit: "Passwort aktualisieren", submitting: "Wird aktualisiert" },
+  },
 };

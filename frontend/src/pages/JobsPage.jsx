@@ -52,7 +52,7 @@ export default function JobsPage({ locale }) {
 
   return (
     <main className="bg-white px-5 py-16 sm:px-8 sm:py-20 lg:py-24">
-      <div className="mx-auto max-w-7xl">
+      <div className="mx-auto ">
         <div className="flex items-center justify-between gap-4 border-y border-border py-4">
           <SearchField className="min-w-0 flex-1 sm:max-w-xs" id="jobs-search" label={content.search} clearLabel={labels.clearSearch} placeholder={content.searchPlaceholder} maxLength={100} value={search} dir={dir} onChange={(e) => { setSearch(e.target.value); setPage(1); }} onClear={() => { setSearch(""); setPage(1); }} />
           <FilterPopover hideTitle dir={dir} title={content.filters} open={isFilterOpen} onOpenChange={(open) => { if (open) setPendingFilters(selectedFilters); setIsFilterOpen(open); }} activeFilterCount={Object.values(selectedFilters).reduce((count, values) => count + (values?.length || 0), 0)} activeFiltersLabel={labels.activeFilters} clearLabel={labels.resetFilters} applyLabel={labels.applyFilters} onClear={() => { setPendingFilters({}); setSelectedFilters({}); setPage(1); setIsFilterOpen(false); }} onApply={() => { setSelectedFilters(pendingFilters); setPage(1); }} trigger={<Button aria-label={content.filters} variant="outline" startIcon={<SlidersHorizontal className="size-4" />}><span className="hidden md:inline">{content.filters}</span></Button>}>

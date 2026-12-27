@@ -30,7 +30,7 @@ class AdminResetPasswordNotification extends Notification
      */
     public function toMail(object $notifiable): MailMessage
     {
-        $locale = in_array($this->notificationLocale, ['en', 'fa', 'ps'], true)
+        $locale = in_array($this->notificationLocale, ['en', 'fa', 'ps', 'tr', 'de'], true)
             ? $this->notificationLocale
             : 'en';
         $expiration = config('auth.passwords.'.config('auth.defaults.passwords').'.expire');
@@ -49,7 +49,7 @@ class AdminResetPasswordNotification extends Notification
                     'raw_link' => __('auth.reset_email.raw_link', [], $locale),
                     'title' => __('auth.reset_email.title', [], $locale),
                 ],
-                'direction' => $locale === 'en' ? 'ltr' : 'rtl',
+                'direction' => in_array($locale, ['fa', 'ps'], true) ? 'rtl' : 'ltr',
                 'locale' => $locale,
                 'resetUrl' => $frontendUrl === '' ? null : $this->resetUrl($notifiable, $frontendUrl, $locale),
             ]);

@@ -28,7 +28,7 @@ export default function JobDetailPage({ slug, locale, page: routePage }) {
     }).catch((error) => { if (active) setState({ error: error.response?.status === 404 ? "missing" : "error" }); });
     return () => { active = false; };
   }, [slug, locale, attempt]);
-  if (state.loading) return <><Breadcrumb locale={locale} page={routePage} /><main aria-busy="true" className="mx-auto grid max-w-7xl gap-10 px-5 py-16 lg:grid-cols-[minmax(0,1fr)_20rem]" role="status"><span className="sr-only">{m.loading}</span><div className="space-y-5"><Skeleton className="h-4 w-32" /><Skeleton className="h-10 w-3/4" /><Skeleton className="h-20 w-full" /><Skeleton className="h-64 w-full" /></div><Skeleton className="h-56 w-full" /></main></>;
+  if (state.loading) return <><Breadcrumb locale={locale} page={routePage} /><main aria-busy="true" className="mx-auto grid gap-10 px-5 py-16 lg:grid-cols-[minmax(0,1fr)_20rem]" role="status"><span className="sr-only">{m.loading}</span><div className="space-y-5"><Skeleton className="h-4 w-32" /><Skeleton className="h-10 w-3/4" /><Skeleton className="h-20 w-full" /><Skeleton className="h-64 w-full" /></div><Skeleton className="h-56 w-full" /></main></>;
   if (state.error) return <><Breadcrumb locale={locale} page={routePage} /><main className="bg-white px-5 py-24 text-center" role={state.error === "error" ? "alert" : "status"}><p>{m[state.error]}</p>{state.error === "error" && <Button className="mt-4" onClick={() => setAttempt((n) => n + 1)}>{m.retry}</Button>}</main></>;
   const job = mapVacancy(state.job, locale);
   const content = job.content[locale];
@@ -36,7 +36,7 @@ export default function JobDetailPage({ slug, locale, page: routePage }) {
 
   return (
     <><Breadcrumb locale={locale} page={routePage} detailTitle={content.title} /><main className="bg-white px-5 pb-12 pt-12 sm:px-8 sm:pb-16 sm:pt-16 lg:pb-20 lg:pt-20">
-      <div className="mx-auto max-w-7xl">
+      <div className="mx-auto ">
         <Link className="inline-flex items-center gap-2 text-sm font-extrabold text-brand-primary transition hover:text-brand-secondary" to={localizedPath(locale, "jobs")}><ArrowLeft aria-hidden="true" className="size-4 rtl:rotate-180" />{page.backToJobs}</Link>
         <div className="mt-7 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-16">
           <article>

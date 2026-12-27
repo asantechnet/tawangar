@@ -56,8 +56,10 @@ import BrandingProvider from "./branding/BrandingProvider";
 
 function LocalizedSite() {
   const { pathname, search } = useLocation();
-  const { locale, slug, page, productSlug, blogSlug, jobSlug, dashboardPath } =
+  const { locale: requestedLocale, slug, page, productSlug, blogSlug, jobSlug, dashboardPath } =
     parseLocalizedPath(pathname);
+  // Turkish and German content is not yet available in the existing CMS.
+  const locale = requestedLocale === "tr" || requestedLocale === "de" ? "en" : requestedLocale;
 
   const authRoute = getAuthRoute(dashboardPath);
 
@@ -84,7 +86,7 @@ function LocalizedSite() {
 
     return (
       <DashboardAccess locale={locale} path={dashboardPath}>
-        <DashboardLayout activePath={dashboardPath} locale={locale}>
+        <DashboardLayout activePath={dashboardPath} locale={requestedLocale}>
           {dashboardPath === "" ? (
             <DashboardOverviewPage locale={locale} />
           ) : dashboardPath === "profile" ? (
@@ -102,7 +104,7 @@ function LocalizedSite() {
           ) : dashboardPath === "about" ? (
             <AboutSettingsPage locale={locale} />
           ) : dashboardPath === "home" ? (
-            <HomeHeroSettingsPage locale={locale} />
+            <HomeHeroSettingsPage locale={requestedLocale} />
           ) : dashboardPath === "products" ? (
             <ProductListPage locale={locale} />
           ) : dashboardPath === "products/new" ? (
@@ -145,17 +147,17 @@ function LocalizedSite() {
     !page
   ) {
     return (
-      <PublicLayout locale={locale} slug={slug} hideChrome>
+      <PublicLayout locale={requestedLocale} slug={slug} hideChrome>
         <NotFoundPage locale={locale} />
       </PublicLayout>
     );
   }
 
   return (
-    <PublicLayout locale={locale} slug={slug}>
+    <PublicLayout locale={requestedLocale} slug={slug}>
       {page.key === "home" ? (
         <main>
-          <Hero locale={locale} />
+          <Hero locale={requestedLocale} />
           <ProductsCarousel locale={locale} />
           <AboutSection locale={locale} />
           <ProductsCarousel locale={locale} popular />

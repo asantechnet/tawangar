@@ -15,7 +15,7 @@ export default function Breadcrumb({ locale, page, detailTitle, detailCategory }
       aria-labelledby="breadcrumb-title"
       className="mt-[4.75rem] bg-brand-primary/5 px-5 py-8 sm:px-8 sm:py-10 lg:mt-[5.5rem] lg:px-12"
     >
-      <div className="mx-auto w-full max-w-7xl text-center">
+      <div className="mx-auto w-full text-center">
         <nav aria-label="Breadcrumb">
           <ol className="flex max-w-full flex-wrap items-start justify-center gap-2 text-sm font-semibold text-muted">
             <li>

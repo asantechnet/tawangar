@@ -27,7 +27,7 @@ export default function NotFoundPage({ locale }) {
         <div className="absolute inset-x-0 top-1/2 h-px bg-brand-primary/[0.06]" />
       </div>
 
-      <div className="mx-auto grid w-full max-w-5xl items-center gap-5 sm:gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+      <div className="mx-auto grid w-full items-center gap-5 sm:gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
         <div className="relative mx-auto grid aspect-square w-[min(54vw,21rem)] place-items-center sm:w-[min(42vw,26rem)]">
           <div className="absolute inset-[8%] rounded-full border border-brand-primary/10" />
           <div className="absolute inset-[17%] rounded-full border border-brand-secondary/20 border-dashed" />

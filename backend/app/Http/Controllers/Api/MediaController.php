@@ -138,7 +138,7 @@ class MediaController extends Controller
             $usage[] = 'banner.image';
         }
 
-        if (HomeHeroSetting::query()->where('media_id', $media->id)->exists()) {
+        if (HomeHeroSetting::query()->where('media_id', $media->id)->orWhere('media_id_2', $media->id)->orWhere('media_id_3', $media->id)->exists()) {
             $usage[] = 'home.hero_image';
         }
 

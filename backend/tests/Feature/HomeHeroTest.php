@@ -16,13 +16,13 @@ class HomeHeroTest extends TestCase
     public function test_initial_content_is_public_and_does_not_create_a_record(): void
     {
         $response = $this->getJson('/api/home-hero')->assertOk()
-            ->assertJsonPath('data.translations.en.subtitle', '')
+            ->assertJsonPath('data.translations.en.subtitle', 'Expert Guidance For Top Global Universities')
             ->assertJsonPath('data.initial_image', false)
             ->assertJsonMissingPath('data.media_id');
-        foreach (['en', 'fa', 'ps'] as $locale) {
+        foreach (['en', 'fa', 'ps', 'tr', 'de'] as $locale) {
             foreach (['subtitle' => 55, 'title' => 80, 'description' => 260] as $field => $limit) {
                 $value = $response->json("data.translations.$locale.$field");
-                $this->assertSame('', $value);
+                $this->assertNotSame('', $value);
                 $this->assertLessThanOrEqual($limit, mb_strlen($value));
             }
         }
@@ -98,13 +98,34 @@ class HomeHeroTest extends TestCase
         $this->putJson('/api/home-hero', $payload)->assertUnprocessable()->assertJsonValidationErrors('media_id');
     }
 
+    public function test_all_three_images_and_five_translations_are_saved_and_protected(): void
+    {
+        Storage::fake('public');
+        $media = [];
+        foreach ([1, 2, 3] as $number) {
+            $path = "media/hero-$number.jpg";
+            Storage::disk('public')->put($path, 'image');
+            $media[] = MediaItem::query()->create(['path' => $path, 'original_name' => "hero-$number.jpg", 'mime_type' => 'image/jpeg', 'file_size' => 100]);
+        }
+        $payload = $this->payload();
+        $payload['media_id'] = $media[0]->id;
+        $payload['media_id_2'] = $media[1]->id;
+        $payload['media_id_3'] = $media[2]->id;
+
+        $this->actingAs(User::factory()->create(), 'web')->putJson('/api/home-hero', $payload)
+            ->assertOk()->assertJsonPath('data.media_id_2', $media[1]->id)->assertJsonPath('data.media_id_3', $media[2]->id);
+        $this->getJson('/api/home-hero')->assertOk()->assertJsonPath('data.translations.tr.title', 'tr title')->assertJsonPath('data.translations.de.description', 'de description')->assertJsonCount(3, 'data.images');
+        $this->deleteJson("/api/media/{$media[1]->id}")->assertConflict()->assertJsonPath('usage.0', 'home.hero_image');
+        $this->deleteJson("/api/media/{$media[2]->id}")->assertConflict()->assertJsonPath('usage.0', 'home.hero_image');
+    }
+
     private function payload(): array
     {
         $translations = [];
-        foreach (['en', 'fa', 'ps'] as $locale) {
+        foreach (['en', 'fa', 'ps', 'tr', 'de'] as $locale) {
             $translations[$locale] = ['subtitle' => "$locale subtitle", 'title' => "$locale title", 'description' => "$locale description"];
         }
 
-        return ['translations' => $translations, 'media_id' => null, 'use_initial_image' => false];
+        return ['translations' => $translations, 'media_id' => null, 'media_id_2' => null, 'media_id_3' => null, 'use_initial_image' => false];
     }
 }

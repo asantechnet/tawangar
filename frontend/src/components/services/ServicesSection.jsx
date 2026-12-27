@@ -13,7 +13,7 @@ export default function ServicesSection({ locale, home = false }) {
 
   return (
     <section aria-labelledby={home ? "services-overview-title" : undefined} className="overflow-hidden bg-white px-5 py-16 sm:px-8 sm:py-24 lg:px-12">
-      <div className="mx-auto max-w-[1440px] rounded-[1.5rem] bg-brand-primary/5 px-6 py-10 sm:px-10 sm:py-12 lg:px-14">
+      <div className="mx-auto rounded-[1.5rem] bg-brand-primary/5 px-6 py-10 sm:px-10 sm:py-12 lg:px-14">
         {home && <div className="flex flex-wrap items-end justify-between gap-6 border-b border-brand-primary/15 pb-8">
           <div><p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.18em] text-brand-primary"><span className="size-2 rounded-full bg-brand-secondary" />{content.homeEyebrow}</p>
           <h2 id="services-overview-title" className="mt-4 font-heading text-3xl font-bold leading-[1.15] tracking-tight text-[#15251b] sm:text-4xl">

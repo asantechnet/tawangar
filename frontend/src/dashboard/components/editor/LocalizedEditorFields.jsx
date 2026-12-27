@@ -51,7 +51,7 @@ export default function LocalizedEditorFields({
         </div>
         <div
           aria-label={tabLabel}
-          className="mt-4 grid w-full max-w-full grid-cols-3 rounded-md border border-border bg-surface-muted p-1"
+          className={`mt-4 grid w-full max-w-full ${displayedLocales.length > 3 ? "grid-cols-2 sm:grid-cols-5" : "grid-cols-3"} rounded-md border border-border bg-surface-muted p-1`}
           role="tablist"
         >
           {displayedLocales.map((locale) => {

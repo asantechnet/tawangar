@@ -84,7 +84,7 @@ export default function DashboardTopBar({ collapsed, locale, onOpenMenu, onToggl
           <ExternalLink aria-hidden="true" className="size-4" />
         </Link>
         <PublicLanguageSwitcher compact light locale={locale} onNavigate={(path) => navigate(`${path}${location.search}${location.hash}`)} slug={dashboardSlug} />
-        <DropdownMenu dir={locale === "en" ? "ltr" : "rtl"}>
+        <DropdownMenu dir={locale === "fa" || locale === "ps" ? "rtl" : "ltr"}>
           <DropdownMenuTrigger>
             <Button aria-label={t("dashboard.accountMenu")} className="grid size-11 place-items-center rounded-full transition-colors hover:bg-brand-secondary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary focus-visible:ring-offset-2 lg:size-10" size="none" variant="unstyled">
               <AdministratorAvatar administrator={administrator} className="size-full text-xs" decorative />
@@ -94,7 +94,7 @@ export default function DashboardTopBar({ collapsed, locale, onOpenMenu, onToggl
             align="end"
             aria-label={t("dashboard.accountMenu")}
             className="max-w-72"
-            dir={locale === "en" ? "ltr" : "rtl"}
+            dir={locale === "fa" || locale === "ps" ? "rtl" : "ltr"}
             side="bottom"
           >
             <DropdownMenuLabel className="normal-case">
@@ -127,7 +127,7 @@ export default function DashboardTopBar({ collapsed, locale, onOpenMenu, onToggl
         confirmLabel={sessionMessages.confirmSignOut}
         confirmVariant="destructive"
         description={sessionMessages.logoutDescription}
-        dir={locale === "en" ? "ltr" : "rtl"}
+        dir={locale === "fa" || locale === "ps" ? "rtl" : "ltr"}
         isPending={isSigningOut}
         onConfirm={() => { void handleLogout(); }}
         onOpenChange={setIsLogoutDialogOpen}

@@ -27,7 +27,7 @@ class ResetPasswordRequest extends FormRequest
             'token' => ['required', 'string', 'max:255'],
             'password' => ['required', 'string', 'min:8', 'max:255', 'confirmed'],
             'password_confirmation' => ['required', 'string'],
-            'locale' => ['sometimes', 'in:en,fa,ps'],
+            'locale' => ['sometimes', 'in:en,fa,ps,tr,de'],
         ];
     }
 }

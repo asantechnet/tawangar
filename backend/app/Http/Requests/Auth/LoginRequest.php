@@ -27,7 +27,7 @@ class LoginRequest extends FormRequest
             'email' => ['required', 'string', 'email', 'max:255'],
             'password' => ['required', 'string', 'max:255'],
             'remember' => ['sometimes', 'boolean'],
-            'locale' => ['sometimes', 'in:en,fa,ps'],
+            'locale' => ['sometimes', 'in:en,fa,ps,tr,de'],
         ];
     }
 

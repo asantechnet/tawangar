@@ -21,7 +21,7 @@ export default function AboutSection({ locale }) {
 
   return (
     <section id="about" aria-labelledby="about-title" className="bg-brand-primary/5 px-5 py-16 sm:px-8 sm:py-24 lg:px-12">
-      <div className="mx-auto max-w-[1440px] overflow-hidden rounded-[1.5rem] bg-white lg:grid lg:grid-cols-[0.9fr_1.1fr]">
+      <div className="mx-auto overflow-hidden rounded-[1.5rem] bg-white lg:grid lg:grid-cols-[0.9fr_1.1fr]">
         <div className="relative min-h-[18rem] overflow-hidden bg-brand-primary sm:min-h-[26rem] lg:min-h-full">
           {status === "loading" ? <Skeleton className="absolute inset-0 size-full rounded-none" /> : image && <img src={image} alt={t("aboutSection.imageAlt")} className="absolute inset-0 size-full object-cover" />}
           <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />

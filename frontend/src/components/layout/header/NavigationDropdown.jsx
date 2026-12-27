@@ -5,11 +5,12 @@ import { useTranslation } from "react-i18next";
 import { localizedPath } from "../../../lib/localizedPath";
 import Button from "../../ui/Button";
 
-export default function NavigationDropdown({ item, locale, slug, mobile = false, active = false, triggerClassName = "", onNavigate }) {
+export default function NavigationDropdown({ item, locale, slug, mobile = false, active = false, triggerClassName = "", onNavigate, icons = {} }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const { hash } = useLocation();
   const contentId = useId();
+  const Icon = icons[item.key];
 
   function closeOnBlur(event) {
     if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
@@ -38,8 +39,9 @@ export default function NavigationDropdown({ item, locale, slug, mobile = false,
         size="none"
         variant="unstyled"
       >
-        {t(`navigation.${item.key}`)}
-        <ChevronDown aria-hidden="true" className={`size-4 shrink-0 transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-180" : ""}`} />
+        {mobile && Icon && <Icon aria-hidden="true" className="size-5 shrink-0 text-brand-primary" />}
+        <span className="nav-label">{t(`navigation.${item.key}`)}</span>
+        <ChevronDown aria-hidden="true" className={`${mobile ? "ms-auto" : ""} size-4 shrink-0 transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-180" : ""}`} />
       </Button>
       <div
         id={contentId}
@@ -47,23 +49,24 @@ export default function NavigationDropdown({ item, locale, slug, mobile = false,
         inert={!open}
         className={mobile
           ? `grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none ${open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`
-          : `absolute start-0 top-full z-50 w-64 pt-2 transition-[opacity,transform,visibility] duration-200 ease-out motion-reduce:transition-none ${open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-1 opacity-0"}`}
+          : `ui-popover absolute start-0 top-full z-50 w-64 pt-2 ${open ? "ui-popover--open" : "ui-popover--closed"}`}
       >
         <div className={mobile
           ? "min-h-0 overflow-hidden"
           : "overflow-hidden rounded-2xl border border-brand-primary/10 bg-white p-2 text-ink shadow-[0_16px_45px_rgba(20,45,28,0.12)]"}>
           <div className={mobile ? "ms-2 my-3 space-y-1 border-s border-brand-primary/15 ps-4" : "space-y-1"}>
-            {item.children.map((child) => (
+            {item.children.map((child) => { const ChildIcon = icons[child.key]; return (
               <Link
                 key={child.key}
                 to={`${localizedPath(locale, child.slug)}${child.hash ?? ""}`}
                 aria-current={slug === child.slug && hash === (child.hash ?? "") ? "page" : undefined}
                 onClick={() => { setOpen(false); onNavigate?.(); }}
-                className={`flex min-h-11 items-center rounded-md px-4 py-2.5 text-start text-sm font-semibold transition-colors hover:bg-brand-primary/5 hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-secondary ${active && slug === child.slug && hash === (child.hash ?? "") ? "bg-brand-primary/10 text-brand-primary" : "text-ink"}`}
+                className={`nav-highlight flex min-h-11 items-center gap-3 px-4 py-2.5 text-start text-[15px] ${locale === "fa" ? "font-bold" : "font-semibold"} transition-colors hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-secondary ${active && slug === child.slug && hash === (child.hash ?? "") ? "is-active text-brand-primary" : "text-ink"}`}
               >
-                <span>{t(`navigation.${child.key}`)}</span>
+                {mobile && ChildIcon && <ChildIcon aria-hidden="true" className="size-4 shrink-0 text-brand-primary" />}
+                <span className="nav-label">{t(`navigation.${child.key}`)}</span>
               </Link>
-            ))}
+            ); })}
           </div>
         </div>
       </div>

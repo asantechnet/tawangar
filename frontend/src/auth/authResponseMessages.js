@@ -165,7 +165,34 @@ const messages = {
   },
 };
 
+const translatedResponses = {
+  tr: {
+    INVALID_CREDENTIALS: ["Giriş kabul edilmedi", "E-posta adresinizi ve şifrenizi kontrol edip tekrar deneyin."],
+    LOGIN_THROTTLED: ["Giriş geçici olarak kullanılamıyor", "Çok fazla giriş denemesi yapıldı. Lütfen bekleyip tekrar deneyin."],
+    MISSING_RESET_LINK: ["Sıfırlama bağlantısı eksik", "Yeni bir sıfırlama bağlantısı isteyin ve e-postanızdan açın."],
+    NETWORK_ERROR: ["Bir sorun oluştu", "Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin."],
+    PASSWORD_RESET: ["Şifre sıfırlandı", "Şifreniz güncellendi. Yeni şifrenizle giriş yapabilirsiniz."],
+    PASSWORD_RESET_LINK_SENT: ["İstek alındı", "Eşleşen bir hesap varsa ve e-posta hizmeti kullanılabiliyorsa sıfırlama talimatları gönderilebilir."],
+    PASSWORD_RESET_THROTTLED: ["Lütfen daha sonra tekrar deneyin", "Çok fazla sıfırlama isteği yapıldı. Lütfen bekleyin."],
+    RESET_LINK_INVALID: ["Bağlantı kullanılamıyor", "Bu bağlantı geçersiz, süresi dolmuş veya kullanılmış. Yeni bir bağlantı isteyin."],
+    STATEFUL_ORIGIN_REQUIRED: ["Giriş kullanılamıyor", "Giriş isteği yapılandırılmış Tawangar web sitesinden gelmelidir."],
+  },
+  de: {
+    INVALID_CREDENTIALS: ["Anmeldung fehlgeschlagen", "Prüfen Sie Ihre E-Mail-Adresse und Ihr Passwort und versuchen Sie es erneut."],
+    LOGIN_THROTTLED: ["Anmeldung vorübergehend nicht verfügbar", "Es gab zu viele Anmeldeversuche. Bitte warten Sie und versuchen Sie es erneut."],
+    MISSING_RESET_LINK: ["Link unvollständig", "Fordern Sie einen neuen Link an und öffnen Sie ihn aus Ihrer E-Mail."],
+    NETWORK_ERROR: ["Ein Fehler ist aufgetreten", "Der Server ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."],
+    PASSWORD_RESET: ["Passwort zurückgesetzt", "Ihr Passwort wurde aktualisiert. Sie können sich jetzt damit anmelden."],
+    PASSWORD_RESET_LINK_SENT: ["Anfrage erhalten", "Falls ein passendes Konto existiert und der E-Mail-Versand verfügbar ist, können Anweisungen gesendet werden."],
+    PASSWORD_RESET_THROTTLED: ["Bitte versuchen Sie es später erneut", "Es gab zu viele Anfragen. Bitte warten Sie."],
+    RESET_LINK_INVALID: ["Link nicht verwendbar", "Dieser Link ist ungültig, abgelaufen oder wurde bereits verwendet. Fordern Sie einen neuen Link an."],
+    STATEFUL_ORIGIN_REQUIRED: ["Anmeldung nicht verfügbar", "Die Anfrage muss von der konfigurierten Tawangar-Website stammen."],
+  },
+};
+
 export function authResponseMessage(locale, code) {
+  const translated = translatedResponses[locale]?.[code];
+  if (translated) return { ...messages.en[code], title: translated[0], description: translated[1] };
   return (
     messages[locale]?.[code] ?? messages.en[code] ?? messages.en.NETWORK_ERROR
   );

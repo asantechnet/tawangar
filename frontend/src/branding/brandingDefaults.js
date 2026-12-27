@@ -1,15 +1,14 @@
-const defaultFaviconUrl = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23176b35'/%3E%3Ctext x='32' y='43' fill='white' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='26'%3ET%3C/text%3E%3C/svg%3E";
 import { assetUrl } from "../config/site";
 
-export const DEFAULT_PRIMARY_COLOR = "#176b35";
-export const DEFAULT_SECONDARY_COLOR = "#c92a2a";
+export const DEFAULT_PRIMARY_COLOR = "#ec1f27";
+export const DEFAULT_SECONDARY_COLOR = "#f59b20";
 
 export const defaultBranding = Object.freeze({
   primaryColor: DEFAULT_PRIMARY_COLOR,
   secondaryColor: DEFAULT_SECONDARY_COLOR,
   darkLogoUrl: assetUrl("media/logo.png"),
-  whiteLogoUrl: assetUrl("media/logo-white.png"),
-  faviconUrl: defaultFaviconUrl,
+  whiteLogoUrl: assetUrl("media/logo.png"),
+  faviconUrl: assetUrl("media/favicon.png"),
   hasDarkLogo: false,
   hasWhiteLogo: false,
   hasFavicon: false,

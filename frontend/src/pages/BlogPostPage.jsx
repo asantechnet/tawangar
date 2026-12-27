@@ -24,7 +24,7 @@ export default function BlogPostPage({ slug, locale, page: routePage }) {
   const content = blog.content[locale];
   return (
     <><Breadcrumb locale={locale} page={routePage} detailTitle={content.title} detailCategory={content.category || undefined} /><main className="bg-white pb-12 pt-12 sm:pb-16 sm:pt-16 lg:pb-20 lg:pt-20">
-      <article className="mx-auto max-w-7xl px-5 sm:px-8">
+      <article className="mx-auto px-5 sm:px-8">
         <figure className="relative overflow-hidden rounded-xl">{blog.image && <img alt={content.imageAlt} className="aspect-[16/9] w-full object-cover lg:aspect-[2.35]" src={blog.image} />}
           <figcaption className="relative mx-4 -mt-10 rounded-lg border border-brand-primary/15 bg-white px-5 py-6 text-center sm:-mt-16 sm:mx-auto sm:max-w-5xl sm:px-8">
             <p className="text-sm font-bold uppercase tracking-[0.14em] text-brand-secondary">{content.category}</p>
@@ -37,7 +37,7 @@ export default function BlogPostPage({ slug, locale, page: routePage }) {
           </figcaption>
         </figure>
 
-        <div className="mx-auto mt-10 max-w-7xl text-justify text-base leading-8 text-ink sm:mt-12 sm:text-body-lg sm:leading-9">
+        <div className="mx-auto mt-10 text-justify text-base leading-8 text-ink sm:mt-12 sm:text-body-lg sm:leading-9">
             <BlogBody document={content.body} />
         </div>
       </article>

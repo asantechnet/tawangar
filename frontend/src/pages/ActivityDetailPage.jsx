@@ -12,7 +12,7 @@ export default function ActivityDetailPage({ activity, locale }) {
 
   return (
     <main className="bg-white px-5 pb-24 pt-12 sm:px-8 sm:pt-16 md:pb-[5.25rem] lg:pb-22 lg:pt-20">
-      <div className="mx-auto max-w-7xl">
+      <div className="mx-auto ">
         <div>
           <img alt="" className="aspect-[16/8] w-full rounded-lg object-cover sm:aspect-[16/7]" src={assetUrl(activity.image)} />
           <dl className="mt-4 flex flex-wrap items-center gap-2.5 text-xs font-bold text-brand-primary sm:text-sm">

@@ -1,7 +1,11 @@
 export const messages = {
   "en": {
     "navigation": {
-      "more": "More",
+      "more": "More Info",
+      "studyAbroad": "Study Abroad",
+      "achievements": "Achievements",
+      "scholarships": "Scholarships",
+      "partners": "Partners",
       "ourMission": "Our Mission",
       "ourVision": "Our Vision",
       "projects": "Projects",
@@ -12,16 +16,19 @@ export const messages = {
       "services": "Services",
       "products": "Products",
       "blog": "Media",
-      "jobs": "Jobs",
+      "jobs": "Careers",
       "contact": "Contact"
     },
     "languages": {
       "en": "English",
       "fa": "دری",
-      "ps": "پښتو"
+      "ps": "پښتو",
+      "tr": "Türkçe",
+      "de": "Deutsch"
     },
     "languageMenu": "Choose language",
     "menu": {
+      "search": "Search",
       "open": "Open navigation",
       "close": "Close navigation"
     },
@@ -112,6 +119,10 @@ export const messages = {
   "fa": {
     "navigation": {
       "more": "بیشتر",
+      "studyAbroad": "تحصیل در خارج",
+      "achievements": "دستاوردها",
+      "scholarships": "بورسیه‌ها",
+      "partners": "همکاران",
       "ourMission": "ماموریت ما",
       "ourVision": "چشم‌انداز ما",
       "projects": "پروژه‌ها",
@@ -128,10 +139,13 @@ export const messages = {
     "languages": {
       "en": "English",
       "fa": "دری",
-      "ps": "پښتو"
+      "ps": "پښتو",
+      "tr": "Türkçe",
+      "de": "Deutsch"
     },
     "languageMenu": "انتخاب زبان",
     "menu": {
+      "search": "جستجو",
       "open": "باز کردن فهرست",
       "close": "بستن فهرست"
     },
@@ -222,6 +236,10 @@ export const messages = {
   "ps": {
     "navigation": {
       "more": "نور",
+      "studyAbroad": "په بهر کې زده کړې",
+      "achievements": "لاسته راوړنې",
+      "scholarships": "بورسیې",
+      "partners": "همکاران",
       "ourMission": "زموږ ماموریت",
       "ourVision": "زموږ لیدلوری",
       "projects": "پروژې",
@@ -238,10 +256,13 @@ export const messages = {
     "languages": {
       "en": "English",
       "fa": "دری",
-      "ps": "پښتو"
+      "ps": "پښتو",
+      "tr": "Türkçe",
+      "de": "Deutsch"
     },
     "languageMenu": "ژبه وټاکئ",
     "menu": {
+      "search": "لټون",
       "open": "غورنۍ پرانیزئ",
       "close": "غورنۍ وتړئ"
     },

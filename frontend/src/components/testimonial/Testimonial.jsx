@@ -6,12 +6,12 @@ import { testimonialContent } from "../../content/testimonialContent";
 export default function Testimonial({ locale }) {
   const { status, data } = useSectionSettings("testimonial");
   const content = { ...(testimonialContent[locale] ?? testimonialContent.en), ...(data?.translations?.[locale] ?? {}) };
-  if (status === "loading") return <section aria-busy="true" aria-label={{ en: "Loading", fa: "در حال بارگذاری", ps: "پورته کېږي" }[locale] ?? "Loading"} className="bg-brand-primary/5 px-5 py-16 sm:px-8 sm:py-24 lg:px-12"><div className="mx-auto grid max-w-7xl gap-8 rounded-[1.5rem] bg-white p-7 sm:p-12 lg:grid-cols-[0.8fr_1.2fr]"><div className="space-y-5"><Skeleton className="h-4 w-28" /><Skeleton className="h-12 w-4/5" /><Skeleton className="h-12 w-3/5" /></div><Skeleton className="h-64 w-full rounded-2xl" /></div></section>;
+  if (status === "loading") return <section aria-busy="true" aria-label={{ en: "Loading", fa: "در حال بارگذاری", ps: "پورته کېږي" }[locale] ?? "Loading"} className="bg-brand-primary/5 px-5 py-16 sm:px-8 sm:py-24 lg:px-12"><div className="mx-auto grid gap-8 rounded-[1.5rem] bg-white p-7 sm:p-12 lg:grid-cols-[0.8fr_1.2fr]"><div className="space-y-5"><Skeleton className="h-4 w-28" /><Skeleton className="h-12 w-4/5" /><Skeleton className="h-12 w-3/5" /></div><Skeleton className="h-64 w-full rounded-2xl" /></div></section>;
   if (!content.quote || !content.name || !content.role) return null;
 
   return (
     <section aria-labelledby="testimonial-title" className="bg-brand-primary/5 px-5 py-16 sm:px-8 sm:py-24 lg:px-12">
-      <div className="mx-auto grid max-w-7xl gap-8 rounded-[1.5rem] bg-white p-7 sm:p-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16 lg:p-16">
+      <div className="mx-auto grid gap-8 rounded-[1.5rem] bg-white p-7 sm:p-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16 lg:p-16">
         <div className="flex flex-col items-start">
           <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.18em] text-brand-primary"><span aria-hidden="true" className="size-2 rounded-full bg-brand-secondary" />{content.eyebrow}</p>
           <h2 id="testimonial-title" className="mt-5 max-w-md font-heading text-3xl font-bold leading-[1.15] tracking-tight text-[#15251b] sm:text-4xl xl:text-5xl">{content.titleStart} <span className="text-brand-primary">{content.titleAccent}</span></h2>

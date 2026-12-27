@@ -1,17 +1,27 @@
 {
   "en": {
-    "subtitle": "",
-    "title": "",
-    "description": ""
+    "subtitle": "Expert Guidance For Top Global Universities",
+    "title": "Your Future Starts Here",
+    "description": "We simplify your study abroad journey from application to arrival. Get expert guidance on top university admissions, scholarship opportunities, and visa processing to secure your international future with absolute confidence."
   },
   "fa": {
-    "subtitle": "",
-    "title": "",
-    "description": ""
+    "subtitle": "رهنمایی تخصصی برای دانشگاه‌های برتر جهان",
+    "title": "آینده شما از اینجا آغاز می‌شود",
+    "description": "مسیر تحصیل در خارج را از درخواست تا رسیدن آسان می‌سازیم. برای پذیرش دانشگاه، فرصت‌های بورسیه و مراحل ویزا از مشاوره تخصصی بهره‌مند شوید."
   },
   "ps": {
-    "subtitle": "",
-    "title": "",
-    "description": ""
+    "subtitle": "د نړۍ غوره پوهنتونونو لپاره تخصصي لارښوونه",
+    "title": "ستاسو راتلونکی له همدې ځایه پیلېږي",
+    "description": "موږ په بهر کې د زده کړو سفر له غوښتنلیک څخه تر رسېدو پورې اسانه کوو. د پوهنتون د داخلې، بورسونو او ویزې په اړه تخصصي مشوره ترلاسه کړئ."
+  },
+  "tr": {
+    "subtitle": "Dünyanın önde gelen üniversiteleri için uzman rehberlik",
+    "title": "Geleceğiniz Burada Başlıyor",
+    "description": "Yurt dışı eğitim yolculuğunuzu başvurudan varışa kadar kolaylaştırıyoruz. Üniversite kabulü, burs fırsatları ve vize işlemleri için uzman rehberliği alın."
+  },
+  "de": {
+    "subtitle": "Beratung für führende Universitäten weltweit",
+    "title": "Ihre Zukunft beginnt hier",
+    "description": "Wir begleiten Sie auf Ihrem Weg zum Auslandsstudium von der Bewerbung bis zur Ankunft und beraten Sie zu Hochschulzulassung, Stipendien und Visum."
   }
 }

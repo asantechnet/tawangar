@@ -25,7 +25,7 @@ class ForgotPasswordRequest extends FormRequest
     {
         return [
             'email' => ['required', 'string', 'email', 'max:255'],
-            'locale' => ['sometimes', 'in:en,fa,ps'],
+            'locale' => ['sometimes', 'in:en,fa,ps,tr,de'],
         ];
     }
 

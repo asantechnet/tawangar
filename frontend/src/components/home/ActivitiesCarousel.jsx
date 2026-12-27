@@ -29,7 +29,7 @@ export default function ActivitiesCarousel({ locale }) {
 
   return (
     <section aria-labelledby="home-activities-title" className="home-activities overflow-hidden bg-surface-muted px-5 py-12 sm:px-8 sm:py-16 lg:py-20" dir={direction}>
-      <div className="mx-auto max-w-7xl">
+      <div className="mx-auto ">
         <div className="flex items-center justify-between gap-4">
             <h2 id="home-activities-title" className="font-heading text-h3 font-extrabold leading-[1.2] tracking-tight text-brand-primary">{content.title}</h2>
             <div className="flex shrink-0 gap-2">

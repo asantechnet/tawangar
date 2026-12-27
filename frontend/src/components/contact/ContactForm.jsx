@@ -68,8 +68,8 @@ export default function ContactForm() {
 
   return (
     <section className="bg-white px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
-      <div className="mx-auto max-w-7xl rounded-[1.5rem] bg-brand-primary/5 p-5 sm:p-10 lg:p-14">
-          <div className="mx-auto max-w-4xl rounded-2xl bg-white p-6 sm:p-10 lg:p-12">
+      <div className="mx-auto rounded-[1.5rem] bg-brand-primary/5 p-5 sm:p-10 lg:p-14">
+          <div className="mx-auto rounded-2xl bg-white p-6 sm:p-10 lg:p-12">
             <div className="mb-8 border-b border-brand-primary/10 pb-6"><h2 className="font-heading text-xl font-bold leading-tight text-brand-primary sm:text-2xl lg:text-3xl">{t("contact.imageCalloutTitle")}</h2><p className="mt-3 text-base leading-7 text-muted">{t("contact.imageCalloutText")}</p></div>
             <form className="space-y-5" noValidate onSubmit={handleSubmit(onSubmit)}>
               <div className="grid gap-5 sm:grid-cols-2">

@@ -22,9 +22,9 @@ class BrandingSetting extends Model
 {
     public const SINGLETON_KEY = 'site';
 
-    public const DEFAULT_PRIMARY_COLOR = '#176b35';
+    public const DEFAULT_PRIMARY_COLOR = '#ec1f27';
 
-    public const DEFAULT_SECONDARY_COLOR = '#c92a2a';
+    public const DEFAULT_SECONDARY_COLOR = '#f59b20';
 
     /**
      * @return array{site_key: string, primary_color: string, secondary_color: string, dark_logo_path: null, white_logo_path: null, favicon_path: null}

@@ -54,7 +54,7 @@ export default function ProductsCarousel({ locale, popular = false }) {
 
   return (
     <section aria-labelledby={titleId} className="home-activities overflow-hidden bg-white px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20" dir={direction}>
-      <div className="mx-auto max-w-[1440px] rounded-[1.5rem] bg-brand-primary/5 px-6 py-10 sm:px-10 sm:py-12 lg:px-14">
+      <div className="mx-auto rounded-[1.5rem] bg-brand-primary/5 px-6 py-10 sm:px-10 sm:py-12 lg:px-14">
         <div className="flex items-center justify-between gap-4">
             <h2 id={titleId} className="font-heading text-h3 font-extrabold leading-[1.2] tracking-tight text-brand-primary">{content.title}</h2>
             <div className="flex shrink-0 gap-2">

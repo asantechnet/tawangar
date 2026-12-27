@@ -7,8 +7,8 @@ import { phoneDigits, socialNetworks, useFooterSettings } from "../../content/fo
 import Skeleton from "../ui/Skeleton";
 import RrswoLogo from "../brand/RrswoLogo";
 
-const exploreLinks = [pageBySlug[""], pageBySlug["about-us"], pageBySlug["projects/completed"], pageBySlug["projects/ongoing"]];
-const quickLinks = [pageBySlug.products, pageBySlug.blog, pageBySlug.jobs, pageBySlug["contact-us"]];
+const exploreLinks = [pageBySlug[""], pageBySlug["about-us"], pageBySlug["study-abroad"], pageBySlug.services];
+const quickLinks = [pageBySlug.achievements, pageBySlug.scholarships, pageBySlug.media, pageBySlug.careers, pageBySlug.partners, pageBySlug["contact-us"]];
 
 function FooterLinks({ items, locale }) {
   const { t } = useTranslation();
@@ -35,7 +35,7 @@ export default function Footer({ locale }) {
   const { settings, status } = useFooterSettings();
   return (
     <footer className="bg-brand-primary/5 px-5 pb-6 pt-10 sm:px-8 sm:pt-12 lg:px-12 lg:pt-14">
-      <div className="mx-auto max-w-7xl">
+      <div className="mx-auto ">
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-20">
         <div className="flex max-w-xl flex-col items-start gap-6">
           <Link aria-label="Tawangar Educational Consultancy home" to={localizedPath(locale)}>

@@ -17,9 +17,23 @@ import FileField from "../components/editor/FileField";
 import useUnsavedChangesWarning from "../components/editor/useUnsavedChangesWarning";
 import { brandingMessages } from "../branding/brandingMessages";
 import MediaPickerDialog from "../media/MediaPickerDialog";
+import { editorLocales } from "../components/editor/editorLocales";
 
-const languages = ["en", "fa", "ps"];
+const languages = ["en", "fa", "ps", "tr", "de"];
+const homeLocales = [...editorLocales, { code: "tr", direction: "ltr", label: "Türkçe", language: "tr" }, { code: "de", direction: "ltr", label: "Deutsch", language: "de" }];
+const homeLanguageNames = {
+  en: ["English", "Dari", "Pashto", "Turkish", "German"],
+  fa: ["انگلیسی", "دری", "پشتو", "ترکی", "آلمانی"],
+  ps: ["انګلیسي", "دري", "پښتو", "ترکي", "الماني"],
+  tr: ["İngilizce", "Darice", "Peştuca", "Türkçe", "Almanca"],
+  de: ["Englisch", "Dari", "Paschtu", "Türkisch", "Deutsch"],
+};
+const imageFields = ["media_id", "media_id_2", "media_id_3"];
 const fields = ["subtitle", "title", "description"];
+const homeFileMessages = {
+  tr: { existingFile: "Kayıtlı görsel", existingFileMarkedForRemoval: "Görsel kaydederken kaldırılacak.", fileTooLarge: "Dosya çok büyük.", fileTypeNotAllowed: "Desteklenen bir dosya seçin.", newFile: "Yeni görsel seçildi", removeExistingFile: "Kayıtlı görseli kaldır", removeSelectedFile: "Seçili görseli kaldır", replaceFile: "Görseli değiştir", restoreExistingFile: "Kayıtlı görseli koru", undoRemoval: "Kaldırmayı geri al", selectedImagePreview: "Görsel önizlemesi", selectFile: "Görsel seç" },
+  de: { existingFile: "Gespeichertes Bild", existingFileMarkedForRemoval: "Das Bild wird beim Speichern entfernt.", fileTooLarge: "Die Datei ist zu groß.", fileTypeNotAllowed: "Wählen Sie ein unterstütztes Format.", newFile: "Neues Bild ausgewählt", removeExistingFile: "Gespeichertes Bild entfernen", removeSelectedFile: "Ausgewähltes Bild entfernen", replaceFile: "Bild ersetzen", restoreExistingFile: "Gespeichertes Bild behalten", undoRemoval: "Entfernen rückgängig machen", selectedImagePreview: "Bildvorschau", selectFile: "Bild auswählen" },
+};
 
 export function HomeHeroLoading({ locale }) {
   const m = heroMessages[locale] ?? heroMessages.en;
@@ -30,11 +44,11 @@ export function HomeHeroLoading({ locale }) {
         <div className="border-b border-border pb-4">
           <Skeleton className="h-6 w-36" />
           <div className="mt-1 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"><Skeleton className="h-5 w-full max-w-80" /><Skeleton className="h-4 w-16" /></div>
-          <div className="mt-4 grid grid-cols-3 gap-1 rounded-md border border-border bg-surface-muted p-1">{languages.map((language) => <Skeleton key={language} className="h-10 w-full" />)}</div>
+          <div className="mt-4 grid grid-cols-2 gap-1 rounded-md border border-border bg-surface-muted p-1 sm:grid-cols-5">{languages.map((language) => <Skeleton key={language} className="h-10 w-full" />)}</div>
         </div>
         <div className="space-y-5 pt-5">{fields.map((field) => <div key={field} className="space-y-2"><Skeleton className="h-4 w-20" /><Skeleton className={field === "description" ? "h-36 w-full" : "h-10 w-full"} /><Skeleton className="h-5 w-28" /></div>)}</div>
       </section>
-      <EditorSection className="lg:col-span-4 xl:col-span-3"><div className="space-y-2"><Skeleton className="h-4 w-28" /><Skeleton className="h-44 w-full" /></div></EditorSection>
+      <EditorSection className="lg:col-span-4 xl:col-span-3"><div className="space-y-4">{imageFields.map((field) => <div key={field} className="space-y-2"><Skeleton className="h-4 w-28" /><Skeleton className="h-32 w-full" /></div>)}</div></EditorSection>
     </div>
   </EditorPage>;
 }
@@ -42,18 +56,18 @@ export function HomeHeroLoading({ locale }) {
 export default function HomeHeroSettingsPage({ locale }) {
   const m = heroMessages[locale] ?? heroMessages.en;
   const [status, setStatus] = useState("loading");
-  const [picker, setPicker] = useState(false);
-  const [image, setImage] = useState(null);
-  const [removed, setRemoved] = useState(null);
+  const [picker, setPicker] = useState(null);
+  const [images, setImages] = useState([null, null, null]);
+  const [removed, setRemoved] = useState({});
   const [serverErrors, setServerErrors] = useState({});
   const [message, setMessage] = useState("");
-  const { register, handleSubmit, reset, setValue, control, formState: { errors, isDirty, isSubmitting } } = useForm({ defaultValues: { translations: {}, media_id: null, use_initial_image: false } });
+  const { register, handleSubmit, reset, setValue, control, formState: { errors, isDirty, isSubmitting } } = useForm({ defaultValues: { translations: {}, media_id: null, media_id_2: null, media_id_3: null, use_initial_image: false } });
   const values = useWatch({ control });
   useUnsavedChangesWarning({ isDirty, message: m.discard });
   const applyData = useCallback((data) => {
-    reset({ translations: Object.fromEntries(languages.map((language) => [language, Object.fromEntries(fields.map((field) => [field, data.translations?.[language]?.[field] ?? ""]))])), media_id: data.media_id ?? null, use_initial_image: Boolean(data.initial_image) });
-    setImage(data.image);
-    setRemoved(null);
+    reset({ translations: Object.fromEntries(languages.map((language) => [language, Object.fromEntries(fields.map((field) => [field, data.translations?.[language]?.[field] ?? ""]))])), ...Object.fromEntries(imageFields.map((field) => [field, data[field] ?? null])), use_initial_image: Boolean(data.initial_image) });
+    setImages(data.images ?? [data.image ?? null, null, null]);
+    setRemoved({});
   }, [reset]);
   const load = useCallback(async () => {
     setStatus("loading");
@@ -74,7 +88,7 @@ export default function HomeHeroSettingsPage({ locale }) {
     <form id="home-hero-form" onSubmit={handleSubmit(save, () => setMessage(m.invalid))} noValidate className="space-y-5">
       {message && <p role="status" aria-live="polite" className="text-sm font-medium text-ink">{message}</p>}
       <div className="grid items-start gap-4 lg:grid-cols-12">
-        <LocalizedEditorFields title={m.title} showTabLabel={false} tabLabel={m.language} description={m.languageHelp} errorLocales={errorLocales} errorLabel={m.invalid} dir={locale === "en" ? "ltr" : "rtl"} className="lg:col-span-8 xl:col-span-9">
+        <LocalizedEditorFields title={m.title} showTabLabel={false} tabLabel={m.language} description={locale === "fa" ? "هر پنج زبان را ویرایش و یکجا ذخیره کنید." : locale === "ps" ? "ټولې پنځه ژبې سمې او یو ځای خوندي کړئ." : locale === "en" ? "Edit all five languages and save them together." : m.languageHelp} locales={homeLocales.map((item, index) => ({ ...item, label: (homeLanguageNames[locale] ?? homeLanguageNames.en)[index] }))} errorLocales={errorLocales} errorLabel={m.invalid} dir={locale === "fa" || locale === "ps" ? "rtl" : "ltr"} className="lg:col-span-8 xl:col-span-9">
           {({ locale: language }) => <div className="space-y-5">{fields.map((field) => {
             const path = `translations.${language}.${field}`;
             const value = values.translations?.[language]?.[field] ?? "";
@@ -84,9 +98,9 @@ export default function HomeHeroSettingsPage({ locale }) {
             return <Field key={field} label={field === "title" ? m.heading : field === "description" ? m.body : m.subtitle} required helpTextSize="counter" helpText={`${length} / ${heroLimits[field]} ${m.count}`} error={error || (length > heroLimits[field] ? m.tooLong : "")}>{field === "description" ? <Textarea rows={6} {...controlProps} /> : <Input {...controlProps} />}</Field>;
           })}</div>}
         </LocalizedEditorFields>
-        <EditorSection className="lg:col-span-4 xl:col-span-3"><FileField label={m.image} messages={brandingMessages[locale]?.fileField} chooseMediaLabel={m.choose} previewAreaClassName="h-44" existingImageUrl={image} allowRemoveExisting={Boolean(image)} error={serverErrors.media_id ? m.failed : ""} onChooseMedia={() => setPicker(true)} value={{ file: null, media: null, removeExisting: Boolean(removed) }} onChange={(value) => { if (value.removeExisting) { setRemoved({ media_id: values.media_id, initial: values.use_initial_image }); setValue("media_id", null, { shouldDirty: true }); setValue("use_initial_image", false, { shouldDirty: true }); } else if (removed) { setValue("media_id", removed.media_id, { shouldDirty: true }); setValue("use_initial_image", removed.initial, { shouldDirty: true }); setRemoved(null); } }} />{!image && values.media_id && <div className="mt-3 space-y-2"><p role="status" className="text-sm text-muted">{m.missingImage}</p><Button type="button" variant="outline" onClick={() => setValue("media_id", null, { shouldDirty: true })}>{brandingMessages[locale]?.fileField?.removeExistingFile}</Button></div>}</EditorSection>
+        <EditorSection className="lg:col-span-4 xl:col-span-3"><div className="space-y-5">{imageFields.map((field, index) => <FileField key={field} label={`${locale === "fa" ? "تصویر" : locale === "ps" ? "انځور" : locale === "tr" || locale === "de" ? m.image : "Image"} ${index + 1}`} messages={homeFileMessages[locale] ?? brandingMessages[locale]?.fileField} chooseMediaLabel={m.choose} previewAreaClassName="h-36" existingImageUrl={images[index]} allowRemoveExisting={Boolean(images[index])} error={serverErrors[field] ? m.failed : ""} onChooseMedia={() => setPicker(index)} value={{ file: null, media: null, removeExisting: Boolean(removed[field]) }} onChange={(value) => { if (value.removeExisting) { setRemoved((previous) => ({ ...previous, [field]: { id: values[field], initial: values.use_initial_image } })); setValue(field, null, { shouldDirty: true }); if (index === 0) setValue("use_initial_image", false, { shouldDirty: true }); } else if (removed[field]) { setValue(field, removed[field].id, { shouldDirty: true }); if (index === 0) setValue("use_initial_image", removed[field].initial, { shouldDirty: true }); setRemoved((previous) => { const next = { ...previous }; delete next[field]; return next; }); } }} />)}</div></EditorSection>
       </div>
     </form>
-    <MediaPickerDialog accept=".jpg,.jpeg,.png,.webp" maxSizeBytes={5 * 1024 * 1024} open={picker} onOpenChange={setPicker} locale={locale} dir={locale === "en" ? "ltr" : "rtl"} usable={(item) => ["image/jpeg", "image/png", "image/webp"].includes(item.mime_type)} onSelect={(item) => { setValue("media_id", item.id, { shouldDirty: true }); setValue("use_initial_image", false, { shouldDirty: true }); setImage(item.url); setRemoved(null); }} />
+    <MediaPickerDialog accept=".jpg,.jpeg,.png,.webp" maxSizeBytes={5 * 1024 * 1024} open={picker !== null} onOpenChange={(open) => { if (!open) setPicker(null); }} locale={locale} dir={locale === "fa" || locale === "ps" ? "rtl" : "ltr"} usable={(item) => ["image/jpeg", "image/png", "image/webp"].includes(item.mime_type)} onSelect={(item) => { const field = imageFields[picker]; setValue(field, item.id, { shouldDirty: true }); if (picker === 0) setValue("use_initial_image", false, { shouldDirty: true }); setImages((previous) => previous.map((image, index) => index === picker ? item.url : image)); setRemoved((previous) => { const next = { ...previous }; delete next[field]; return next; }); }} />
   </EditorPage>;
 }

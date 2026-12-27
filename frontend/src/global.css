@@ -1,11 +1,9 @@
 @import "tailwindcss";
-@import "@fontsource/manrope/400.css";
-@import "@fontsource/manrope/500.css";
-@import "@fontsource/manrope/600.css";
-@import "@fontsource/manrope/700.css";
-@import "@fontsource/plus-jakarta-sans/600.css";
-@import "@fontsource/plus-jakarta-sans/700.css";
-@import "@fontsource/plus-jakarta-sans/800.css";
+@import "@fontsource/outfit/400.css";
+@import "@fontsource/outfit/500.css";
+@import "@fontsource/outfit/600.css";
+@import "@fontsource/outfit/700.css";
+@import "@fontsource/outfit/800.css";
 @import "@fontsource/vazirmatn/400.css";
 @import "@fontsource/vazirmatn/500.css";
 @import "@fontsource/vazirmatn/600.css";
@@ -99,10 +97,10 @@
 }
 
 :root {
-  --brand-primary: #176b35;
-  --brand-secondary: #c92a2a;
-  --brand-primary-hover: #12562a;
-  --brand-secondary-hover: #b12525;
+  --brand-primary: #ec1f27;
+  --brand-secondary: #f59b20;
+  --brand-primary-hover: #bd191f;
+  --brand-secondary-hover: #c47c1a;
   --brand-primary-shadow-035: color-mix(in srgb, var(--brand-primary) 3.5%, transparent);
   --brand-primary-shadow-08: color-mix(in srgb, var(--brand-primary) 8%, transparent);
   --brand-primary-shadow-09: color-mix(in srgb, var(--brand-primary) 9%, transparent);
@@ -118,8 +116,9 @@
   --surface-muted: #f6f8fd;
   --border: #e2e7f3;
   --muted: #5d6578;
-  --font-heading-family: "Plus Jakarta Sans", sans-serif;
-  --font-body-family: "Manrope", sans-serif;
+  --gray-10: #505050;
+  --font-heading-family: "Outfit", sans-serif;
+  --font-body-family: "Satoshi", sans-serif;
 }
 
 @theme inline {
@@ -134,6 +133,7 @@
   --color-surface-muted: var(--surface-muted);
   --color-border: var(--border);
   --color-muted: var(--muted);
+  --color-gray-10: var(--gray-10);
 
   --text-h1: clamp(2rem, 4vw, 3.25rem);
   --text-h2: clamp(1.625rem, 3.2vw, 2.5rem);
@@ -173,6 +173,16 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+@media (min-width: 80rem) {
+  .public-content > main:not(:has(> section)),
+  .public-content > main > section,
+  .public-content > section,
+  .public-content > p[role="status"],
+  .public-site > footer {
+    padding-inline: 6rem;
+  }
+}
+
 /* Keep decorative/transformed elements from creating a page-wide horizontal scroll.
    Components that need horizontal scrolling (for example data tables) provide their
    own scroll container. */
@@ -188,9 +198,11 @@ button:not(:disabled),
   cursor: pointer;
 }
 
-.locale-en {
-  --font-heading-family: "Plus Jakarta Sans", sans-serif;
-  --font-body-family: "Manrope", sans-serif;
+.locale-en,
+.locale-tr,
+.locale-de {
+  --font-heading-family: "Outfit", sans-serif;
+  --font-body-family: "Satoshi", sans-serif;
   font-family: var(--font-body-family);
 }
 
@@ -204,6 +216,11 @@ button:not(:disabled),
   --font-heading-family: "Vazirmatn", sans-serif;
   --font-body-family: "Vazirmatn", sans-serif;
   font-family: var(--font-body-family);
+}
+
+/* Keep each heading's existing hierarchy while slightly reducing Pashto type. */
+.locale-ps :is(h1, h2, h3, h4, h5, h6) {
+  zoom: 0.96;
 }
 
 .locale-fa,
@@ -272,6 +289,15 @@ a:focus-visible {
 
 .brand-hero-overlay {
   background: linear-gradient(180deg, var(--brand-primary-60) 0%, var(--brand-primary-84) 100%);
+}
+
+.hero-intro {
+  background-image: radial-gradient(ellipse 30% 38% at 25% 48%, color-mix(in srgb, var(--brand-primary) 6%, transparent), transparent 100%);
+}
+
+:dir(rtl) .hero-intro {
+  background-position: right center;
+  background-image: radial-gradient(ellipse 30% 38% at 75% 48%, color-mix(in srgb, var(--brand-primary) 6%, transparent), transparent 100%);
 }
 
 .dashboard-sidebar-scroll {
@@ -361,21 +387,50 @@ a:focus-visible {
 }
 
 @layer components {
-  /* Reusable, direction-aware popover motion for menus, filters, and utility panels. */
-  .ui-popover {
-    @apply origin-top-right transition duration-200;
+  .nav-label {
+    position: relative;
+    isolation: isolate;
   }
 
-  :dir(rtl) .ui-popover {
-    transform-origin: top left;
+  .nav-label::before {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0.12em;
+    z-index: -1;
+    height: 40%;
+    content: "";
+    background: color-mix(in srgb, var(--brand-primary) 15%, transparent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 440ms ease;
+  }
+
+  :dir(rtl) .nav-label::before {
+    transform-origin: right;
+  }
+
+  .nav-highlight:hover .nav-label::before,
+  .nav-highlight.is-active .nav-label::before {
+    transform: scaleX(1);
+  }
+
+  /* Shared reveal for menus, filters, and utility panels. */
+  .ui-popover {
+    transition: clip-path 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease, visibility 0s linear 0s;
   }
 
   .ui-popover--open {
-    @apply scale-100 opacity-100;
+    clip-path: inset(0 -24px -36px -24px);
+    opacity: 1;
+    visibility: visible;
   }
 
   .ui-popover--closed {
-    @apply pointer-events-none scale-95 opacity-0;
+    clip-path: inset(0 -24px 100% -24px);
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+    transition: clip-path 180ms ease-in, opacity 140ms ease-in, visibility 0s linear 180ms;
   }
 
   .ui-skeleton {
@@ -393,8 +448,8 @@ a:focus-visible {
     animation: skeleton-wave 1.1s ease-in-out infinite;
   }
 
-  .ui-floating-content[data-state="open"] { animation: ui-enter 160ms ease-out; }
-  .ui-floating-content[data-state="closed"] { animation: ui-exit 120ms ease-in; }
+  .ui-floating-content[data-state="open"] { animation: ui-enter 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .ui-floating-content[data-state="closed"] { animation: ui-exit 180ms ease-in; }
   .ui-dialog-overlay[data-state="open"] { animation: ui-fade-in 180ms ease-out; }
   .ui-dialog-overlay[data-state="closed"] { animation: ui-fade-out 140ms ease-in; }
   /* Do not animate transform here: Radix mounts the dialog after positioning,
@@ -421,8 +476,8 @@ a:focus-visible {
   100% { transform: translateX(100%); }
 }
 
-@keyframes ui-enter { from { opacity: 0; transform: translateY(-0.25rem) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
-@keyframes ui-exit { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(-0.125rem) scale(0.98); } }
+@keyframes ui-enter { from { opacity: 0; clip-path: inset(0 -24px 100% -24px); } to { opacity: 1; clip-path: inset(0 -24px -36px -24px); } }
+@keyframes ui-exit { from { opacity: 1; clip-path: inset(0 -24px -36px -24px); } to { opacity: 0; clip-path: inset(0 -24px 100% -24px); } }
 @keyframes ui-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes ui-fade-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes dashboard-drawer-in-ltr { from { transform: translateX(-100%); } to { transform: translateX(0); } }
@@ -432,6 +487,8 @@ a:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   .ui-skeleton::after, .ui-floating-content, .ui-dialog-overlay, .ui-dialog-content, .ui-dashboard-drawer, .ui-dashboard-drawer-overlay { animation: none !important; }
+  .ui-popover { transition: none !important; }
+  .nav-label::before { transition: none !important; }
 }
 
 @media (max-width: 600px) {

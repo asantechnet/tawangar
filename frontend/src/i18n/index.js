@@ -5,11 +5,27 @@ import { dashboardMessages } from "../dashboard/dashboardMessages";
 import { administratorProfileMessages } from "../dashboard/administratorProfileMessages";
 import { authMessages } from "../auth/authMessages";
 
+const headerTranslations = {
+  tr: {
+    navigation: { home: "Ana Sayfa", studyAbroad: "Yurt Dışında Eğitim", services: "Hizmetler", achievements: "Başarılar", scholarships: "Burslar", blog: "Medya", more: "Daha Fazla", about: "Hakkımızda", partners: "Ortaklar", jobs: "Kariyer", contact: "İletişim" },
+    menu: { open: "Menüyü aç", close: "Menüyü kapat", search: "Ara" },
+    contact: { title: "Bize Ulaşın" },
+    dashboard: { breadcrumb: "Yönetim yolu", dashboard: "Yönetim paneli", navigationLabel: "Yönetim menüsü", overview: "Genel bakış", home: "Ana Sayfa", about: "Hakkımızda", services: "Hizmetler", studyAbroad: "Yurt Dışında Eğitim", achievements: "Başarılar", scholarships: "Burslar", partners: "Ortaklar", blog: "Medya", jobs: "Kariyer", testimonial: "Yorumlar", setup: "Ayarlar", openMenu: "Yönetim menüsünü aç", closeMenu: "Yönetim menüsünü kapat", collapseSidebar: "Kenar çubuğunu daralt", expandSidebar: "Kenar çubuğunu genişlet", viewWebsite: "Web sitesini görüntüle", website: "Web sitesi", accountMenu: "Hesap menüsü", administrator: "Yönetici" },
+  },
+  de: {
+    navigation: { home: "Startseite", studyAbroad: "Studium im Ausland", services: "Leistungen", achievements: "Erfolge", scholarships: "Stipendien", blog: "Medien", more: "Mehr Infos", about: "Über uns", partners: "Partner", jobs: "Karriere", contact: "Kontakt" },
+    menu: { open: "Menü öffnen", close: "Menü schließen", search: "Suchen" },
+    contact: { title: "Kontaktieren Sie uns" },
+    dashboard: { breadcrumb: "Dashboard-Navigation", dashboard: "Dashboard", navigationLabel: "Dashboard-Navigation", overview: "Übersicht", home: "Startseite", about: "Über uns", services: "Leistungen", studyAbroad: "Studium im Ausland", achievements: "Erfolge", scholarships: "Stipendien", partners: "Partner", blog: "Medien", jobs: "Karriere", testimonial: "Erfahrungsberichte", setup: "Einstellungen", openMenu: "Dashboard-Menü öffnen", closeMenu: "Dashboard-Menü schließen", collapseSidebar: "Seitenleiste einklappen", expandSidebar: "Seitenleiste ausklappen", viewWebsite: "Webseite anzeigen", website: "Webseite", accountMenu: "Kontomenü", administrator: "Administrator" },
+  },
+};
+
 const localizedMessages = Object.fromEntries(
-  Object.entries(messages).map(([locale, translation]) => [locale, {
+  Object.entries({ ...messages, ...headerTranslations }).map(([locale, translation]) => [locale, {
     ...translation,
     dashboard: {
       ...dashboardMessages[locale],
+      ...translation.dashboard,
       profile: administratorProfileMessages[locale],
     },
     auth: authMessages[locale],

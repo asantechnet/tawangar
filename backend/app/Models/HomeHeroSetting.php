@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class HomeHeroSetting extends Model
 {
-    protected $fillable = ['site_key', 'translations', 'media_id', 'use_initial_image'];
+    protected $fillable = ['site_key', 'translations', 'media_id', 'media_id_2', 'media_id_3', 'use_initial_image'];
 
     protected function casts(): array
     {

@@ -28,10 +28,12 @@ More Info is a dropdown, not necessarily a separate page. The named destinations
 
 Five languages are required: English (main/default), Dari, Pashto, Turkish (Türkiye), and German. Dari and Pashto require right-to-left layouts; English, Turkish and German use left-to-right layouts. Provide complete translations and test navigation, content, forms, administration and language switching across all five languages as the site is developed.
 
+Use Outfit for headings and Satoshi for body text in English, Turkish and German; use Peyda for Dari and Vazirmatn for Pashto. Satoshi is loaded from Fontshare; Outfit, Peyda and Vazirmatn are served with the application.
+
 ## Existing implementation and future work
 
 - `frontend/` is a React/Vite site with a dashboard; `backend/` is a Laravel API with content, media and settings management. Reuse and adapt the existing system for Tawangar.
-- The current application still has the former site's page structure, content and data model. It currently configures English, Dari/Persian and Pashto only. The requested pages, dropdown, Turkish and German are requirements for upcoming implementation, not completed functionality.
+- The requested navigation and dropdown are in place. Study Abroad, Achievements, Scholarships and Partners show temporary default content; their dashboard entries are placeholders, not editors. Home, About, Services, Media and Careers use inherited editors and require Tawangar content and further adaptation. Turkish and German interface translations and support in the inherited editors remain incomplete; English fallback and a notice are used where needed.
 - Review all inherited content, uploaded media, logos, contact information, settings, sample services, projects, jobs and data before use. Previous client material must not be presented as Tawangar content. Saved dashboard branding and database content can override code defaults and must be reviewed separately.
 - Confirm approved Tawangar branding, actual services and destinations, original media, testimonials, partners and careers information. Review the WordPress site's URLs and content migration needs before launch.
 - The copied `backend/public/storage` is a directory rather than Laravel's usual storage junction; review and restore the appropriate link for this project before relying on uploaded media.

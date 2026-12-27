@@ -1,19 +1,33 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { X } from "lucide-react";
+import { Award, BriefcaseBusiness, GraduationCap, Handshake, House, Images, Info, MoreHorizontal, Phone, Plane, Wrench, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { navigationItems } from "../../../config/site";
+import { assetUrl, navigationItems } from "../../../config/site";
 import { localizedPath } from "../../../lib/localizedPath";
 import LanguageSwitcher from "./LanguageSwitcher";
 import NavigationDropdown from "./NavigationDropdown";
 import IconButton from "../../ui/IconButton";
+import Input from "../../ui/Input";
 import RrswoLogo from "../../brand/RrswoLogo";
+import Button from "../../ui/Button";
+
+const navigationIcons = { home: House, studyAbroad: Plane, services: Wrench, achievements: Award, scholarships: GraduationCap, blog: Images, more: MoreHorizontal, about: Info, partners: Handshake, jobs: BriefcaseBusiness };
 
 export default function Header({ locale, slug }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(() => window.scrollY >= 100);
   const hasSolidHeader = true;
+  const navTextSize = "text-[17px]";
+  const navWeight = locale === "fa" ? "font-bold" : "font-semibold";
+
+  useEffect(() => {
+    const updateScroll = () => setIsScrolled(window.scrollY >= 100);
+    updateScroll();
+    window.addEventListener("scroll", updateScroll, { passive: true });
+    return () => window.removeEventListener("scroll", updateScroll);
+  }, []);
 
   useEffect(() => {
     document.body.style.overflow = isMenuOpen ? "hidden" : "";
@@ -28,27 +42,27 @@ export default function Header({ locale, slug }) {
   }, [isMenuOpen]);
 
   const linkClass = (active) =>
-    `rounded-md px-4 py-2.5 text-sm font-semibold lg:text-base transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-secondary ${active ? "bg-brand-primary/10 text-brand-primary" : "text-ink hover:bg-brand-primary/5 hover:text-brand-primary"}`;
+    `nav-highlight px-3 py-2.5 ${navTextSize} ${navWeight} transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-secondary ${active ? "is-active text-brand-primary" : "text-ink hover:text-brand-primary"}`;
 
   const mobileLinkClass = (active) =>
-    `flex min-h-14 w-full items-center justify-between border-b border-brand-primary/10 px-2 text-start text-base font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-brand-secondary ${active ? "text-brand-primary" : "text-ink hover:text-brand-primary"}`;
+    `nav-highlight group flex min-h-14 w-full items-center gap-3 px-2 text-start ${navTextSize} ${navWeight} transition-colors focus-visible:outline-2 focus-visible:outline-brand-secondary ${active ? "is-active text-brand-primary" : "text-ink hover:text-brand-primary"}`;
 
   const isActiveSection = (item) =>
-    item.children ? item.children.some((child) => slug === child.slug || slug.startsWith(`${child.slug}/`)) :
+    item.key === "home" ? false : item.children ? item.children.some((child) => slug === child.slug || slug.startsWith(`${child.slug}/`)) :
     slug === item.slug || (item.slug !== "" && slug.startsWith(`${item.slug}/`));
 
   return (
     <header
-      className="fixed inset-x-0 top-0 z-40 border-b border-brand-primary/10 bg-white"
+      className={`fixed inset-x-0 top-0 z-40 transition-[background-color,box-shadow] duration-300 motion-reduce:transition-none xl:px-12 ${isScrolled ? "bg-white shadow-[0_4px_20px_rgba(0,0,0,0.08)]" : "bg-transparent shadow-none"}`}
     >
-      <div className="px-5 sm:px-8 lg:px-12"><div className="relative mx-auto flex h-[4.75rem] max-w-7xl items-center justify-between gap-6 lg:h-[5.5rem]">
+      <div className="px-5 sm:px-8 lg:px-12"><div className={`relative mx-auto flex h-[4.75rem] items-center justify-between gap-6 border-b-2 transition-colors duration-300 motion-reduce:transition-none lg:h-[5.5rem] ${isScrolled ? "border-transparent" : "border-[#D4D4D4]"}`}>
         <Link
           to={localizedPath(locale)}
           aria-label="Tawangar Educational Consultancy home"
-          className="absolute left-1/2 -translate-x-1/2 shrink-0 xl:static xl:translate-x-0"
+          className="shrink-0"
         >
           <RrswoLogo
-            className="h-10 w-auto transition-opacity duration-300 sm:h-11 lg:h-12"
+            className="h-7 w-auto transition-opacity duration-300 sm:h-8 xl:h-10"
             variant={hasSolidHeader ? "default" : "inverse"}
           />
         </Link>
@@ -59,48 +73,26 @@ export default function Header({ locale, slug }) {
         >
           {navigationItems.map((item) => item.children ? (
             <NavigationDropdown key={item.key} item={item} locale={locale} slug={slug} active={isActiveSection(item)} triggerClassName={`${linkClass(isActiveSection(item))} inline-flex items-center gap-1`} />
-          ) : <Link key={item.key} to={localizedPath(locale, item.slug)} aria-current={isActiveSection(item) ? (slug === item.slug ? "page" : "location") : undefined} className={linkClass(isActiveSection(item))}>{t(`navigation.${item.key}`)}</Link>)}
+          ) : <Link key={item.key} to={localizedPath(locale, item.slug)} aria-current={isActiveSection(item) ? (slug === item.slug ? "page" : "location") : undefined} className={linkClass(isActiveSection(item))}><span className="nav-label">{t(`navigation.${item.key}`)}</span></Link>)}
 
         </nav>
 
-        <div className="hidden items-center gap-2 xl:flex">
+        <div className="flex shrink-0 items-center gap-4 sm:gap-5">
+          <span aria-hidden="true" className="hidden size-6 cursor-pointer bg-[#353535] transition-colors hover:bg-brand-primary lg:block" style={{ mask: `url("${assetUrl("svg/search-status.svg")}") center / contain no-repeat`, WebkitMask: `url("${assetUrl("svg/search-status.svg")}") center / contain no-repeat` }} />
           <LanguageSwitcher
             locale={locale}
             slug={slug}
             onNavigate={navigate}
-            light={hasSolidHeader}
           />
-        </div>
-
-        <div className="order-first flex items-center xl:hidden">
-          <LanguageSwitcher
-            locale={locale}
-            slug={slug}
-            onNavigate={navigate}
-            light={hasSolidHeader}
-          />
-        </div>
-        <div className="flex items-center xl:hidden">
           <IconButton
             aria-label={t("menu.open")}
             aria-expanded={isMenuOpen}
             onClick={() => setIsMenuOpen(true)}
-            className={`group grid size-11 cursor-pointer place-items-center rounded-md border transition-all duration-300 ease-out ${
-              hasSolidHeader
-                ? "border-brand-primary/15 text-brand-primary hover:border-brand-secondary hover:bg-brand-secondary/10"
-                : "border-white/30 text-white hover:border-white hover:bg-white/10"
-            }`}
+            className="block bg-transparent p-0 text-[#353535] transition-colors hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-secondary xl:hidden"
             size="none"
             variant="unstyled"
           >
-            <span
-              className="flex w-5 flex-col items-end gap-1"
-              aria-hidden="true"
-            >
-              <span className="h-0.5 w-5 rounded-full bg-current transition-all duration-300 ease-out group-hover:w-3" />
-              <span className="h-0.5 w-3 rounded-full bg-current transition-all duration-300 ease-out group-hover:w-5" />
-              <span className="h-0.5 w-5 rounded-full bg-current transition-all duration-300 ease-out group-hover:w-3" />
-            </span>
+            <span aria-hidden="true" className="block size-6 bg-current" style={{ mask: `url("${assetUrl("svg/menu.svg")}") center / contain no-repeat`, WebkitMask: `url("${assetUrl("svg/menu.svg")}") center / contain no-repeat` }} />
           </IconButton>
         </div>
       </div></div>
@@ -114,33 +106,40 @@ export default function Header({ locale, slug }) {
       <aside
         inert={!isMenuOpen}
         aria-label="Mobile navigation"
-        className={`fixed inset-y-0 end-0 z-50 flex h-[100dvh] max-h-[100dvh] w-[min(25rem,70vw)] flex-col bg-[#f8faf6] px-6 shadow-2xl transition-transform duration-300 motion-reduce:transition-none sm:px-8 xl:hidden ${
+        className={`fixed inset-y-0 start-0 z-50 flex h-[100dvh] max-h-[100dvh] w-[min(25rem,70vw)] flex-col bg-[#f8faf6] px-6 shadow-2xl transition-transform duration-300 motion-reduce:transition-none sm:px-8 xl:hidden ${
           isMenuOpen
             ? "translate-x-0"
-            : "translate-x-full rtl:-translate-x-full"
+            : "-translate-x-full rtl:translate-x-full"
         }`}
       >
-        <div className="flex h-24 shrink-0 items-center justify-between border-b border-brand-primary/10">
-          <RrswoLogo className="h-10 w-auto" />
-          <IconButton
+        <div className="flex h-20 shrink-0 items-center justify-start">
+          <RrswoLogo className="h-7 w-auto sm:h-8" />
+          {isMenuOpen && <IconButton
             aria-label={t("menu.close")}
             onClick={() => setIsMenuOpen(false)}
-            className="grid size-11 place-items-center rounded-full border border-brand-primary/15 text-brand-primary transition hover:bg-brand-primary/5"
+            className="absolute -end-5 top-6 grid size-10 place-items-center rounded-full bg-white text-brand-primary shadow-lg transition-colors hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-brand-secondary"
             size="none"
             variant="unstyled"
           >
             <X className="size-6" />
-          </IconButton>
+          </IconButton>}
+        </div>
+        <div className="relative mt-2">
+          <img src={assetUrl("svg/search-status.svg")} alt="" aria-hidden="true" className="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2" />
+          <Input type="search" aria-label={t("menu.search")} placeholder={t("menu.search")} className="ps-11" />
         </div>
         <nav
           className="ui-popover-scroll min-h-0 flex-1 overflow-y-auto py-6"
           aria-label="Mobile primary navigation"
         >
           {navigationItems.map((item) => item.children ? (
-            <NavigationDropdown key={`${item.key}-${isMenuOpen}`} item={item} locale={locale} slug={slug} mobile active={isActiveSection(item)} onNavigate={() => setIsMenuOpen(false)} triggerClassName={mobileLinkClass(isActiveSection(item))} />
-          ) : <Link key={item.key} to={localizedPath(locale, item.slug)} aria-current={isActiveSection(item) ? (slug === item.slug ? "page" : "location") : undefined} onClick={() => setIsMenuOpen(false)} className={mobileLinkClass(isActiveSection(item))}>{t(`navigation.${item.key}`)}{isActiveSection(item) && <span aria-hidden="true" className="size-2 rounded-full bg-brand-secondary" />}</Link>)}
+            <NavigationDropdown key={`${item.key}-${isMenuOpen}`} item={item} locale={locale} slug={slug} mobile active={isActiveSection(item)} onNavigate={() => setIsMenuOpen(false)} triggerClassName={mobileLinkClass(isActiveSection(item))} icons={navigationIcons} />
+          ) : (() => { const Icon = navigationIcons[item.key]; return <Link key={item.key} to={localizedPath(locale, item.slug)} aria-current={isActiveSection(item) ? (slug === item.slug ? "page" : "location") : undefined} onClick={() => setIsMenuOpen(false)} className={mobileLinkClass(isActiveSection(item))}><Icon aria-hidden="true" className="size-5 shrink-0 text-brand-primary" /><span className="nav-label">{t(`navigation.${item.key}`)}</span></Link>; })())}
 
         </nav>
+        <div className="border-t border-brand-primary/10 py-5">
+          <Button as={Link} to={localizedPath(locale, "contact-us")} onClick={() => setIsMenuOpen(false)} className="w-full justify-center rounded-full" startIcon={<Phone aria-hidden="true" className="size-4" />}>{t("contact.title")}</Button>
+        </div>
       </aside>
     </header>
   );

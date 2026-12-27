@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useBranding } from "../../branding/brandingContext";
+import { defaultBranding } from "../../branding/brandingDefaults";
 
 /**
  * Presentation-only logo that reads an already-loaded shared branding value.
@@ -14,9 +15,10 @@ export default function RrswoLogo({
 }) {
   const { branding } = useBranding();
   const [failedSources, setFailedSources] = useState([]);
-  const hasSavedLogo = variant === "inverse" ? branding.hasWhiteLogo : branding.hasDarkLogo;
   const brandingSource = variant === "inverse" ? branding.whiteLogoUrl : branding.darkLogoUrl;
-  const source = src ?? (hasSavedLogo ? brandingSource : null);
+  const fallbackSource = variant === "inverse" ? defaultBranding.whiteLogoUrl : defaultBranding.darkLogoUrl;
+  const preferredSource = src ?? brandingSource;
+  const source = failedSources.includes(preferredSource) ? fallbackSource : preferredSource;
   const hasImageError = !source || failedSources.includes(source);
 
   if (hasImageError) {

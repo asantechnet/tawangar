@@ -4,7 +4,7 @@ const variants = {
   primary: "bg-brand-primary text-white shadow-sm hover:bg-[var(--brand-primary-hover)]",
   secondary: "bg-brand-secondary text-white shadow-sm hover:bg-[var(--brand-secondary-hover)]",
   outline:
-    "border border-border bg-white text-brand-primary hover:border-brand-secondary hover:bg-brand-secondary/10",
+    "border border-border bg-transparent text-brand-primary hover:border-brand-secondary hover:bg-brand-secondary/10",
   destructive: "bg-red-600 text-white shadow-sm hover:bg-red-700",
   unstyled: "",
 };
