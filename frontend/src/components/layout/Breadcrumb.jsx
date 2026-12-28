@@ -20,9 +20,9 @@ export default function Breadcrumb({ locale, page, detailTitle }) {
   return (
     <section
       lang={locale}
-      className="mt-[4.75rem] px-5 pt-4 sm:px-8 sm:pt-5 lg:mt-[5.5rem] lg:px-12"
+      className="mt-[4.75rem] px-5 sm:px-8 lg:mt-[5.5rem] lg:px-12 xl:px-24"
     >
-      <div className="w-full border-b border-black/[0.06] pb-4 sm:pb-5">
+      <div className="w-full rounded-2xl bg-brand-primary/[0.08] px-4 py-4 sm:px-6 sm:py-5 lg:px-8">
         <nav aria-label={labels[locale] ?? labels.en}>
           <ol className="flex min-w-0 items-start gap-2 text-sm font-semibold text-neutral-400">
             <li className="shrink-0">

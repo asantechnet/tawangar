@@ -8,7 +8,7 @@ import { useLocation } from "react-router-dom";
 export default function PublicLayout({ locale, slug, children, hideChrome = false }) {
   const { i18n } = useTranslation();
   const { hash } = useLocation();
-  const awaitingTranslation = locale === "tr" || locale === "de";
+  const awaitingTranslation = (locale === "tr" || locale === "de") && slug !== "services" && !slug.startsWith("services/");
 
   useEffect(() => {
     const metadata = localeMetadata[locale];

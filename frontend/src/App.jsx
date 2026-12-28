@@ -25,6 +25,7 @@ import ContactPage from "./pages/ContactPage";
 import JobDetailPage from "./pages/JobDetailPage";
 import JobsPage from "./pages/JobsPage";
 import ServicesPage from "./pages/ServicesPage";
+import ServiceDetailPage from "./pages/ServiceDetailPage";
 import StudyAbroadPage from "./pages/StudyAbroadPage";
 import StudyCountryDetailPage from "./pages/StudyCountryDetailPage";
 
@@ -57,7 +58,7 @@ import BrandingProvider from "./branding/BrandingProvider";
 
 function LocalizedSite() {
   const { pathname, search } = useLocation();
-  const { locale: requestedLocale, slug, page, blogSlug, jobSlug, studyCountrySlug, dashboardPath } =
+  const { locale: requestedLocale, slug, page, blogSlug, jobSlug, studyCountrySlug, serviceSlug, dashboardPath } =
     parseLocalizedPath(pathname);
   // Turkish and German content is not yet available in the existing CMS.
   const locale = requestedLocale === "tr" || requestedLocale === "de" ? "en" : requestedLocale;
@@ -121,11 +122,11 @@ function LocalizedSite() {
           ) : /^projects\/\d+\/edit$/.test(dashboardPath) ? (
             <ProjectEditorPage locale={locale} id={dashboardPath.split("/")[1]} />
           ) : dashboardPath === "services" ? (
-            <ServiceListPage locale={locale} />
+            <ServiceListPage locale={requestedLocale} />
           ) : dashboardPath === "services/new" ? (
-            <ServiceEditorPage locale={locale} />
+            <ServiceEditorPage locale={requestedLocale} />
           ) : /^services\/\d+\/edit$/.test(dashboardPath) ? (
-            <ServiceEditorPage locale={locale} id={dashboardPath.split("/")[1]} />
+            <ServiceEditorPage locale={requestedLocale} id={dashboardPath.split("/")[1]} />
           ) : dashboardPath === "blog/new" ? (
             <BlogEditorPage locale={locale} />
           ) : /^blog\/\d+\/edit$/.test(dashboardPath) ? (
@@ -163,7 +164,7 @@ function LocalizedSite() {
           <StudyAbroadSection locale={requestedLocale} />
           <AboutSection locale={locale} />
           <CommunityBanner locale={locale} />
-          <ServicesSection key={`services:${locale}`} locale={locale} home />
+          <ServicesSection key={`services:${requestedLocale}`} locale={requestedLocale} home />
           <Testimonial locale={locale} />
           <BlogsCarousel key={`blogs:${locale}`} locale={locale} />
         </main>
@@ -173,7 +174,9 @@ function LocalizedSite() {
             locale={requestedLocale}
             page={page}
           />}
-          {studyCountrySlug ? (
+          {serviceSlug ? (
+            <ServiceDetailPage key={`${requestedLocale}:${serviceSlug}`} locale={requestedLocale} slug={serviceSlug} />
+          ) : studyCountrySlug ? (
             <StudyCountryDetailPage key={`${requestedLocale}:${studyCountrySlug}`} locale={requestedLocale} code={studyCountrySlug} page={page} />
           ) : blogSlug ? (
             <BlogPostPage key={`${locale}:${blogSlug}`} slug={blogSlug} locale={locale} breadcrumbLocale={requestedLocale} page={page} />
@@ -184,7 +187,7 @@ function LocalizedSite() {
           ) : page.key === "about" ? (
             <AboutPage locale={locale} />
           ) : page.key === "services" ? (
-            <ServicesPage key={locale} locale={locale} />
+            <ServicesPage key={requestedLocale} locale={requestedLocale} />
           ) : page.key === "ongoingProjects" || page.key === "completedProjects" ? (
             <ProjectsPage key={`${locale}:${page.key}`} locale={locale} status={page.key === "ongoingProjects" ? "ongoing" : "completed"} />
           ) : page.key === "blog" ? (

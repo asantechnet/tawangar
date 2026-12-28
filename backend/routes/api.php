@@ -47,6 +47,7 @@ Route::middleware('auth:sanctum')->put('/about-settings', [AboutSettingsControll
 Route::get('/public/blog-posts', [PublicBlogController::class, 'index']);
 Route::get('/public/projects', [ProjectController::class, 'publicIndex']);
 Route::get('/public/services', [ServiceController::class, 'publicIndex']);
+Route::get('/public/services/{identifier}', [ServiceController::class, 'publicShow'])->where('identifier', '[A-Za-z0-9-]+');
 Route::get('/public/study-countries', [StudyCountryController::class, 'publicIndex']);
 Route::get('/public/study-countries/{code}/details', [StudyCountryController::class, 'publicDetails'])->where('code', '[A-Za-z0-9-]+');
 Route::get('/public/study-countries/{code}', [StudyCountryController::class, 'publicShow'])->where('code', '[A-Za-z0-9-]+');

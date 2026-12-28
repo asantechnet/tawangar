@@ -2,12 +2,14 @@
 
 namespace App\Http\Requests\Service;
 
+use App\Models\MediaItem;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class SaveServiceRequest extends FormRequest
 {
-    public const ICONS = ['education', 'rights', 'women', 'health', 'children', 'food', 'heart', 'handshake', 'home', 'book', 'globe', 'users', 'briefcase', 'lightbulb', 'leaf', 'stethoscope', 'accessibility', 'building', 'hand-heart', 'school', 'house-heart', 'heart-pulse', 'shield', 'wheat', 'baby', 'book-heart', 'book-open-check', 'brain', 'calendar-heart', 'circle-dollar', 'clipboard-check', 'clipboard-list', 'cloud-sun', 'droplets', 'earth', 'flower', 'gift', 'hand-coins', 'heart-plus', 'helping-hand', 'hospital', 'landmark', 'languages', 'library', 'map-pin', 'megaphone', 'microscope', 'pill', 'recycle', 'ribbon', 'salad', 'shield-alert', 'shirt', 'smile', 'sparkles', 'sun', 'tree', 'tractor', 'truck', 'umbrella', 'utensils', 'warehouse', 'person', 'user-check', 'wallet', 'footprints', 'book-marked', 'pencil', 'notebook', 'puzzle', 'trophy', 'award', 'book-text', 'coins', 'apple', 'cooking-pot', 'fish', 'bird', 'trees', 'mountain', 'rain', 'shield-plus', 'ambulance', 'cross', 'syringe', 'thermometer', 'glasses', 'milk'];
+    public const ICONS = ['education', 'consulting', 'course', 'hosting', 'documentation', 'visa', 'student', 'school', 'book', 'globe', 'users', 'briefcase', 'languages', 'library', 'map-pin', 'clipboard-check', 'clipboard-list', 'book-open-check', 'book-marked', 'notebook', 'award', 'landmark', 'handshake', 'lightbulb', 'wallet', 'user-check', 'building', 'certificate', 'reading', 'calendar', 'help', 'compass', 'file', 'signature', 'folder', 'identity', 'online', 'luggage', 'email', 'map', 'message', 'discussion', 'subjects', 'training', 'search', 'application', 'protection', 'stamp', 'target', 'university'];
 
     public function authorize(): bool
     {
@@ -16,33 +18,22 @@ class SaveServiceRequest extends FormRequest
 
     public function rules(): array
     {
-        return [
+        $rules = [
             'icon' => ['required', Rule::in(self::ICONS)],
-            'translations' => ['required', 'array:en,fa,ps'],
-            'translations.en' => ['required', 'array:title,description'],
-            'translations.fa' => ['nullable', 'array:title,description'],
-            'translations.ps' => ['nullable', 'array:title,description'],
-            'translations.en.title' => ['required', 'string', 'max:60'],
-            'translations.en.description' => ['required', 'string', 'max:180'],
-            'translations.*.title' => ['nullable', 'string', 'max:60'],
-            'translations.*.description' => ['nullable', 'string', 'max:180'],
+            'media_id' => ['nullable', 'integer', Rule::exists('media_items', 'id')->whereIn('mime_type', ['image/jpeg', 'image/png', 'image/webp']), function (string $attribute, mixed $value, \Closure $fail): void {
+                $media = MediaItem::query()->find($value);
+                if (! $media || $media->file_size > 5 * 1024 * 1024 || ! Storage::disk('public')->exists($media->path)) {
+                    $fail('The selected image is unavailable.');
+                }
+            }],
+            'translations' => ['required', 'array:en,fa,ps,tr,de', 'required_array_keys:en,fa,ps,tr,de'],
         ];
-    }
+        foreach (['en', 'fa', 'ps', 'tr', 'de'] as $locale) {
+            $rules["translations.$locale"] = ['required', 'array:title,description'];
+            $rules["translations.$locale.title"] = ['required', 'string', 'max:100'];
+            $rules["translations.$locale.description"] = ['required', 'string', 'max:5000'];
+        }
 
-    protected function withValidator($validator): void
-    {
-        $validator->after(function ($validator): void {
-            foreach (['fa', 'ps'] as $locale) {
-                $entry = $this->input("translations.$locale");
-                if (! is_array($entry) || ! collect($entry)->contains(fn ($value) => is_string($value) && trim($value) !== '')) {
-                    continue;
-                }
-                foreach (['title', 'description'] as $field) {
-                    if (! is_string($entry[$field] ?? null) || trim($entry[$field]) === '') {
-                        $validator->errors()->add("translations.$locale.$field", 'Complete all fields in this translation.');
-                    }
-                }
-            }
-        });
+        return $rules;
     }
 }

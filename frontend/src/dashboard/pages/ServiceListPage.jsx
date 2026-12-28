@@ -28,7 +28,7 @@ export function ServiceListSkeleton({ m, dir }) {
 
 export default function ServiceListPage({ locale }) {
   const m = serviceMessages[locale] ?? serviceMessages.en;
-  const dir = locale === "en" ? "ltr" : "rtl";
+  const dir = ["fa", "ps"].includes(locale) ? "rtl" : "ltr";
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);

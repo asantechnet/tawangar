@@ -1,42 +1,24 @@
-import { CircleHelp } from "lucide-react";
-import { serviceIcons } from "./serviceIcons";
-import { servicesContent } from "../../content/servicesContent";
+import { useTranslation } from "react-i18next";
 import useServices from "../../content/useServices";
-import { ServiceSkeletons, ServiceState } from "./ServiceStates";
+import { localizedPath } from "../../lib/localizedPath";
+import { studyCountryMessages } from "../../content/studyCountryMessages";
+import SectionHeader from "../ui/SectionHeader";
+import ServiceCard from "./ServiceCard";
+import { ServiceState } from "./ServiceStates";
 import { serviceStateMessages } from "./serviceStateMessages";
-import { displayedServices, serviceNumber } from "./serviceDisplay";
 
 export default function ServicesSection({ locale, home = false }) {
-  const content = servicesContent[locale] ?? servicesContent.en;
+  const { t } = useTranslation();
   const { data, loading, error, retry } = useServices(locale);
   const messages = serviceStateMessages[locale] ?? serviceStateMessages.en;
-
-  return (
-    <section aria-labelledby={home ? "services-overview-title" : undefined} className="overflow-hidden bg-white px-5 py-16 sm:px-8 sm:py-24 lg:px-12">
-      <div className="mx-auto rounded-[1.5rem] bg-brand-primary/5 px-6 py-10 sm:px-10 sm:py-12 lg:px-14">
-        {home && <div className="flex flex-wrap items-end justify-between gap-6 border-b border-brand-primary/15 pb-8">
-          <div><p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.18em] text-brand-primary"><span className="size-2 rounded-full bg-brand-secondary" />{content.homeEyebrow}</p>
-          <h2 id="services-overview-title" className="mt-4 font-heading text-3xl font-bold leading-[1.15] tracking-tight text-[#15251b] sm:text-4xl">
-            {content.homeTitle}
-          </h2></div>
-        </div>}
-
-        <div className={`${home ? "mt-6" : ""} grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4`}>
-          {loading ? <ServiceSkeletons label={messages.loading} /> : error || !data.length ? <ServiceState error={error} retry={retry} messages={messages} /> : displayedServices(data, home).map((service, index) => {
-            const Icon = serviceIcons[service.icon] || CircleHelp;
-
-            return (
-              <article className="group flex min-h-60 flex-col rounded-2xl bg-white p-7 transition-colors duration-300 hover:bg-white/80 sm:p-8" key={service.id}>
-                <div className="flex items-start justify-between"><div className="grid size-12 place-items-center rounded-xl bg-brand-primary/5 text-brand-primary">
-                  <Icon aria-hidden="true" className="size-6" strokeWidth={1.8} />
-                </div><span className="text-sm font-semibold text-brand-primary/45">{serviceNumber(index)}</span></div>
-                {service.translation ? <><h3 className="mt-8 font-heading text-xl font-bold text-ink">{service.translation.title}</h3>
-                <p className="mt-3 text-sm leading-7 text-muted sm:text-base">{service.translation.description}</p></> : <p className="mt-8 text-base leading-7 text-muted">{messages.missing}</p>}
-              </article>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-  );
+  const more = (studyCountryMessages[locale] ?? studyCountryMessages.en).more;
+  const services = home ? data.slice(0, 6) : data;
+  return <section lang={locale} aria-labelledby={home ? "services-overview-title" : undefined} className={`!px-0 ${home ? "bg-white pb-12 sm:pb-16 lg:pb-20 xl:pb-[var(--section-gap-xl)]" : "pb-10 sm:pb-14 lg:pb-16"}`}>
+    <div className="px-5 sm:px-8 lg:px-12 xl:px-24">
+      {home && <SectionHeader id="services-overview-title" title={t("navigation.services")} moreLabel={more} to={localizedPath(locale, "services")} />}
+      {error || (!loading && !services.length) ? <div className="mt-7"><ServiceState error={error} retry={retry} messages={messages} /></div> : <div role={loading ? "status" : undefined} aria-label={loading ? messages.loading : undefined} aria-busy={loading} className={`${home ? "mt-7" : "pt-8 lg:pt-12"} grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3`}>
+        {loading ? Array.from({ length: 6 }, (_, index) => <ServiceCard key={index} locale={locale} />) : services.map((service) => <ServiceCard key={service.id} service={service} locale={locale} missing={messages.missing} />)}
+      </div>}
+    </div>
+  </section>;
 }

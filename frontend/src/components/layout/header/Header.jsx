@@ -55,7 +55,7 @@ export default function Header({ locale, slug }) {
     <header
       className={`fixed inset-x-0 top-0 z-40 transition-[background-color,box-shadow] duration-300 motion-reduce:transition-none xl:px-12 ${isScrolled ? "bg-white shadow-[0_4px_20px_rgba(0,0,0,0.08)]" : "bg-transparent shadow-none"}`}
     >
-      <div className="px-5 sm:px-8 lg:px-12"><div className={`relative mx-auto flex h-[4.75rem] items-center justify-between gap-6 border-b-2 transition-colors duration-300 motion-reduce:transition-none lg:h-[5.5rem] ${isScrolled ? "border-transparent" : "border-[#D4D4D4]"}`}>
+      <div className="px-5 sm:px-8 lg:px-12"><div className={`relative mx-auto flex h-[4.75rem] items-center justify-between gap-6 border-b-2 transition-colors duration-300 motion-reduce:transition-none lg:h-[5.5rem] ${slug === "" && !isScrolled ? "border-[#D4D4D4]" : "border-transparent"}`}>
         <Link
           to={localizedPath(locale)}
           aria-label="Tawangar Educational Consultancy home"

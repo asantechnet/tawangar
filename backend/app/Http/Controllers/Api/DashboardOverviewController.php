@@ -42,6 +42,9 @@ class DashboardOverviewController extends Controller
                     ->each(fn ($record) => $attention->push($this->item($record, $module, $locale) + ['kind' => 'draftContent']));
             }
             $query = $model::query();
+            if ($model === Service::class) {
+                $query->where('is_active', true);
+            }
             if ($status) {
                 $query->where($status, 'published');
             }
@@ -53,7 +56,7 @@ class DashboardOverviewController extends Controller
                     $missing = collect(['fa', 'ps'])->reject(fn ($language) => $record->translations->contains('locale', $language))->values();
                     $attention->push($this->item($record, $module, $locale) + ['kind' => 'missingTranslation', 'missing' => $missing]);
                 });
-            $model::query()->with('translations')->latest('updated_at')->limit(4)->get()
+            $model::query()->when($model === Service::class, fn ($query) => $query->where('is_active', true))->with('translations')->latest('updated_at')->limit(4)->get()
                 ->each(fn ($record) => $recent->push($this->item($record, $module, $locale)));
         }
         $jobs = Vacancy::query()->publiclyEligible($locale);

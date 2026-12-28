@@ -13,6 +13,7 @@ use App\Models\BrandingSetting;
 use App\Models\HomeHeroSetting;
 use App\Models\MediaItem;
 use App\Models\StudyCountry;
+use App\Models\Service;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -141,6 +142,9 @@ class MediaController extends Controller
 
         if (StudyCountry::query()->where('media_id', $media->id)->exists()) {
             $usage[] = 'study_country.image';
+        }
+        if (Service::query()->where('media_id', $media->id)->exists()) {
+            $usage[] = 'service.image';
         }
 
         return $usage;

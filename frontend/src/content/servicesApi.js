@@ -1,6 +1,7 @@
 import { ensureCsrfCookie, httpClient } from "../api/httpClient";
 
 export const listPublicServices = (locale, signal) => httpClient.get("/public/services", { params: { locale }, signal }).then((response) => response.data.data);
+export const getPublicService = (slug, locale, signal) => httpClient.get(`/public/services/${encodeURIComponent(slug)}`, { params: { locale }, signal }).then((response) => response.data.data);
 export const listServices = (params, signal) => httpClient.get("/services", { params, signal }).then((response) => response.data);
 export const getService = (id, signal) => httpClient.get(`/services/${id}`, { signal }).then((response) => response.data.data);
 export async function saveService(id, values) {

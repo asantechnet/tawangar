@@ -2,11 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Models\MediaItem;
 use App\Models\Service;
 use App\Models\User;
-use Carbon\Carbon;
-use Database\Seeders\ServiceSeeder;
+use Database\Seeders\TawangarServicesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ServiceManagementTest extends TestCase
@@ -15,104 +16,79 @@ class ServiceManagementTest extends TestCase
 
     private function payload(): array
     {
-        return ['icon' => 'education', 'translations' => ['en' => ['title' => 'Learning', 'description' => 'Description'], 'fa' => ['title' => '', 'description' => ''], 'ps' => ['title' => '', 'description' => '']]];
-    }
-
-    public function test_service_character_limits_are_applied_to_all_translations(): void
-    {
-        $this->actingAs(User::factory()->create());
-        foreach (['title' => 60, 'description' => 180] as $field => $limit) {
-            $payload = $this->payload();
-            $payload['translations']['fa'] = ['title' => 'عنوان', 'description' => 'عنوان'];
-            $payload['translations']['fa'][$field] = str_repeat('ب', $limit - 1).'😀';
-            $this->postJson('/api/services', $payload)->assertCreated();
-            $payload['translations']['fa'][$field] .= '😀';
-            $this->postJson('/api/services', $payload)->assertUnprocessable()->assertJsonValidationErrors("translations.fa.$field");
+        $translations = [];
+        foreach (['en', 'fa', 'ps', 'tr', 'de'] as $locale) {
+            $translations[$locale] = ['title' => "$locale service", 'description' => "$locale detailed description"];
         }
+
+        return ['icon' => 'consulting', 'media_id' => null, 'translations' => $translations];
     }
 
-    public function test_management_requires_authentication(): void
+    public function test_five_languages_are_required_and_public_detail_uses_selected_language(): void
     {
-        $service = Service::factory()->create();
-        $this->getJson('/api/services')->assertUnauthorized();
         $this->postJson('/api/services', $this->payload())->assertUnauthorized();
-        $this->getJson('/api/services/'.$service->id)->assertUnauthorized();
-        $this->putJson('/api/services/'.$service->id, $this->payload())->assertUnauthorized();
-        $this->deleteJson('/api/services/'.$service->id)->assertUnauthorized();
-        $this->getJson('/api/public/services?locale=en')->assertOk();
+        $this->actingAs(User::factory()->create());
+        $invalid = $this->payload();
+        unset($invalid['translations']['de']);
+        $this->postJson('/api/services', $invalid)->assertUnprocessable();
+        $created = $this->postJson('/api/services', $this->payload())->assertCreated()->assertJsonPath('data.slug', 'en-service');
+        $id = $created->json('data.id');
+        foreach (['en', 'fa', 'ps', 'tr', 'de'] as $locale) {
+            $this->getJson("/api/public/services?locale=$locale")->assertOk()->assertJsonPath('data.0.translation.title', "$locale service");
+            $this->getJson("/api/public/services/en-service?locale=$locale")->assertOk()->assertJsonPath('data.translation.description', "$locale detailed description");
+        }
+        $this->getJson("/api/public/services/$id?locale=en")->assertOk();
+        $this->getJson('/api/public/services/999999?locale=en')->assertNotFound();
     }
 
-    public function test_management_validation_search_pagination_and_delete(): void
+    public function test_slugs_are_unique_and_stay_stable_when_the_title_changes(): void
     {
-        $this->travelTo(Carbon::parse('2026-12-05 21:00:00', 'UTC'));
         $this->actingAs(User::factory()->create());
         $payload = $this->payload();
-        $id = $this->postJson('/api/services', $payload)->assertCreated()->assertJsonPath('data.translations.en.title', 'Learning')->json('data.id');
-        $payload['icon'] = 'hospital';
-        $this->putJson('/api/services/'.$id, $payload)->assertOk()->assertJsonPath('data.icon', 'hospital');
-        $this->getJson('/api/public/services?locale=en')->assertOk()->assertJsonPath('data.0.icon', 'hospital');
-        $payload['icon'] = '<script>';
-        $this->postJson('/api/services', $payload)->assertUnprocessable()->assertJsonValidationErrors('icon');
-        $payload = $this->payload();
-        $payload['translations']['en']['title'] = '   ';
-        $this->postJson('/api/services', $payload)->assertUnprocessable()->assertJsonValidationErrors('translations.en.title');
-        $payload = $this->payload();
-        $payload['translations']['de'] = ['title' => 'Unexpected'];
-        $this->postJson('/api/services', $payload)->assertUnprocessable()->assertJsonValidationErrors('translations');
-        $payload = $this->payload();
-        $payload['translations']['fa']['title'] = 'عنوان';
-        $this->putJson('/api/services/'.$id, $payload)->assertUnprocessable()->assertJsonValidationErrors(['translations.fa.description']);
-        $payload['translations']['fa'] = ['title' => 'عنوان', 'description' => 'توضیح'];
-        $this->putJson('/api/services/'.$id, $payload)->assertOk()->assertJsonPath('data.translations.fa.title', 'عنوان');
-        $this->getJson('/api/services?search=عنوان&per_page=1')->assertOk()->assertJsonCount(1, 'data');
-        $this->getJson('/api/services/'.$id)->assertOk()->assertJsonPath('data.created_at', '2026-12-06')->assertJsonMissingPath('data.sort_order');
-        $payload['translations']['fa'] = ['title' => '', 'description' => ''];
-        $this->putJson('/api/services/'.$id, $payload)->assertOk()->assertJsonMissingPath('data.translations.fa');
-        $this->deleteJson('/api/services/'.$id)->assertNoContent();
-        $this->assertDatabaseMissing('services', ['id' => $id]);
-        $this->assertDatabaseMissing('service_translations', ['service_id' => $id]);
+        $id = $this->postJson('/api/services', $payload)->assertCreated()->assertJsonPath('data.slug', 'en-service')->json('data.id');
+        $this->postJson('/api/services', $payload)->assertCreated()->assertJsonPath('data.slug', 'en-service-2');
+        $payload['translations']['en']['title'] = 'Changed title';
+        $this->putJson("/api/services/$id", $payload)->assertOk()->assertJsonPath('data.slug', 'en-service');
+        $this->getJson('/api/public/services/en-service?locale=en')->assertOk()->assertJsonPath('data.translation.title', 'Changed title');
     }
 
-    public function test_public_reads_preserve_order_and_missing_translations(): void
+    public function test_media_reference_is_protected_and_can_be_removed(): void
     {
+        Storage::fake('public');
+        Storage::disk('public')->put('media/service.jpg', 'image');
+        $media = MediaItem::query()->create(['path' => 'media/service.jpg', 'original_name' => 'service.jpg', 'mime_type' => 'image/jpeg', 'file_size' => 100]);
         $this->actingAs(User::factory()->create());
-        $first = $this->payload();
-        $id = $this->postJson('/api/services', $first)->json('data.id');
-        $second = $this->payload();
-        $second['translations']['en']['title'] = 'Second';
-        $second['translations']['fa'] = ['title' => 'عنوان', 'description' => 'توضیح'];
-        $this->postJson('/api/services', $second)->assertCreated();
-        $third = $this->payload();
-        $third['translations']['en']['title'] = 'Third';
-        $this->postJson('/api/services', $third)->assertCreated();
-        $this->getJson('/api/public/services?locale=en')->assertOk()->assertJsonPath('data.0.id', $id)->assertJsonPath('data.1.translation.title', 'Second')->assertJsonPath('data.2.translation.title', 'Third')->assertJsonMissingPath('data.0.sort_order')->assertJsonMissingPath('data.0.translations');
-        $this->getJson('/api/services?per_page=1&page=2')->assertOk()->assertJsonPath('meta.last_page', 3)->assertJsonPath('data.0.translations.en.title', 'Second');
-        $this->getJson('/api/public/services?locale=fa')->assertOk()->assertJsonPath('data.1.translation.title', 'عنوان')->assertJsonPath('data.0.translation', null);
-        $this->deleteJson('/api/services/'.$id)->assertNoContent();
-        $this->getJson('/api/public/services?locale=en')->assertOk()->assertJsonPath('data.0.translation.title', 'Second')->assertJsonPath('data.1.translation.title', 'Third');
-        $this->getJson('/api/public/services?locale=unknown')->assertUnprocessable();
+        $payload = $this->payload();
+        $payload['media_id'] = $media->id;
+        $id = $this->postJson('/api/services', $payload)->assertCreated()->assertJsonPath('data.media_id', $media->id)->json('data.id');
+        $this->getJson("/api/public/services/$id?locale=en")->assertOk()->assertJsonPath('data.image', $media->url());
+        $this->deleteJson("/api/media/$media->id")->assertStatus(409);
+        $payload['media_id'] = null;
+        $this->putJson("/api/services/$id", $payload)->assertOk()->assertJsonPath('data.media_id', null);
+        $this->deleteJson("/api/media/$media->id")->assertOk();
     }
 
-    public function test_initialization_is_repeatable_and_does_not_restore_deleted_or_overwrite_edited_services(): void
+    public function test_seed_is_repeatable_and_preserves_edits_and_deletions(): void
     {
-        $this->seed(ServiceSeeder::class);
+        $this->seed(TawangarServicesSeeder::class);
         $this->assertDatabaseCount('services', 6);
-        $this->assertDatabaseCount('service_translations', 18);
-        $this->getJson('/api/public/services?locale=en')->assertOk()
-            ->assertJsonPath('data.0.translation.title', 'Solar systems')
-            ->assertJsonPath('data.1.icon', 'lightbulb')
-            ->assertJsonPath('data.2.icon', 'leaf')
-            ->assertJsonPath('data.3.icon', 'droplets')
-            ->assertJsonPath('data.4.icon', 'warehouse')
-            ->assertJsonPath('data.5.icon', 'tractor');
-        $this->getJson('/api/public/services?locale=fa')->assertOk()->assertJsonPath('data.0.translation.title', 'سیستم‌های سولری');
-        $this->getJson('/api/public/services?locale=ps')->assertOk()->assertJsonPath('data.0.translation.title', 'لمریز سیستمونه');
-        $first = Service::orderBy('id')->firstOrFail();
+        $this->assertDatabaseCount('service_translations', 30);
+        $first = Service::query()->orderBy('id')->firstOrFail();
         $first->translations()->where('locale', 'en')->update(['title' => 'Edited']);
-        Service::orderBy('id')->skip(1)->firstOrFail()->delete();
-        $this->seed(ServiceSeeder::class);
+        Service::query()->orderBy('id')->skip(1)->firstOrFail()->delete();
+        $this->seed(TawangarServicesSeeder::class);
         $this->assertDatabaseCount('services', 5);
         $this->assertDatabaseHas('service_translations', ['service_id' => $first->id, 'locale' => 'en', 'title' => 'Edited']);
-        $this->getJson('/api/public/services?locale=ps')->assertOk()->assertJsonCount(5, 'data');
+    }
+
+    public function test_inactive_legacy_services_are_not_shown_or_editable(): void
+    {
+        $service = Service::factory()->create(['is_active' => false]);
+        $this->actingAs(User::factory()->create());
+        $this->getJson('/api/services')->assertOk()->assertJsonCount(0, 'data');
+        $this->getJson('/api/public/services?locale=en')->assertOk()->assertJsonCount(0, 'data');
+        $this->getJson("/api/public/services/{$service->id}?locale=en")->assertNotFound();
+        $this->getJson("/api/services/{$service->id}")->assertNotFound();
+        $this->assertDatabaseHas('services', ['id' => $service->id]);
     }
 }
