@@ -7,7 +7,7 @@ import Skeleton from "../ui/Skeleton";
 export default function StudyCountryCard({ item, locale, missing }) {
   if (!item) return <Skeleton className="aspect-[4/5] w-full rounded-2xl" />;
   const title = item.translations?.[locale]?.title || missing;
-  return <Link to={localizedPath(locale, `study-abroad/${item.country_code.toLowerCase()}`)} className="group relative block aspect-[4/5] overflow-hidden rounded-2xl bg-brand-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary">
+  return <Link to={localizedPath(locale, `study-abroad/${item.slug}`)} className="group relative block aspect-[4/5] overflow-hidden rounded-2xl bg-brand-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary">
     {item.image && <img src={item.image} alt="" className="absolute inset-0 size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none" />}
     <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent transition-opacity duration-300 group-hover:opacity-90" />
     <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3 text-white sm:p-4">

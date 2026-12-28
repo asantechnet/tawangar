@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { CalendarDays, Clock3 } from "lucide-react";
+import { CalendarDays, Clock3, CloudSun } from "lucide-react";
 import { Link } from "react-router-dom";
 import Breadcrumb from "../components/layout/Breadcrumb";
 import ConsultationCard from "../components/study/ConsultationCard";
+import CountryDetails from "../components/study/CountryDetails";
+import CountryCounters from "../components/study/CountryCounters";
 import BlogBody from "../components/blog/BlogBody";
 import Button from "../components/ui/Button";
 import SearchField from "../components/ui/SearchField";
@@ -13,11 +15,13 @@ import {
 } from "../components/ui/dateUtils";
 import {
   getPublicStudyCountry,
+  getCountryDetails,
   listPublicCountries,
 } from "../content/studyCountriesApi";
 import { studyCountryArticleMessages } from "../content/studyCountryArticleMessages";
 import { studyCountryMessages } from "../content/studyCountryMessages";
 import { localizedPath } from "../lib/localizedPath";
+import { countryDetailsMessages } from "../content/countryDetailsMessages";
 
 function dateLabel(value, locale) {
   if (!value) return "";
@@ -41,7 +45,7 @@ function DetailSkeleton({ label }) {
       <span className="sr-only">{label}</span>
       <section className="px-5 pb-10 pt-6 sm:px-8 sm:pb-14 sm:pt-8 lg:px-12 lg:pb-16 lg:pt-10">
         <div className="grid items-start gap-6 rounded-lg border border-black/[0.06] bg-white p-4 shadow-sm sm:rounded-xl sm:p-6 lg:grid-cols-12 lg:gap-8">
-          <Skeleton className="aspect-video w-full rounded-sm sm:aspect-[2/1] md:rounded-lg lg:col-span-4 lg:aspect-[4/3]" />
+          <Skeleton className="aspect-video w-full rounded-sm sm:aspect-[2/1] md:rounded-lg lg:col-span-4 lg:aspect-auto lg:self-stretch" />
           <div className="space-y-5 lg:col-span-8">
             <Skeleton className="h-9 w-3/4" />
             <Skeleton className="h-5 w-52" />
@@ -53,6 +57,11 @@ function DetailSkeleton({ label }) {
             <Skeleton className="h-7 w-1/2" />
             <Skeleton className="h-52 w-full" />
             <Skeleton className="h-40 w-full" />
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {[0, 1, 2, 3].map((i) => (
+                <Skeleton key={i} className="h-20 w-full" />
+              ))}
+            </div>
           </div>
           <div className="space-y-4 rounded-lg border border-black/[0.06] bg-white p-5 shadow-sm sm:rounded-xl sm:p-6 lg:col-span-4">
             <Skeleton className="h-10 w-full" />
@@ -80,6 +89,7 @@ export default function StudyCountryDetailPage({ locale, code, page }) {
     error: "",
   });
   const [query, setQuery] = useState("");
+  const [facts, setFacts] = useState({ code: "", loading: true, data: null });
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
@@ -102,18 +112,32 @@ export default function StudyCountryDetailPage({ locale, code, page }) {
       });
     return () => controller.abort();
   }, [code, attempt]);
+  useEffect(() => {
+    const controller = new AbortController();
+    getCountryDetails(code, controller.signal)
+      .then((data) => {
+        if (!controller.signal.aborted)
+          setFacts({ code, loading: false, data });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted)
+          setFacts({ code, loading: false, data: null });
+      });
+    return () => controller.abort();
+  }, [code]);
+  const countryFacts = facts.code === code ? facts.data : null;
   const related = useMemo(
     () =>
       (state.related ?? [])
         .filter(
           (item) =>
-            item.country_code !== code.toUpperCase() &&
+            item.country_code !== state.item?.country_code &&
             (item.translations?.[locale]?.title ?? "")
               .toLocaleLowerCase()
               .includes(query.trim().toLocaleLowerCase()),
         )
         .slice(0, 3),
-    [state.related, code, locale, query],
+    [state.related, state.item?.country_code, locale, query],
   );
   const content = state.item?.translations?.[locale];
   const retry = () => {
@@ -138,13 +162,30 @@ export default function StudyCountryDetailPage({ locale, code, page }) {
         <main lang={locale}>
           <section className="px-5 pb-10 pt-6 sm:px-8 sm:pb-14 sm:pt-8 lg:px-12 lg:pb-16 lg:pt-10">
             <div className="grid items-start gap-6 rounded-lg border border-black/[0.06] bg-white p-4 shadow-sm sm:rounded-xl sm:p-6 lg:grid-cols-12 lg:gap-8">
-              <div className="aspect-video overflow-hidden rounded-sm bg-brand-primary/10 sm:aspect-[2/1] md:rounded-lg lg:col-span-4 lg:aspect-[4/3]">
+              <div className="relative aspect-video overflow-hidden rounded-sm bg-brand-primary/10 sm:aspect-[2/1] md:rounded-lg lg:col-span-4 lg:aspect-auto lg:self-stretch">
                 {state.item.image && (
                   <img
                     src={state.item.image}
                     alt=""
-                    className="size-full object-cover"
+                    className="size-full object-cover lg:absolute lg:inset-0"
                   />
+                )}
+                {countryFacts?.temperature_c != null && (
+                  <span
+                    aria-label={`${(countryDetailsMessages[locale] ?? countryDetailsMessages.en).weather}: ${new Intl.NumberFormat("en", { maximumFractionDigits: 1 }).format(countryFacts.temperature_c)} °C`}
+                    className="absolute start-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-black/25 px-2.5 py-1.5 text-xs font-bold text-white backdrop-blur-md sm:gap-2 sm:px-3 sm:py-1.5 sm:text-sm"
+                  >
+                    <CloudSun
+                      aria-hidden="true"
+                      className="size-3.5 sm:size-4"
+                    />
+                    <bdi>
+                      {new Intl.NumberFormat("en", {
+                        maximumFractionDigits: 1,
+                      }).format(countryFacts.temperature_c)}{" "}
+                      °C
+                    </bdi>
+                  </span>
                 )}
               </div>
               <div className="min-w-0 lg:col-span-8">
@@ -168,11 +209,17 @@ export default function StudyCountryDetailPage({ locale, code, page }) {
                 <p className="mt-6 whitespace-pre-line text-base leading-7 text-gray-10">
                   {content?.short_description}
                 </p>
+                <CountryDetails
+                  data={countryFacts}
+                  locale={locale}
+                  loading={facts.code !== code || facts.loading}
+                />
               </div>
             </div>
             <div className="grid items-start gap-5 pt-5 lg:grid-cols-12">
               <article className="min-w-0 rounded-lg border border-black/[0.06] bg-white p-5 text-base leading-8 text-ink shadow-sm sm:rounded-xl sm:p-7 lg:col-span-8">
                 <BlogBody document={content?.body} />
+                <CountryCounters item={state.item} locale={locale} />
               </article>
               <aside
                 aria-label={m.related}
@@ -201,7 +248,7 @@ export default function StudyCountryDetailPage({ locale, code, page }) {
                           className="group flex items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-brand-primary"
                           to={localizedPath(
                             locale,
-                            `study-abroad/${item.country_code.toLowerCase()}`,
+                            `study-abroad/${item.slug}`,
                           )}
                         >
                           <span className="size-16 shrink-0 overflow-hidden rounded-md bg-brand-primary/10">

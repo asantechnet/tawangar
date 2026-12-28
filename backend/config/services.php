@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'weather' => ['key' => env('WEATHER_API_KEY')],
+    'country_data' => ['ca_bundle' => env('COUNTRY_DATA_CA_BUNDLE')],
 
     /*
     |--------------------------------------------------------------------------

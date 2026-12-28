@@ -10,6 +10,7 @@ import Textarea from "../../components/ui/Textarea";
 import { getStudyCountry, saveStudyCountry } from "../../content/studyCountriesApi";
 import { studyCountryMessages } from "../../content/studyCountryMessages";
 import { studyCountryArticleMessages, studyToolbarMessages } from "../../content/studyCountryArticleMessages";
+import { countryCounterKeys, countryDetailsMessages } from "../../content/countryDetailsMessages";
 import { localizedPath } from "../../lib/localizedPath";
 import EditorPage from "../components/editor/EditorPage";
 import EditorActions from "../components/editor/EditorActions";
@@ -26,7 +27,7 @@ import { brandingMessages } from "../branding/brandingMessages";
 
 const languages = ["en", "fa", "ps", "tr", "de"];
 const locales = [...editorLocales, { code: "tr", language: "tr", direction: "ltr" }, { code: "de", language: "de", direction: "ltr" }];
-const empty = () => ({ country_code: "", position: 1, reading_minutes: 5, media_id: null, image: null, translations: Object.fromEntries(languages.map((lang) => [lang, { title: "", description: "", short_description: "", body: structuredClone(emptyRichTextDocument) }])) });
+const empty = () => ({ country_code: "", position: 1, reading_minutes: 5, media_id: null, image: null, ...Object.fromEntries(countryCounterKeys.map((key) => [key, ""])), translations: Object.fromEntries(languages.map((lang) => [lang, { title: "", description: "", short_description: "", body: structuredClone(emptyRichTextDocument) }])) });
 function documentText(node) { return node?.type === "text" ? node.text ?? "" : (node?.content ?? []).map(documentText).join(node?.type === "doc" ? "\n\n" : ""); }
 const fileMessages = {
   tr: { existingFile: "Kayıtlı görsel", existingFileMarkedForRemoval: "Görsel kaydederken kaldırılacak.", fileTooLarge: "Dosya çok büyük.", fileTypeNotAllowed: "Desteklenen bir dosya seçin.", newFile: "Yeni görsel seçildi", removeExistingFile: "Kayıtlı görseli kaldır", removeSelectedFile: "Seçili görseli kaldır", replaceFile: "Görseli değiştir", restoreExistingFile: "Kayıtlı görseli koru", undoRemoval: "Kaldırmayı geri al", selectedImagePreview: "Görsel önizlemesi", selectFile: "Görsel seç" },
@@ -37,6 +38,7 @@ const countryTaken = { en: "This country has already been added.", fa: "این �
 export default function StudyCountryEditorPage({ locale, id }) {
   const m = studyCountryMessages[locale] ?? studyCountryMessages.en;
   const article = studyCountryArticleMessages[locale] ?? studyCountryArticleMessages.en;
+  const details = countryDetailsMessages[locale] ?? countryDetailsMessages.en;
   const dir = ["fa", "ps"].includes(locale) ? "rtl" : "ltr";
   const navigate = useNavigate();
   const [values, setValues] = useState(empty);
@@ -63,6 +65,7 @@ export default function StudyCountryEditorPage({ locale, id }) {
     if (!values.country_code) problems.country_code = m.required;
     if (!Number.isInteger(Number(values.position)) || Number(values.position) < 1) problems.position = m.required;
     if (!Number.isInteger(Number(values.reading_minutes)) || Number(values.reading_minutes) < 1 || Number(values.reading_minutes) > 999) problems.reading_minutes = m.required;
+    for (const key of countryCounterKeys) if (values[key] !== "" && values[key] != null && (!Number.isInteger(Number(values[key])) || Number(values[key]) < 0 || Number(values[key]) > 1000000000)) problems[key] = m.required;
     for (const lang of languages) {
       const entry = values.translations?.[lang];
       if (!entry?.title?.trim() || Array.from(entry.title).length > 100) problems[`translations.${lang}.title`] = m.required;
@@ -73,7 +76,7 @@ export default function StudyCountryEditorPage({ locale, id }) {
     setErrors(problems); setError("");
     if (Object.keys(problems).length) { setError(m.required); return; }
     setSaving(true);
-    try { const translations = Object.fromEntries(languages.map((lang) => [lang, { ...values.translations[lang], description: documentText(values.translations[lang].body).trim() }])); await saveStudyCountry(id, { country_code: values.country_code, media_id: values.media_id, position: Number(values.position), reading_minutes: Number(values.reading_minutes), translations }); setDirty(false); allowSavedNavigation(); toast.success(m.saved); navigate(localizedPath(locale, "dashboard/study-abroad")); }
+    try { const translations = Object.fromEntries(languages.map((lang) => [lang, { ...values.translations[lang], description: documentText(values.translations[lang].body).trim() }])); const counters = Object.fromEntries(countryCounterKeys.map((key) => [key, values[key] === "" || values[key] == null ? null : Number(values[key])])); await saveStudyCountry(id, { country_code: values.country_code, media_id: values.media_id, position: Number(values.position), reading_minutes: Number(values.reading_minutes), ...counters, translations }); setDirty(false); allowSavedNavigation(); toast.success(m.saved); navigate(localizedPath(locale, "dashboard/study-abroad")); }
     catch (e) { const server = e.response?.data?.errors ?? {}; setErrors(Object.fromEntries(Object.keys(server).map((key) => [key, key === "country_code" ? countryTaken[locale] ?? countryTaken.en : m.failed]))); setError(m.failed); }
     finally { setSaving(false); }
   }
@@ -89,6 +92,7 @@ export default function StudyCountryEditorPage({ locale, id }) {
       </LocalizedEditorFields>
       <EditorSection className="lg:col-span-4 xl:col-span-3"><FileField label={m.image} messages={fileMessages[locale] ?? brandingMessages[locale]?.fileField} chooseMediaLabel={m.choose} existingImageUrl={values.image} allowRemoveExisting={Boolean(values.image)} error={errors.media_id} onChooseMedia={() => setPicker(true)} value={{ file: null, media: null, removeExisting: false }} onChange={(value) => { if (value.removeExisting) { update("media_id", null); update("image", null); } }} /></EditorSection>
       </div>
+      <EditorSection title={details.counters}><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{countryCounterKeys.map((key) => <Field key={key} label={details[key]} error={errors[key]}><Input type="number" min="0" max="1000000000" step="1" value={values[key] ?? ""} onChange={(event) => update(key, event.target.value)} /></Field>)}</div></EditorSection>
       <EditorActions onCancel={() => navigate(localizedPath(locale, "dashboard/study-abroad"))} cancelLabel={m.cancel} isSaving={saving} saveLabel={m.save} savingLabel={m.saving} />
     </form>
     <MediaPickerDialog accept=".jpg,.jpeg,.png,.webp" maxSizeBytes={5 * 1024 * 1024} open={picker} onOpenChange={setPicker} locale={locale} dir={dir} usable={(item) => ["image/jpeg", "image/png", "image/webp"].includes(item.mime_type)} onSelect={(item) => { setValues((current) => ({ ...current, media_id: item.id, image: item.url })); setDirty(true); }} />
@@ -97,5 +101,5 @@ export default function StudyCountryEditorPage({ locale, id }) {
 
 export function StudyCountryEditorSkeleton({ locale, isNew = false }) {
   const m = studyCountryMessages[locale] ?? studyCountryMessages.en;
-  return <EditorPage title={isNew ? m.create : m.edit} description={m.description}><div role="status" aria-label={m.loading} className="space-y-5"><div className="grid gap-4 rounded-lg border border-border bg-white p-4 sm:grid-cols-2 sm:p-6 lg:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className="space-y-2"><Skeleton className="h-4 w-28" /><Skeleton className="h-10 w-full" /></div>)}</div><div className="grid items-start gap-4 lg:grid-cols-12"><div className="space-y-5 rounded-lg border border-border bg-white p-4 sm:p-6 lg:col-span-8 xl:col-span-9"><Skeleton className="h-5 w-40" /><div className="grid grid-cols-2 gap-1 sm:grid-cols-5">{languages.map((language) => <Skeleton key={language} className="h-10 w-full" />)}</div><Skeleton className="h-10 w-full" /><Skeleton className="h-24 w-full" /><Skeleton className="h-10 w-full" /><Skeleton className="h-48 w-full" /></div><div className="space-y-2 rounded-lg border border-border bg-white p-4 sm:p-6 lg:col-span-4 xl:col-span-3"><Skeleton className="h-4 w-24" /><Skeleton className="h-32 w-full" /></div></div><div className="flex justify-end gap-2"><Skeleton className="h-10 w-20" /><Skeleton className="h-10 w-24" /></div></div></EditorPage>;
+  return <EditorPage title={isNew ? m.create : m.edit} description={m.description}><div role="status" aria-label={m.loading} className="space-y-5"><div className="grid gap-4 rounded-lg border border-border bg-white p-4 sm:grid-cols-2 sm:p-6 lg:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className="space-y-2"><Skeleton className="h-4 w-28" /><Skeleton className="h-10 w-full" /></div>)}</div><div className="grid items-start gap-4 lg:grid-cols-12"><div className="space-y-5 rounded-lg border border-border bg-white p-4 sm:p-6 lg:col-span-8 xl:col-span-9"><Skeleton className="h-5 w-40" /><div className="grid grid-cols-2 gap-1 sm:grid-cols-5">{languages.map((language) => <Skeleton key={language} className="h-10 w-full" />)}</div><Skeleton className="h-10 w-full" /><Skeleton className="h-24 w-full" /><Skeleton className="h-10 w-full" /><Skeleton className="h-48 w-full" /></div><div className="space-y-2 rounded-lg border border-border bg-white p-4 sm:p-6 lg:col-span-4 xl:col-span-3"><Skeleton className="h-4 w-24" /><Skeleton className="h-32 w-full" /></div></div><div className="rounded-lg border border-border bg-white p-4 sm:p-6"><Skeleton className="h-5 w-40" /><div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{countryCounterKeys.map((key) => <div key={key} className="space-y-2"><Skeleton className="h-4 w-28" /><Skeleton className="h-10 w-full" /></div>)}</div></div><div className="flex justify-end gap-2"><Skeleton className="h-10 w-20" /><Skeleton className="h-10 w-24" /></div></div></EditorPage>;
 }

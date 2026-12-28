@@ -7,6 +7,7 @@ use App\Models\MediaItem;
 use App\Models\StudyCountry;
 use App\Rules\SafeTipTapDocument;
 use App\StudyCountryContent;
+use App\Services\CountryDetailsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -25,8 +26,22 @@ class StudyCountryController extends Controller
 
     public function publicShow(string $code): JsonResponse
     {
-        $item = StudyCountry::query()->with('media')->where('country_code', strtoupper($code))->firstOrFail();
+        $item = $this->findPublicCountry($code)->load('media');
         return response()->json(['data' => $this->format($item)]);
+    }
+
+    public function publicDetails(string $code, CountryDetailsService $details): JsonResponse
+    {
+        $country = $this->findPublicCountry($code);
+        return response()->json(['data' => $details->get($country->country_code)]);
+    }
+
+    private function findPublicCountry(string $identifier): StudyCountry
+    {
+        return StudyCountry::query()->where(function ($query) use ($identifier) {
+            $query->where('slug', strtolower($identifier));
+            if (preg_match('/^[a-z]{2}$/i', $identifier)) $query->orWhere('country_code', strtoupper($identifier));
+        })->firstOrFail();
     }
 
     public function index(Request $request): JsonResponse
@@ -51,6 +66,7 @@ class StudyCountryController extends Controller
             'media_id' => ['nullable', 'integer', Rule::exists('media_items', 'id')->whereIn('mime_type', ['image/jpeg', 'image/png', 'image/webp'])],
             'translations' => ['required', 'array:en,fa,ps,tr,de', 'required_array_keys:en,fa,ps,tr,de'],
         ];
+        foreach (['students_in_process', 'visas_approved', 'admissions', 'partner_universities'] as $counter) $rules[$counter] = ['sometimes', 'nullable', 'integer', 'min:0', 'max:1000000000'];
         foreach (['en', 'fa', 'ps', 'tr', 'de'] as $lang) {
             $rules["translations.$lang"] = ['required', 'array:title,description,short_description,body'];
             $rules["translations.$lang.title"] = ['required', 'string', 'max:100'];
@@ -95,6 +111,6 @@ class StudyCountryController extends Controller
 
     private function format(StudyCountry $item): array
     {
-        return ['id' => $item->id, 'country_code' => $item->country_code, 'translations' => StudyCountryContent::upgrade($item->translations ?? []), 'position' => $item->position, 'reading_minutes' => $item->reading_minutes, 'media_id' => $item->media_id, 'image' => $item->media && Storage::disk('public')->exists($item->media->path) ? $item->media->url() : null, 'created_at' => $item->created_at?->toIso8601String()];
+        return ['id' => $item->id, 'country_code' => $item->country_code, 'slug' => $item->slug, 'translations' => StudyCountryContent::upgrade($item->translations ?? []), 'position' => $item->position, 'reading_minutes' => $item->reading_minutes, 'students_in_process' => $item->students_in_process, 'visas_approved' => $item->visas_approved, 'admissions' => $item->admissions, 'partner_universities' => $item->partner_universities, 'media_id' => $item->media_id, 'image' => $item->media && Storage::disk('public')->exists($item->media->path) ? $item->media->url() : null, 'created_at' => $item->created_at?->toIso8601String()];
     }
 }
