@@ -1,11 +1,9 @@
 import { useEffect, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { Send } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { listProducts } from "../../content/productApi";
 import Button from "../ui/Button";
 import Field from "../ui/Field";
-import DropdownSelect from "../ui/DropdownSelect";
 import Input from "../ui/Input";
 import Textarea from "../ui/Textarea";
 import { phoneDigits, useFooterSettings } from "../../content/footerSettingsContext";
@@ -16,30 +14,12 @@ export default function ContactForm() {
   const { settings, status, refresh } = useFooterSettings();
   const whatsappNumber = phoneDigits(settings?.whatsapp_phone);
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [categories, setCategories] = useState({ status: "loading", items: [] });
-  const [categoryAttempt, setCategoryAttempt] = useState(0);
-  const locale = i18n.resolvedLanguage ?? "en";
-  const categoryMessages = {
-    en: { label: "Product category", choose: "Select a product category", loading: "Loading categories…", error: "Product categories could not be loaded.", retry: "Try again" },
-    fa: { label: "دسته‌بندی محصول", choose: "دسته‌بندی محصول را انتخاب کنید", loading: "در حال بارگذاری دسته‌بندی‌ها…", error: "بارگذاری دسته‌بندی‌ها ممکن نشد.", retry: "تلاش دوباره" },
-    ps: { label: "د محصول کټګوري", choose: "د محصول کټګوري وټاکئ", loading: "کټګورۍ پورته کېږي…", error: "کټګورۍ پورته نه شوې.", retry: "بیا هڅه" },
-  }[locale] ?? null;
   const {
     register,
-    control,
     handleSubmit,
     formState: { errors },
     reset,
-  } = useForm({ defaultValues: { subject: "" } });
-
-  useEffect(() => {
-    let active = true;
-    queueMicrotask(() => { if (active) setCategories({ status: "loading", items: [] }); });
-    listProducts({ locale, per_page: 1 }).then((result) => {
-      if (active) setCategories({ status: "ready", items: result.filters?.categories ?? [] });
-    }).catch(() => { if (active) setCategories({ status: "error", items: [] }); });
-    return () => { active = false; };
-  }, [locale, categoryAttempt]);
+  } = useForm();
 
   useEffect(() => {
     if (!isSubmitted) return undefined;
@@ -48,7 +28,6 @@ export default function ContactForm() {
   }, [isSubmitted]);
 
   function onSubmit(data) {
-    const category = categories.items.find((item) => String(item.id) === data.subject);
     if (status !== "ready" || !settings?.is_configured || !whatsappNumber) return;
     const message = [
       t("contact.whatsappGreeting"),
@@ -56,7 +35,6 @@ export default function ContactForm() {
       `*${t("contact.fullName")}:* ${data.fullName}`,
       `*${t("contact.phone")}:* ${data.phone}`,
       `*${t("contact.email")}:* ${data.email}`,
-      ...(category ? [`*${categoryMessages.label}:* ${category.name}`] : []),
       `*${t("contact.message")}:* ${data.message || t("contact.notProvided")}`,
     ].join("\n");
 
@@ -82,26 +60,6 @@ export default function ContactForm() {
                 <Field label={t("contact.email")} required error={errors.email?.message}>
                   <Input type="email" autoComplete="email" dir="ltr" error={Boolean(errors.email)} {...register("email", { required: t("contact.emailError"), pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: t("contact.emailInvalid") } })} />
                 </Field>
-                <Controller
-                  name="subject"
-                  control={control}
-                  rules={{ validate: (value) => !value || categories.items.some((item) => String(item.id) === value) || t("contact.subjectError") }}
-                  render={({ field }) => (
-                    <div><Field label={<>{categoryMessages?.label}<span className="ms-1 font-normal text-muted">({t("contact.optional")})</span></>} error={errors.subject?.message}>
-                      <DropdownSelect
-                        dir={i18n.dir()}
-                        ref={field.ref}
-                        onBlur={field.onBlur}
-                        onValueChange={field.onChange}
-                        value={field.value}
-                        disabled={categories.status !== "ready" || categories.items.length === 0}
-                        options={categories.items.map((category) => ({ value: String(category.id), label: category.name }))}
-                      />
-                    </Field>
-                    {categories.status === "error" && <p role="alert" className="mt-2 text-sm text-red-700">{categoryMessages?.error} <button type="button" className="underline" onClick={() => setCategoryAttempt((value) => value + 1)}>{categoryMessages?.retry}</button></p>}
-                    </div>
-                  )}
-                />
               </div>
               <Field label={<>{t("contact.message")}<span className="ms-1 font-normal text-muted">({t("contact.optional")})</span></>} error={errors.message?.message}>
                 <Textarea rows="5" error={Boolean(errors.message)} {...register("message")} />

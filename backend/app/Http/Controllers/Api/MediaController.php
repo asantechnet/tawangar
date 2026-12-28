@@ -12,7 +12,7 @@ use App\Models\BlogPost;
 use App\Models\BrandingSetting;
 use App\Models\HomeHeroSetting;
 use App\Models\MediaItem;
-use App\Models\Product;
+use App\Models\StudyCountry;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -122,9 +122,6 @@ class MediaController extends Controller
         if (User::query()->where('profile_photo_media_id', $media->id)->exists()) {
             $usage[] = 'profile.photo';
         }
-        if (Product::query()->where('featured_media_id', $media->id)->exists()) {
-            $usage[] = 'product.featured_image';
-        }
         if (BlogPost::query()->where('featured_media_id', $media->id)->exists()) {
             $usage[] = 'blog.featured_image';
         }
@@ -142,7 +139,7 @@ class MediaController extends Controller
             $usage[] = 'home.hero_image';
         }
 
-        if (\App\Models\StudyCountry::query()->where('media_id', $media->id)->exists()) {
+        if (StudyCountry::query()->where('media_id', $media->id)->exists()) {
             $usage[] = 'study_country.image';
         }
 

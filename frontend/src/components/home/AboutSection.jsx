@@ -1,57 +1,141 @@
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Skeleton from "../ui/Skeleton";
+import CircleCountryFlag from "../ui/CircleCountryFlag";
 import useAboutContent from "../../content/useAboutContent";
+import { listPublicCountries } from "../../content/studyCountriesApi";
+import { homeAboutDefaults } from "../../content/homeAboutDefaults";
 import { localizedPath } from "../../lib/localizedPath";
 import Button from "../ui/Button";
 
+function CountryFlags({ locale, loading = false }) {
+  const [state, setState] = useState({ loading: true, items: [] });
+  useEffect(() => {
+    const controller = new AbortController();
+    listPublicCountries(controller.signal, false, 3)
+      .then((items) => setState({ loading: false, items }))
+      .catch(() => {
+        if (!controller.signal.aborted) setState({ loading: false, items: [] });
+      });
+    return () => controller.abort();
+  }, []);
+  if (state.loading || loading)
+    return (
+      <div className="flex shrink-0" aria-hidden="true">
+        {[0, 1, 2].map((item) => (
+          <Skeleton
+            key={item}
+            className="size-7 rounded-full border-2 border-surface-about not-first:-ms-2 sm:size-9"
+          />
+        ))}
+      </div>
+    );
+  if (!state.items.length) return null;
+  return (
+    <div
+      role="img"
+      className="flex shrink-0"
+      aria-label={state.items
+        .map((item) => item.translations?.[locale]?.title)
+        .filter(Boolean)
+        .join(", ")}
+    >
+      {state.items.map((item) => (
+        <span
+          key={item.id}
+          className="grid size-7 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-surface-about bg-white not-first:-ms-2 sm:size-9"
+        >
+          <CircleCountryFlag code={item.country_code} className="size-full" />
+        </span>
+      ))}
+    </div>
+  );
+}
+
 export default function AboutSection({ locale }) {
   const { t } = useTranslation();
-  const benefits = t("aboutSection.benefits", { returnObjects: true });
   const { status, data } = useAboutContent();
   const saved = data?.translations?.[locale]?.home;
-  const missingTranslation = Boolean(data?.translations) && !saved;
-  const paragraph = saved?.paragraph ?? (missingTranslation ? "" : t("aboutSection.paragraph"));
+  const content = {
+    ...(homeAboutDefaults[locale] ?? homeAboutDefaults.en),
+    ...saved,
+  };
   const image = data?.images?.home;
-  const notice = locale === "fa" ? "محتوای این زبان در دسترس نیست." : locale === "ps" ? "د دې ژبې منځپانګه نشته." : "Content is unavailable in this language.";
-  const errorNotice = locale === "fa" ? "نمایش محتوای ذخیره‌شده ممکن نشد؛ محتوای پیش‌فرض نشان داده می‌شود." : locale === "ps" ? "خوندي منځپانګه پورته نه شوه؛ اصلي منځپانګه ښودل کېږي." : "Saved content could not be loaded; showing the original content.";
-
-  if (status !== "loading" && !saved) return null;
-
   return (
-    <section id="about" aria-labelledby="about-title" className="bg-brand-primary/5 px-5 py-16 sm:px-8 sm:py-24 lg:px-12">
-      <div className="mx-auto overflow-hidden rounded-[1.5rem] bg-white lg:grid lg:grid-cols-[0.9fr_1.1fr]">
-        <div className="relative min-h-[18rem] overflow-hidden bg-brand-primary sm:min-h-[26rem] lg:min-h-full">
-          {status === "loading" ? <Skeleton className="absolute inset-0 size-full rounded-none" /> : image && <img src={image} alt={t("aboutSection.imageAlt")} className="absolute inset-0 size-full object-cover" />}
-          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
-          <div aria-hidden="true" className="absolute bottom-7 start-7 h-14 w-14 border-s-2 border-b-2 border-white/80 sm:bottom-10 sm:start-10" />
-        </div>
-        <div className="flex flex-col justify-center px-7 py-12 sm:px-12 sm:py-16 lg:px-14 xl:px-20">
-          {status === "error" && <p role="alert" className="mb-3 text-sm text-muted">{errorNotice}</p>}
-          {missingTranslation && <p role="status" className="mb-3 text-sm text-muted">{notice}</p>}
-          <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.18em] text-brand-primary">
-            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-brand-secondary" />
-            {t("aboutSection.eyebrow")}
-          </p>
-          <h2
-            id="about-title"
-            className="mt-5 max-w-2xl font-heading text-3xl font-bold leading-[1.15] tracking-tight text-[#15251b] sm:text-4xl xl:text-5xl"
-          >
-            {status === "loading" ? <Skeleton className="h-10 w-3/4" /> : saved?.title ?? (missingTranslation ? "" : t("aboutSection.title"))}
-          </h2>
-          <div className="mt-6 max-w-2xl text-base leading-8 text-muted sm:text-lg">
-            {status === "loading" ? <div className="space-y-3" aria-hidden="true"><Skeleton className="h-5 w-full" /><Skeleton className="h-5 w-full" /><Skeleton className="h-5 w-4/5" /></div> : <p className="whitespace-pre-line">{paragraph}</p>}
+    <section
+      id="about"
+      lang={locale}
+      aria-labelledby="about-title"
+      aria-busy={status === "loading"}
+      className="bg-white !px-0 pb-12 sm:pb-16 lg:pb-20 xl:pb-[var(--section-gap-xl)]"
+    >
+      <div className="px-5 sm:px-8 lg:px-12 xl:px-24">
+        <div className="grid overflow-hidden rounded-md bg-surface-about sm:rounded-[1.5rem] lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+          <div className="relative order-2 h-60 overflow-hidden bg-brand-primary/10 sm:h-72 lg:order-1 lg:h-auto lg:min-h-[29rem]">
+            {status === "loading" ? (
+              <Skeleton className="absolute inset-0 size-full rounded-none" />
+            ) : image ? (
+              <img
+                src={image}
+                alt={t("aboutSection.imageAlt")}
+                className="absolute inset-0 size-full object-cover rtl:scale-x-[-1]"
+              />
+            ) : (
+              <div
+                className="absolute inset-0 bg-brand-primary/10"
+                aria-hidden="true"
+              />
+            )}
           </div>
-          <ul className="mt-8 grid gap-x-8 sm:grid-cols-2" role="list">
-            {(status === "loading" ? ["", "", "", ""] : saved?.benefits ?? (missingTranslation ? [] : benefits)).map((benefit, index) => (
-              <li key={index} className="flex min-h-12 items-center gap-3 border-t border-brand-primary/10 py-3 text-sm font-semibold text-ink sm:text-base">
-                {status === "loading" ? <Skeleton className="size-2 shrink-0 rounded-full" /> : <span className="size-1.5 shrink-0 rounded-full bg-brand-secondary" aria-hidden="true" />}
-                <span>{status === "loading" ? <Skeleton className="h-5 w-24" /> : benefit}</span>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-8"><Button as={Link} to={localizedPath(locale, "about-us")} size="lg" endIcon={<ArrowUpRight className="size-4 rtl:rotate-270" />}>{t("navigation.about")}</Button></div>
+          <div className="order-1 flex flex-col justify-center px-7 py-12 sm:px-12 sm:py-16 lg:order-2 lg:px-16">
+            <div className="flex items-center gap-4">
+              <CountryFlags locale={locale} loading={status === "loading"} />
+              <p className="font-heading text-sm font-semibold text-ink sm:text-lg">
+                {status === "loading" ? (
+                  <Skeleton className="h-5 w-44" />
+                ) : (
+                  content.subtitle
+                )}
+              </p>
+            </div>
+            <h2
+              id="about-title"
+              className="mt-2 font-heading text-2xl font-bold leading-tight tracking-tight text-ink sm:text-4xl"
+            >
+              {status === "loading" ? (
+                <Skeleton className="h-7 w-3/4 sm:h-10" />
+              ) : (
+                content.title
+              )}
+            </h2>
+            <div className="mt-7 text-justify text-base leading-7 text-gray-10 sm:text-lg sm:leading-8">
+              {status === "loading" ? (
+                <div className="space-y-3" aria-hidden="true">
+                  <Skeleton className="h-5 w-full" />
+                  <Skeleton className="h-5 w-full" />
+                  <Skeleton className="h-5 w-4/5" />
+                </div>
+              ) : (
+                <p className="whitespace-pre-line">{content.paragraph}</p>
+              )}
+            </div>
+            <div className="mt-8">
+              {status === "loading" ? (
+                <Skeleton className="h-12 w-32" />
+              ) : (
+                <Button
+                  as={Link}
+                  to={localizedPath(locale, "about-us")}
+                  size="lg"
+                  endIcon={<ArrowUpRight className="size-4 rtl:rotate-270" />}
+                >
+                  {t("navigation.about")}
+                </Button>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </section>

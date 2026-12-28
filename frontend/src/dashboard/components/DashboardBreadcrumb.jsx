@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { localizedPath } from "../../lib/localizedPath";
 import { dashboardNavigation } from "../dashboardNavigation";
-import { productMessages } from "../products/productMessages";
 import { blogMessages } from "../blog/blogMessages";
 import { jobMessages } from "../pages/jobMessages";
 import { serviceMessages } from "../pages/serviceMessages";
@@ -45,9 +44,6 @@ export default function DashboardBreadcrumb({ locale, path = "" }) {
     ...(segments[0] === "study-abroad" && (segments[1] === "new" || (segments.length === 3 && segments[2] === "edit")) ? [
       { href: localizedPath(locale, "dashboard/study-abroad"), label: (studyCountryMessages[locale] ?? studyCountryMessages.en).title, key: "study-abroad" },
       { label: (studyCountryMessages[locale] ?? studyCountryMessages.en)[segments[1] === "new" ? "create" : "edit"], key: "editor" },
-    ] : segments[0] === "products" && (segments[1] === "new" || (segments.length === 3 && segments[2] === "edit")) ? [
-      { href: localizedPath(locale, "dashboard/products"), label: t("dashboard.products"), key: "products" },
-      { label: segments[1] === "new" ? productMessages[locale].create : productMessages[locale].edit, key: "editor" },
     ] : segments[0] === "blog" && (segments[1] === "new" || (segments.length === 3 && segments[2] === "edit")) ? [
       { href: localizedPath(locale, "dashboard/blog"), label: t("dashboard.blog"), key: "blog" },
       { label: segments[1] === "new" ? blogMessages[locale].breadcrumbNew : blogMessages[locale].edit, key: "editor" },

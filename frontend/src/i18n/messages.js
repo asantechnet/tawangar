@@ -14,7 +14,6 @@ export const messages = {
       "home": "Home",
       "about": "About Us",
       "services": "Services",
-      "products": "Products",
       "blog": "Media",
       "jobs": "Careers",
       "contact": "Contact"
@@ -36,7 +35,6 @@ export const messages = {
       "eyebrow": "",
       "title": "",
       "description": "",
-      "primaryAction": "Products",
       "secondaryAction": "Contact"
     },
     "aboutSection": {
@@ -84,7 +82,6 @@ export const messages = {
       "subjectOptions": {
         "general": "General inquiry",
         "partnership": "Partnership inquiry",
-        "programs": "Product information",
         "other": "Other"
       },
       "message": "Message",
@@ -131,7 +128,6 @@ export const messages = {
       "home": "خانه",
       "about": "درباره ما",
       "services": "خدمات",
-      "products": "محصولات",
       "blog": "رسانه",
       "jobs": "فرصت‌های کاری",
       "contact": "تماس"
@@ -153,7 +149,6 @@ export const messages = {
       "eyebrow": "",
       "title": "",
       "description": "",
-      "primaryAction": "محصولات ما",
       "secondaryAction": "تماس با ما"
     },
     "aboutSection": {
@@ -201,7 +196,6 @@ export const messages = {
       "subjectOptions": {
         "general": "پرسش عمومی",
         "partnership": "درخواست همکاری",
-        "programs": "اطلاعات محصولات",
         "other": "سایر"
       },
       "message": "پیام",
@@ -248,7 +242,6 @@ export const messages = {
       "home": "کور",
       "about": "زموږ په اړه",
       "services": "خدمتونه",
-      "products": "محصولات",
       "blog": "رسنۍ",
       "jobs": "د کار فرصتونه",
       "contact": "اړیکه"
@@ -270,7 +263,6 @@ export const messages = {
       "eyebrow": "",
       "title": "",
       "description": "",
-      "primaryAction": "زموږ محصولات",
       "secondaryAction": "اړیکه راسره ونیسئ"
     },
     "aboutSection": {
@@ -318,7 +310,6 @@ export const messages = {
       "subjectOptions": {
         "general": "عمومي پوښتنه",
         "partnership": "د همکارۍ غوښتنه",
-        "programs": "د محصولاتو معلومات",
         "other": "نور"
       },
       "message": "پیغام",

@@ -18,9 +18,9 @@ class StudyCountryController extends Controller
 {
     public function publicIndex(Request $request): JsonResponse
     {
-        $input = $request->validate(['all' => ['sometimes', 'boolean']]);
+        $input = $request->validate(['all' => ['sometimes', 'boolean'], 'limit' => ['sometimes', 'integer', 'min:1', 'max:5']]);
         $query = StudyCountry::query()->with('media')->orderBy('position')->orderBy('id');
-        if (empty($input['all'])) $query->limit(5);
+        if (empty($input['all'])) $query->limit($input['limit'] ?? 5);
         return response()->json(['data' => $query->get()->map(fn ($item) => $this->format($item))]);
     }
 

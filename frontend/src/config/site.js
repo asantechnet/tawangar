@@ -22,7 +22,7 @@ export const navigationItems = [
 
 // Preserve existing direct links while the inherited sections are replaced.
 const legacyPages = [
-  { key: "products", slug: "products" }, { key: "ongoingProjects", slug: "projects/ongoing" },
+  { key: "ongoingProjects", slug: "projects/ongoing" },
   { key: "completedProjects", slug: "projects/completed" }, { key: "blog", slug: "blog" },
   { key: "jobs", slug: "jobs" }, { key: "contact", slug: "contact-us" },
 ];

@@ -3,17 +3,27 @@
 namespace Tests\Feature;
 
 use App\Models\BlogPost;
-use App\Models\Product;
 use App\Models\Project;
 use App\Models\Service;
 use App\Models\User;
 use App\Models\Vacancy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class DashboardOverviewTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_removed_product_routes_and_tables_are_unavailable(): void
+    {
+        $this->getJson('/api/public/products')->assertNotFound();
+        $this->actingAs(User::factory()->create());
+        $this->getJson('/api/products')->assertNotFound();
+        foreach (['products', 'product_translations', 'product_categories', 'product_category_translations'] as $table) {
+            $this->assertFalse(Schema::hasTable($table));
+        }
+    }
 
     public function test_authentication_and_empty_overview(): void
     {
@@ -22,9 +32,9 @@ class DashboardOverviewTest extends TestCase
         $this->getJson('/api/dashboard/overview?locale=xx')->assertUnprocessable();
         $response = $this->getJson('/api/dashboard/overview?locale=fa')->assertOk();
         $response->assertJsonPath('data.summaries.0.value', 0)->assertJsonPath('data.summaries.1.value', 0)
-            ->assertJsonPath('data.summaries.2.value', 0)->assertJsonPath('data.summaries.3.value', 0)
+            ->assertJsonPath('data.summaries.2.value', 0)
             ->assertJsonCount(6, 'data.publishing')->assertJsonCount(0, 'data.attention')->assertJsonCount(0, 'data.recentContent');
-        $response->assertJsonPath('data.publishing.0.products', 0)->assertJsonCount(0, 'data.productDaily');
+        $response->assertJsonMissingPath('data.publishing.0.products')->assertJsonMissingPath('data.productDaily');
     }
 
     public function test_counts_public_eligibility_dates_translations_and_records(): void
@@ -51,7 +61,7 @@ class DashboardOverviewTest extends TestCase
         $jobDraft = Vacancy::create(['slug' => 'draft-job', 'status' => 'draft']);
         $jobDraft->translations()->create(['locale' => 'en', 'title' => 'Draft job']);
         $response = $this->getJson('/api/dashboard/overview?locale=en')->assertOk();
-        $response->assertJsonPath('data.summaries.0.value', 3)->assertJsonPath('data.summaries.2.value', 3)->assertJsonPath('data.summaries.3.value', 3)
+        $response->assertJsonPath('data.summaries.0.value', 3)->assertJsonPath('data.summaries.1.value', 3)->assertJsonPath('data.summaries.2.value', 3)
             ->assertJsonPath('data.publishing.0.id', '2026-07')->assertJsonPath('data.publishing.0.blogPosts', 1)
             ->assertJsonPath('data.publishing.5.blogPosts', 1)->assertJsonCount(4, 'data.recentContent');
         $attention = collect($response->json('data.attention'));
@@ -59,8 +69,8 @@ class DashboardOverviewTest extends TestCase
         $this->assertSame(['2026-12-06', '2026-12-13'], $attention->where('kind', 'jobDeadline')->pluck('deadline')->values()->all());
         $this->assertTrue($attention->contains(fn ($item) => $item['id'] === 'service-'.$service->id && $item['kind'] === 'missingTranslation' && $item['missing'] === ['fa', 'ps']));
         $this->assertTrue($attention->contains(fn ($item) => $item['id'] === 'blog-'.$draft->id && $item['path'] === 'blog/'.$draft->id.'/edit'));
-        $this->getJson('/api/dashboard/overview?locale=fa')->assertOk()->assertJsonPath('data.summaries.2.value', 1);
-        $this->getJson('/api/dashboard/overview?locale=ps')->assertOk()->assertJsonPath('data.summaries.2.value', 0);
+        $this->getJson('/api/dashboard/overview?locale=fa')->assertOk()->assertJsonPath('data.summaries.1.value', 1);
+        $this->getJson('/api/dashboard/overview?locale=ps')->assertOk()->assertJsonPath('data.summaries.1.value', 0);
     }
 
     public function test_kabul_midnight_controls_publication_and_job_closing(): void
@@ -71,9 +81,9 @@ class DashboardOverviewTest extends TestCase
         $job = Vacancy::create(['slug' => 'closing', 'status' => 'published', 'closing_date' => '2026-01-01']);
         $job->translations()->create(['locale' => 'en', 'title' => 'Job', 'summary' => 'S', 'description' => ['type' => 'doc'], 'department' => 'D', 'employment_type' => 'E', 'location' => 'L']);
         $this->travelTo(now()->parse('2026-01-01 19:29:59', 'UTC'));
-        $this->getJson('/api/dashboard/overview?locale=en')->assertJsonPath('data.summaries.0.value', 0)->assertJsonPath('data.summaries.2.value', 1);
+        $this->getJson('/api/dashboard/overview?locale=en')->assertJsonPath('data.summaries.0.value', 0)->assertJsonPath('data.summaries.1.value', 1);
         $this->travelTo(now()->parse('2026-01-01 19:30:00', 'UTC'));
-        $this->getJson('/api/dashboard/overview?locale=en')->assertJsonPath('data.summaries.0.value', 1)->assertJsonPath('data.summaries.2.value', 0);
+        $this->getJson('/api/dashboard/overview?locale=en')->assertJsonPath('data.summaries.0.value', 1)->assertJsonPath('data.summaries.1.value', 0);
     }
 
     public function test_daily_publishing_aggregates_cover_solar_month_boundaries(): void
@@ -89,24 +99,5 @@ class DashboardOverviewTest extends TestCase
             ->assertJsonPath('data.publishingDaily.0.date', '2026-03-19')
             ->assertJsonPath('data.publishingDaily.1.date', '2026-03-20')
             ->assertJsonPath('data.publishingDaily.2.date', '2026-03-21');
-    }
-
-    public function test_overview_includes_products_by_creation_date_and_in_editor_lists(): void
-    {
-        $this->travelTo(now()->parse('2026-03-21 12:00:00', 'Asia/Kabul'));
-        $this->actingAs(User::factory()->create());
-        $published = Product::create(['slug' => 'published-product', 'status' => 'published']);
-        $published->translations()->create(['locale' => 'en', 'title' => 'Product', 'body' => ['type' => 'doc']]);
-        $draft = Product::create(['slug' => 'draft-product', 'status' => 'draft']);
-        $draft->translations()->create(['locale' => 'en', 'title' => 'Draft product']);
-
-        $response = $this->getJson('/api/dashboard/overview?locale=en')->assertOk()
-            ->assertJsonPath('data.summaries.1.value', 1)
-            ->assertJsonPath('data.summaries.3.value', 1)
-            ->assertJsonPath('data.publishing.5.products', 1)
-            ->assertJsonPath('data.productDaily.0.date', '2026-03-21')
-            ->assertJsonPath('data.productDaily.0.total', 1);
-        $this->assertTrue(collect($response->json('data.attention'))->contains(fn ($item) => $item['id'] === 'product-'.$draft->id && $item['path'] === 'products/'.$draft->id.'/edit'));
-        $this->assertTrue(collect($response->json('data.recentContent'))->contains(fn ($item) => $item['id'] === 'product-'.$published->id));
     }
 }

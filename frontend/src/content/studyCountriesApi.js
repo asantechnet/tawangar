@@ -1,6 +1,6 @@
 import { ensureCsrfCookie, httpClient } from "../api/httpClient";
 
-export const listPublicCountries = (signal, all = false) => httpClient.get("/public/study-countries", { signal, params: all ? { all: 1 } : undefined }).then((response) => response.data.data);
+export const listPublicCountries = (signal, all = false, limit) => httpClient.get("/public/study-countries", { signal, params: all ? { all: 1 } : limit ? { limit } : undefined }).then((response) => response.data.data);
 export const getPublicStudyCountry = (code, signal) => httpClient.get(`/public/study-countries/${encodeURIComponent(code)}`, { signal }).then((response) => response.data.data);
 export const getCountryDetails = (code, signal) => httpClient.get(`/public/study-countries/${encodeURIComponent(code)}/details`, { signal }).then((response) => response.data.data);
 export const listStudyCountries = (params, signal) => httpClient.get("/study-countries", { params, signal }).then((response) => response.data);

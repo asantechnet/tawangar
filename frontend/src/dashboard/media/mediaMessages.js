@@ -65,7 +65,6 @@ export const mediaMessages = {
       "branding.favicon": "Branding favicon",
       "profile.photo": "Administrator profile",
       "blog.featured_image": "Media featured image",
-      "product.featured_image": "Product featured image",
       "about.home": "About home image",
       "about.overview": "About overview image",
       "about.approach": "About approach image",
