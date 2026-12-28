@@ -27,6 +27,7 @@ import { MediaGridSkeleton } from "../media/MediaGrid";
 import { mediaMessages } from "../media/mediaMessages";
 import { brandingMessages } from "../branding/brandingMessages";
 import { blogMessages } from "../blog/blogMessages";
+import { studyCountryMessages } from "../../content/studyCountryMessages";
 
 function DashboardPageLoading({ locale, path }) {
   const direction = localeMetadata[locale].direction;
@@ -38,6 +39,14 @@ function DashboardPageLoading({ locale, path }) {
   if (path === "footer") return <FooterSettingsLoading locale={locale} />;
   if (path === "about") return <AboutSettingsLoading locale={locale} />;
   if (path === "home") return <HomeHeroLoading locale={locale} />;
+  if (path === "study-abroad") {
+    const m = studyCountryMessages[locale] ?? studyCountryMessages.en;
+    return <EditorPage title={m.title} description={m.description} actions={<Skeleton className="h-10 w-28" />}><FilterBar dir={direction} label={m.search}><Skeleton className="h-10 w-full" /></FilterBar><DataTable columns={[{ header: m.heading, accessorKey: "title", meta: { loadingVariant: "imageTitle" } }, { header: m.order, accessorKey: "position" }, { header: m.actions, accessorKey: "actions", meta: { align: "end", loadingVariant: "actions" } }]} data={[]} dir={direction} isLoading loadingLabel={m.loading} tableLabel={m.title} /></EditorPage>;
+  }
+  if (path === "study-abroad/new" || /^study-abroad\/\d+\/edit$/.test(path)) {
+    const m = studyCountryMessages[locale] ?? studyCountryMessages.en;
+    return <EditorPage title={path.endsWith("/new") ? m.create : m.edit} description={m.description}><div role="status" aria-label={m.loading} className="space-y-4"><Skeleton className="h-28 w-full" /><Skeleton className="h-72 w-full" /><Skeleton className="h-48 w-full" /></div></EditorPage>;
+  }
   if (path === "projects/new" || /^projects\/\d+\/edit$/.test(path)) return <ProjectEditorPage locale={locale} id={path === "projects/new" ? undefined : path.split("/")[1]} isSkeleton />;
   if (path === "projects") return <ProjectListPage locale={locale} isSkeleton />;
   if (path === "services/new" || /^services\/\d+\/edit$/.test(path)) return <ServiceEditorSkeleton m={serviceMessages[locale] ?? serviceMessages.en} dir={direction} isNew={path === "services/new"} />;

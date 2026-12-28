@@ -142,6 +142,10 @@ class MediaController extends Controller
             $usage[] = 'home.hero_image';
         }
 
+        if (\App\Models\StudyCountry::query()->where('media_id', $media->id)->exists()) {
+            $usage[] = 'study_country.image';
+        }
+
         return $usage;
     }
 }

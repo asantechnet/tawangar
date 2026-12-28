@@ -44,4 +44,6 @@ export const footerContent = {
     developedBy: "جوړ شوی د",
     rrswo: "Tawangar Educational Consultancy",
   },
+  tr: { exploreTitle: "Keşfedin", quickLinksTitle: "Hızlı bağlantılar", copyright: "Tüm hakları saklıdır.", developedBy: "Geliştiren", rrswo: "Tawangar Eğitim Danışmanlığı", phone: "Telefon", email: "E-posta", address: "Adres", loadError: "Alt bilgi yüklenemedi." },
+  de: { exploreTitle: "Entdecken", quickLinksTitle: "Schnellzugriff", copyright: "Alle Rechte vorbehalten.", developedBy: "Entwickelt von", rrswo: "Tawangar Bildungsberatung", phone: "Telefon", email: "E-Mail", address: "Adresse", loadError: "Die Fußzeileninformationen konnten nicht geladen werden." },
 };

@@ -13,6 +13,8 @@ import ServicesSection from "./components/services/ServicesSection";
 import Testimonial from "./components/testimonial/Testimonial";
 import Breadcrumb from "./components/layout/Breadcrumb";
 import Hero from "./components/home/Hero";
+import QuickAdmission from "./components/home/QuickAdmission";
+import StudyAbroadSection from "./components/home/StudyAbroadSection";
 import PublicLayout from "./layouts/PublicLayout";
 import { localizedPath, parseLocalizedPath } from "./lib/localizedPath";
 import AboutPage from "./pages/AboutPage";
@@ -42,6 +44,8 @@ import ProjectEditorPage from "./dashboard/pages/ProjectEditorPage";
 import ProjectsPage from "./pages/ProjectsPage";
 import ServiceListPage from "./dashboard/pages/ServiceListPage";
 import ServiceEditorPage from "./dashboard/pages/ServiceEditorPage";
+import StudyCountryListPage from "./dashboard/pages/StudyCountryListPage";
+import StudyCountryEditorPage from "./dashboard/pages/StudyCountryEditorPage";
 import JobListPage from "./dashboard/pages/JobListPage";
 import JobEditorPage from "./dashboard/pages/JobEditorPage";
 import SectionSettingsPage from "./dashboard/pages/SectionSettingsPage";
@@ -85,14 +89,14 @@ function LocalizedSite() {
     }
 
     return (
-      <DashboardAccess locale={locale} path={dashboardPath}>
+      <DashboardAccess locale={requestedLocale} path={dashboardPath}>
         <DashboardLayout activePath={dashboardPath} locale={requestedLocale}>
           {dashboardPath === "" ? (
             <DashboardOverviewPage locale={locale} />
           ) : dashboardPath === "profile" ? (
             <AdministratorProfilePage locale={locale} />
           ) : dashboardPath === "footer" ? (
-            <FooterSettingsPage locale={locale} />
+            <FooterSettingsPage locale={requestedLocale} />
           ) : dashboardPath === "email-configuration" ? (
             <EmailConfigurationPage locale={locale} />
           ) : dashboardPath === "branding" ? (
@@ -105,6 +109,12 @@ function LocalizedSite() {
             <AboutSettingsPage locale={locale} />
           ) : dashboardPath === "home" ? (
             <HomeHeroSettingsPage locale={requestedLocale} />
+          ) : dashboardPath === "study-abroad" ? (
+            <StudyCountryListPage locale={requestedLocale} />
+          ) : dashboardPath === "study-abroad/new" ? (
+            <StudyCountryEditorPage locale={requestedLocale} />
+          ) : /^study-abroad\/\d+\/edit$/.test(dashboardPath) ? (
+            <StudyCountryEditorPage locale={requestedLocale} id={dashboardPath.split("/")[1]} />
           ) : dashboardPath === "products" ? (
             <ProductListPage locale={locale} />
           ) : dashboardPath === "products/new" ? (
@@ -158,6 +168,8 @@ function LocalizedSite() {
       {page.key === "home" ? (
         <main>
           <Hero locale={requestedLocale} />
+          <QuickAdmission locale={requestedLocale} />
+          <StudyAbroadSection locale={requestedLocale} />
           <ProductsCarousel locale={locale} />
           <AboutSection locale={locale} />
           <ProductsCarousel locale={locale} popular />
@@ -169,15 +181,15 @@ function LocalizedSite() {
       ) : (
         <>
           {!blogSlug && !jobSlug && <Breadcrumb
-            locale={locale}
+            locale={requestedLocale}
             page={page}
           />}
           {productSlug ? (
             <ProductDetailPage key={`${locale}:${productSlug}`} slug={productSlug} locale={locale} />
           ) : blogSlug ? (
-            <BlogPostPage key={`${locale}:${blogSlug}`} slug={blogSlug} locale={locale} page={page} />
+            <BlogPostPage key={`${locale}:${blogSlug}`} slug={blogSlug} locale={locale} breadcrumbLocale={requestedLocale} page={page} />
           ) : jobSlug ? (
-            <JobDetailPage key={`${locale}:${jobSlug}`} slug={jobSlug} locale={locale} page={page} />
+            <JobDetailPage key={`${locale}:${jobSlug}`} slug={jobSlug} locale={locale} breadcrumbLocale={requestedLocale} page={page} />
           ) : page.key === "about" ? (
             <AboutPage locale={locale} />
           ) : page.key === "services" ? (

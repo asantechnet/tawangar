@@ -3,37 +3,34 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { localizedPath } from "../../lib/localizedPath";
 
-export default function Breadcrumb({ locale, page, detailTitle, detailCategory }) {
+const labels = { en: "Breadcrumb", fa: "مسیر صفحه", ps: "د پاڼې لار", tr: "Sayfa yolu", de: "Brotkrumennavigation" };
+
+export default function Breadcrumb({ locale, page, detailTitle }) {
   const { t } = useTranslation();
   const homePath = localizedPath(locale);
-  const pageTitle = detailTitle ?? t(`navigation.${page.key}`);
-  const breadcrumbTitle = detailCategory ?? pageTitle;
+  const pageTitle = t(`navigation.${page.key}`, { lng: locale });
   const pagePath = localizedPath(locale, page.slug);
 
   return (
     <section
-      aria-labelledby="breadcrumb-title"
-      className="mt-[4.75rem] bg-brand-primary/5 px-5 py-8 sm:px-8 sm:py-10 lg:mt-[5.5rem] lg:px-12"
+      lang={locale}
+      className="mt-[4.75rem] px-5 py-3 sm:px-8 sm:py-4 lg:mt-[5.5rem] lg:px-12"
     >
-      <div className="mx-auto w-full text-center">
-        <nav aria-label="Breadcrumb">
-          <ol className="flex max-w-full flex-wrap items-start justify-center gap-2 text-sm font-semibold text-muted">
-            <li>
-              <Link to={homePath} className="inline-flex items-center gap-1.5 transition hover:text-brand-primary">
+      <div className="w-full">
+        <nav aria-label={labels[locale] ?? labels.en}>
+          <ol className="flex min-w-0 items-center gap-2 text-sm font-semibold text-muted">
+            <li className="shrink-0">
+              <Link to={homePath} aria-label={t("navigation.home", { lng: locale })} className="inline-flex items-center transition hover:text-brand-primary">
                 <Home className="size-4" aria-hidden="true" />
-                {t("navigation.home")}
               </Link>
             </li>
-            {detailTitle && <li className="inline-flex items-center gap-2"><ChevronRight className="size-4 rtl:rotate-180" aria-hidden="true" /><Link className="transition hover:text-brand-primary" to={pagePath}>{t(`navigation.${page.key}`)}</Link></li>}
+            {detailTitle && <li className="inline-flex shrink-0 items-center gap-2"><ChevronRight className="size-4 rtl:rotate-180" aria-hidden="true" /><Link className="transition hover:text-brand-primary" to={pagePath}>{pageTitle}</Link></li>}
             <li className="inline-flex min-w-0 items-center gap-2" aria-current="page">
-              <ChevronRight className="size-4 rtl:rotate-180" aria-hidden="true" />
-              <span className="break-words text-brand-primary">{breadcrumbTitle}</span>
+              <ChevronRight className="size-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
+              <span className="truncate text-brand-primary">{detailTitle ?? pageTitle}</span>
             </li>
           </ol>
         </nav>
-        <h1 id="breadcrumb-title" className="mt-4 break-words font-heading text-xl font-bold tracking-tight text-ink sm:text-3xl xl:text-4xl">
-          {pageTitle}
-        </h1>
       </div>
     </section>
   );

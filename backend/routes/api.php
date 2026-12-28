@@ -21,6 +21,7 @@ use App\Http\Controllers\Api\PublicBlogController;
 use App\Http\Controllers\Api\PublicVacancyController;
 use App\Http\Controllers\Api\SectionSettingsController;
 use App\Http\Controllers\Api\ServiceController;
+use App\Http\Controllers\Api\StudyCountryController;
 use App\Http\Controllers\Api\VacancyController;
 use Illuminate\Support\Facades\Route;
 
@@ -50,6 +51,7 @@ Route::get('/public/projects', [ProjectController::class, 'publicIndex']);
 Route::get('/public/products', [ProductController::class, 'publicIndex']);
 Route::get('/public/products/{slug}', [ProductController::class, 'publicShow']);
 Route::get('/public/services', [ServiceController::class, 'publicIndex']);
+Route::get('/public/study-countries', [StudyCountryController::class, 'publicIndex']);
 Route::get('/public/vacancies', [PublicVacancyController::class, 'index']);
 Route::get('/public/vacancies/{slug}', [PublicVacancyController::class, 'show']);
 Route::get('/public/blog-posts/{slug}', [PublicBlogController::class, 'show']);
@@ -66,6 +68,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::apiResource('products', ProductController::class);
     Route::apiResource('product-categories', ProductCategoryController::class)->parameters(['product-categories' => 'productCategory'])->only(['index', 'store', 'update', 'destroy']);
     Route::apiResource('services', ServiceController::class);
+    Route::apiResource('study-countries', StudyCountryController::class)->parameters(['study-countries' => 'studyCountry']);
     Route::apiResource('vacancies', VacancyController::class);
     Route::apiResource('blog-posts', BlogPostController::class)->parameters(['blog-posts' => 'blogPost']);
     Route::apiResource('blog-categories', BlogCategoryController::class)->parameters(['blog-categories' => 'blogCategory'])->only(['index', 'store', 'update', 'destroy']);

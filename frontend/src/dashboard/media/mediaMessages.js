@@ -72,6 +72,7 @@ export const mediaMessages = {
       unknown: "another section",
       "banner.image": "Banner image",
       "home.hero_image": "Home hero background",
+      "study_country.image": "Study Abroad country image",
     },
   },
   fa: {
@@ -142,6 +143,7 @@ export const mediaMessages = {
       "profile.photo": "پروفایل مدیر",
       "blog.featured_image": "تصویر شاخص رسانه",
       "home.hero_image": "تصویر پس‌زمینه خانه",
+      "study_country.image": "تصویر کشور تحصیلی",
     },
   },
   ps: {
@@ -212,6 +214,7 @@ export const mediaMessages = {
       "profile.photo": "د مدیر پروفایل",
       "blog.featured_image": "د رسنۍ ځانګړی انځور",
       "home.hero_image": "د کور پاڼې د شالید انځور",
+      "study_country.image": "د بهرنیو زده‌کړو د هېواد انځور",
     },
   },
 };

@@ -7,6 +7,7 @@ import { productMessages } from "../products/productMessages";
 import { blogMessages } from "../blog/blogMessages";
 import { jobMessages } from "../pages/jobMessages";
 import { serviceMessages } from "../pages/serviceMessages";
+import { studyCountryMessages } from "../../content/studyCountryMessages";
 
 function navigationItemFor(path) {
   for (const item of dashboardNavigation) {
@@ -41,7 +42,10 @@ export default function DashboardBreadcrumb({ locale, path = "" }) {
       label: t("dashboard.dashboard"),
       key: "dashboard",
     },
-    ...(segments[0] === "products" && (segments[1] === "new" || (segments.length === 3 && segments[2] === "edit")) ? [
+    ...(segments[0] === "study-abroad" && (segments[1] === "new" || (segments.length === 3 && segments[2] === "edit")) ? [
+      { href: localizedPath(locale, "dashboard/study-abroad"), label: (studyCountryMessages[locale] ?? studyCountryMessages.en).title, key: "study-abroad" },
+      { label: (studyCountryMessages[locale] ?? studyCountryMessages.en)[segments[1] === "new" ? "create" : "edit"], key: "editor" },
+    ] : segments[0] === "products" && (segments[1] === "new" || (segments.length === 3 && segments[2] === "edit")) ? [
       { href: localizedPath(locale, "dashboard/products"), label: t("dashboard.products"), key: "products" },
       { label: segments[1] === "new" ? productMessages[locale].create : productMessages[locale].edit, key: "editor" },
     ] : segments[0] === "blog" && (segments[1] === "new" || (segments.length === 3 && segments[2] === "edit")) ? [

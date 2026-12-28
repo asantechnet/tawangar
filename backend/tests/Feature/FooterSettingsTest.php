@@ -13,7 +13,7 @@ class FooterSettingsTest extends TestCase
 
     public function test_public_defaults_do_not_create_or_overwrite_settings(): void
     {
-        $this->getJson('/api/footer-settings')->assertOk()->assertJsonPath('data.is_configured', false)->assertJsonPath('data.phone', '')->assertJsonPath('data.whatsapp_phone', null)->assertJsonPath('data.translations.fa.address', '')->assertJsonPath('data.facebook', null);
+        $this->getJson('/api/footer-settings')->assertOk()->assertJsonPath('data.is_configured', false)->assertJsonPath('data.phone', '+93 774 38 5000')->assertJsonPath('data.whatsapp_phone', null)->assertJsonPath('data.email', 'info@tawangar.com')->assertJsonPath('data.translations.tr.address', '4. Kat, Faryab Market, Shar-e-Naw, Kabil')->assertJsonPath('data.facebook', null);
         $this->assertDatabaseCount('footer_settings', 0);
         $this->actingAs(User::factory()->create(), 'web')->putJson('/api/footer-settings', $this->payload())->assertOk();
         $this->getJson('/api/footer-settings')->assertJsonPath('data.translations.ps.description', 'متن آزمایشی')->assertJsonPath('data.is_configured', true)->assertJsonPath('data.whatsapp_phone', '+93 77 760 5740')->assertJsonPath('data.facebook', 'https://facebook.com/example')->assertJsonPath('data.instagram', null);
@@ -37,7 +37,7 @@ class FooterSettingsTest extends TestCase
     {
         $this->actingAs(User::factory()->create(), 'web')->putJson('/api/footer-settings', $this->payload())->assertOk();
         $invalid = $this->payload();
-        $invalid['translations']['fa']['description'] = str_repeat('ب', 101);
+        $invalid['translations']['fa']['description'] = str_repeat('ب', 201);
         $invalid['phone'] = '123';
         $invalid['whatsapp_phone'] = '123';
         $invalid['email'] = 'invalid';
@@ -53,10 +53,20 @@ class FooterSettingsTest extends TestCase
     {
         $this->actingAs(User::factory()->create(), 'web');
         $payload = $this->payload();
-        $payload['translations']['ps']['description'] = str_repeat('ب', 99).'😀';
+        $payload['translations']['ps']['description'] = str_repeat('ب', 199).'😀';
         $this->putJson('/api/footer-settings', $payload)->assertOk();
         $payload['translations']['ps']['description'] .= '😀';
         $this->putJson('/api/footer-settings', $payload)->assertUnprocessable()->assertJsonValidationErrors('translations.ps.description');
+    }
+
+    public function test_five_languages_are_saved_and_legacy_updates_keep_new_translations(): void
+    {
+        $this->actingAs(User::factory()->create(), 'web');
+        $payload = $this->payload();
+        $payload['translations']['tr'] = ['description' => 'Türkçe açıklama', 'address' => 'Kabil'];
+        $payload['translations']['de'] = ['description' => 'Deutsche Beschreibung', 'address' => 'Kabul'];
+        $this->putJson('/api/footer-settings', $payload)->assertOk()->assertJsonPath('data.translations.tr.description', 'Türkçe açıklama')->assertJsonPath('data.translations.de.description', 'Deutsche Beschreibung');
+        $this->putJson('/api/footer-settings', $this->payload())->assertOk()->assertJsonPath('data.translations.tr.description', 'Türkçe açıklama');
     }
 
     private function payload(): array

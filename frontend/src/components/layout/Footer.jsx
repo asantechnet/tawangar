@@ -1,118 +1,236 @@
+import { ChevronRight, Mail, MapPin, PhoneCall } from "lucide-react";
+import {
+  FaSquareFacebook,
+  FaInstagram,
+  FaWhatsapp,
+  FaXTwitter,
+  FaYoutube,
+} from "react-icons/fa6";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { footerContent } from "../../content/footerContent";
 import { pageBySlug } from "../../config/site";
 import { localizedPath } from "../../lib/localizedPath";
-import { phoneDigits, socialNetworks, useFooterSettings } from "../../content/footerSettingsContext";
+import {
+  phoneDigits,
+  useFooterSettings,
+} from "../../content/footerSettingsContext";
 import Skeleton from "../ui/Skeleton";
 import RrswoLogo from "../brand/RrswoLogo";
 
-const exploreLinks = [pageBySlug[""], pageBySlug["about-us"], pageBySlug["study-abroad"], pageBySlug.services];
-const quickLinks = [pageBySlug.achievements, pageBySlug.scholarships, pageBySlug.media, pageBySlug.careers, pageBySlug.partners, pageBySlug["contact-us"]];
+const accessLinks = ["", "about-us", "scholarships", "study-abroad"];
+const usefulLinks = ["careers", "achievements", "media", "partners"];
+const socialIcons = [
+  { key: "instagram", label: "Instagram", Icon: FaInstagram },
+  { key: "facebook", label: "Facebook", Icon: FaSquareFacebook },
+  { key: "youtube", label: "YouTube", Icon: FaYoutube },
+  { key: "twitter", label: "X", Icon: FaXTwitter },
+];
 
-function FooterLinks({ items, locale }) {
+const labels = {
+  en: {
+    access: "Quick Access",
+    useful: "Useful Links",
+    contact: "Contact Info",
+    home: "Tawangar Educational Consultancy home",
+    unavailable: "Footer information could not be loaded.",
+  },
+  fa: {
+    access: "دسترسی سریع",
+    useful: "پیوندهای مفید",
+    contact: "اطلاعات تماس",
+    home: "صفحه اصلی مشاوره تحصیلی توانگر",
+    unavailable: "اطلاعات پاورقی بارگذاری نشد.",
+  },
+  ps: {
+    access: "چټک لاسرسی",
+    useful: "ګټورې اړیکې",
+    contact: "د اړیکې معلومات",
+    home: "د توانګر تعلیمي مشورې کورپاڼه",
+    unavailable: "د پاورقۍ معلومات پورته نه شول.",
+  },
+  tr: {
+    access: "Hızlı Erişim",
+    useful: "Faydalı Bağlantılar",
+    contact: "İletişim Bilgileri",
+    home: "Tawangar Eğitim Danışmanlığı ana sayfası",
+    unavailable: "Alt bilgi yüklenemedi.",
+  },
+  de: {
+    access: "Schnellzugriff",
+    useful: "Nützliche Links",
+    contact: "Kontaktinformationen",
+    home: "Startseite der Tawangar Bildungsberatung",
+    unavailable: "Die Fußzeileninformationen konnten nicht geladen werden.",
+  },
+};
+
+function FooterLinks({ title, slugs, locale }) {
   const { t } = useTranslation();
-
   return (
-    <ul className="space-y-3 text-sm sm:text-base">
-      {items.map((item) => (
-        <li key={item.key}>
-          <Link
-            className="text-muted transition-colors duration-200 hover:text-brand-primary"
-            to={localizedPath(locale, item.slug)}
-          >
-            {t(`navigation.${item.key}`)}
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <div>
+      <h2 className="font-heading text-xl font-bold text-ink sm:text-2xl">
+        {title}
+      </h2>
+      <ul className="mt-6 space-y-3 sm:mt-7">
+        {slugs.map((slug) => {
+          const page = pageBySlug[slug];
+          return (
+            <li key={slug}>
+              <Link
+                className="nav-highlight group inline-flex min-h-6 items-center gap-2 text-sm font-medium text-ink transition-colors hover:text-brand-primary sm:text-base"
+                to={localizedPath(locale, slug)}
+              >
+                <ChevronRight
+                  aria-hidden="true"
+                  className="size-4 shrink-0 text-brand-primary rtl:rotate-180"
+                />
+                <span className="nav-label">{t(`navigation.${page.key}`)}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 
 export default function Footer({ locale }) {
   const content = footerContent[locale] ?? footerContent.en;
-  const { t } = useTranslation();
+  const m = labels[locale] ?? labels.en;
   const { settings, status } = useFooterSettings();
+  const translation = settings?.translations?.[locale];
+  const whatsapp = phoneDigits(settings?.whatsapp_phone);
+  const socials = [
+    ...(whatsapp
+      ? [
+          {
+            key: "whatsapp",
+            label: "WhatsApp",
+            Icon: FaWhatsapp,
+            href: `https://wa.me/${whatsapp}`,
+          },
+        ]
+      : []),
+    ...socialIcons
+      .filter(({ key }) => settings?.[key])
+      .map((item) => ({ ...item, href: settings[item.key] })),
+  ];
+
   return (
-    <footer className="bg-brand-primary/5 px-5 pb-6 pt-10 sm:px-8 sm:pt-12 lg:px-12 lg:pt-14">
-      <div className="mx-auto ">
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-20">
-        <div className="flex max-w-xl flex-col items-start gap-6">
-          <Link aria-label="Tawangar Educational Consultancy home" to={localizedPath(locale)}>
-            <RrswoLogo className="w-32 xl:w-36" />
-          </Link>
-          <p className="max-w-md text-base leading-7 text-muted">
-            {status === "loading" ? <Skeleton className="inline-block h-6 w-64 max-w-full" /> : status === "error" && !settings ? <span role="status">{locale === "en" ? "Footer information could not be loaded." : locale === "fa" ? "اطلاعات پاورقی بارگذاری نشد." : "د پاورقۍ معلومات پورته نه شول."}</span> : settings?.translations?.[locale]?.description}
-          </p>
-          {(settings?.phone || settings?.email || settings?.translations?.[locale]?.address) && (
-            <div className="flex flex-col gap-3 text-sm text-ink">
-              {settings.phone && (
-                <p>{t("contact.ways.phoneTitle")}: {" "}<a className="text-brand-primary hover:underline" dir="ltr" href={`tel:+${phoneDigits(settings.phone)}`}>{settings.phone}</a></p>
+    <footer lang={locale} className="px-5 text-ink sm:px-8 lg:px-12">
+      <div className="overflow-hidden rounded-t-2xl bg-brand-primary/[0.08]">
+        <div className="grid gap-10 px-4 py-8 sm:grid-cols-2 sm:gap-x-8 sm:gap-y-10 sm:px-6 sm:py-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,1.25fr)] lg:gap-8 lg:px-8 lg:py-12">
+          <div className="min-w-0">
+            <Link
+              aria-label={m.home}
+              to={localizedPath(locale)}
+              className="inline-block"
+            >
+              <RrswoLogo className="h-9 w-auto max-w-40" />
+            </Link>
+            <div className="mt-6 max-w-sm lg:max-w-xs text-justify text-sm leading-6 text-ink sm:text-base sm:leading-7">
+              {status === "loading" ? (
+                <Skeleton className="h-20 w-full" />
+              ) : status === "error" && !settings ? (
+                <p role="status">{m.unavailable}</p>
+              ) : (
+                <p>{translation?.description}</p>
               )}
-              {settings.email && (
-                <p>{t("contact.ways.emailTitle")}: {" "}<a className="break-all text-brand-primary hover:underline" dir="ltr" href={`mailto:${settings.email}`}>{settings.email}</a></p>
+            </div>
+            <ul
+              aria-busy={status === "loading"}
+              className="mt-6 flex flex-wrap items-center gap-2"
+            >
+              {status === "loading" && (
+                <li>
+                  <Skeleton className="h-9 w-32" />
+                </li>
               )}
-              {settings?.translations?.[locale]?.address && <p>{t("contact.ways.addressTitle")}: {settings.translations[locale].address}</p>}
-            </div>
-          )}
-        </div>
-
-        <div className="border-t border-brand-primary/15 pt-6 lg:border-s lg:border-t-0 lg:ps-16 lg:pt-0">
-          <div className="grid grid-cols-2 gap-8">
-            <div className="space-y-4">
-              <h2 className="text-lg font-bold text-brand-primary">{content.exploreTitle}</h2>
-              <FooterLinks items={exploreLinks} locale={locale} />
-            </div>
-            <div className="space-y-4">
-              <h2 className="text-lg font-bold text-brand-primary">{content.quickLinksTitle}</h2>
-              <FooterLinks items={quickLinks} locale={locale} />
-            </div>
+              {socials.map(({ key, label, Icon, href }) => (
+                <li key={key}>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    className="flex size-9 items-center justify-center rounded border border-ink/45 text-ink transition-colors hover:border-brand-primary hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
+                  >
+                    <Icon aria-hidden="true" className="size-5" />
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul aria-busy={status === "loading"} className="mt-8 flex min-h-8 items-center gap-2 text-white">
-            {status === "loading" && <li><Skeleton className="h-8 w-32" /></li>}
-            {socialNetworks.filter(({ key }) => settings?.[key]).map(({ key, label, iconUrl }) => (
-              <li
-                className="group rounded-lg bg-brand-primary p-2.5 transition-colors duration-200 hover:bg-brand-secondary"
-                key={label}
-              >
-                <a
-                  aria-label={label}
-                  className="block rounded-full outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary focus-visible:ring-offset-2"
-                  href={settings[key]}
-                  target="_blank" rel="noopener noreferrer"
-                >
-                  <img
-                    alt=""
-                    className="size-[1.125rem]"
-                    height="18"
-                    src={iconUrl}
-                    width="18"
-                  />
-                </a>
-              </li>
-            ))}
-          </ul>
+          <FooterLinks title={m.access} slugs={accessLinks} locale={locale} />
+          <FooterLinks title={m.useful} slugs={usefulLinks} locale={locale} />
+          <div>
+            <h2 className="font-heading text-xl font-bold text-ink sm:text-2xl">
+              {m.contact}
+            </h2>
+            {status === "loading" ? (
+              <Skeleton className="mt-7 h-24 w-full" />
+            ) : (
+              <ul className="mt-6 space-y-4 text-sm font-medium leading-6 sm:mt-7 sm:text-base">
+                {translation?.address && (
+                  <li className="flex items-start gap-3">
+                    <MapPin
+                      aria-hidden="true"
+                      className="mt-1 size-5 shrink-0 text-brand-primary"
+                    />
+                    <span>{translation.address}</span>
+                  </li>
+                )}
+                {settings?.email && (
+                  <li className="flex items-start gap-3">
+                    <Mail
+                      aria-hidden="true"
+                      className="mt-1 size-5 shrink-0 text-brand-primary"
+                    />
+                    <a
+                      className="nav-highlight break-all transition-colors hover:text-brand-primary"
+                      dir="ltr"
+                      href={`mailto:${settings.email}`}
+                    >
+                      <span className="nav-label">{settings.email}</span>
+                    </a>
+                  </li>
+                )}
+                {settings?.phone && (
+                  <li className="flex items-start gap-3">
+                    <PhoneCall
+                      aria-hidden="true"
+                      className="mt-1 size-5 shrink-0 text-brand-primary"
+                    />
+                    <a
+                      className="nav-highlight transition-colors hover:text-brand-primary"
+                      dir="ltr"
+                      href={`tel:+${phoneDigits(settings.phone)}`}
+                    >
+                      <span className="nav-label">{settings.phone}</span>
+                    </a>
+                  </li>
+                )}
+              </ul>
+            )}
+          </div>
         </div>
-      </div>
-
-      <hr className="mt-8 border-brand-primary/15" />
-
-      <div className="flex flex-col items-center justify-between gap-2 pt-5 text-center text-xs text-muted sm:text-sm md:flex-row md:text-start">
-        <p>
-          © {new Date().getFullYear()} {content.rrswo}. {content.copyright}
-        </p>
-        <p>
-          {content.developedBy}{" "}
-          <a
-            className="font-semibold text-brand-primary underline decoration-brand-secondary/0 underline-offset-4 transition-all duration-200 hover:text-brand-secondary hover:decoration-brand-secondary focus:outline-none focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-brand-secondary"
-            href="https://asantech.net"
-            rel="noreferrer"
-            target="_blank"
-          >
-            Asan Tech
-          </a>
-        </p>
-      </div>
+        <div className="border-t border-ink/35 px-4 py-4 text-center text-sm sm:px-6 md:flex md:items-center md:justify-between md:text-start lg:px-8">
+          <p>
+            © {new Date().getFullYear()} Tawangar. {content.copyright}
+          </p>
+          <p>
+            {content.developedBy}{" "}
+            <a
+              className="nav-highlight font-bold text-brand-primary"
+              href="https://asantech.net"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              <span className="nav-label">Asan Tech</span>
+            </a>
+          </p>
+        </div>
       </div>
     </footer>
   );

@@ -29,7 +29,7 @@ export default function PublicLayout({ locale, slug, children, hideChrome = fals
         {awaitingTranslation && !hideChrome && slug !== "" && <p lang={locale} role="status" className="bg-brand-primary/5 px-5 pb-3 pt-24 text-center text-sm text-muted lg:pt-28">{locale === "tr" ? "Çeviriler hazırlanıyor. Bazı içerikler ve arayüz öğeleri şimdilik İngilizce gösteriliyor." : "Die Übersetzungen werden vorbereitet. Einige Inhalte und Bedienelemente werden vorerst auf Englisch angezeigt."}</p>}
         {children}
       </div>
-      {!hideChrome && <Footer locale={awaitingTranslation ? "en" : locale} />}
+      {!hideChrome && <Footer locale={locale} />}
     </div>
   );
 }
