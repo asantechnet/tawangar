@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronDown, Settings, X } from "lucide-react";
+import { ChevronDown, Info, Settings, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { localizedPath } from "../../lib/localizedPath";
@@ -38,6 +38,8 @@ function NavLink({ activePath, collapsed, item, locale, onNavigate }) {
 
 export default function DashboardSidebar({ activePath, className = "", collapsed = false, locale, mobile = false, onNavigate, onRequestClose }) {
   const { t } = useTranslation();
+  const aboutItems = dashboardNavigation.filter((item) => item.group === "about");
+  const [aboutOpen, setAboutOpen] = useState(() => aboutItems.some((item) => item.path === activePath || activePath.startsWith(`${item.path}/`)));
   const setupItems = dashboardNavigation.filter((item) => item.group === "setup");
   const [setupOpen, setSetupOpen] = useState(() => setupItems.some((item) => item.path === activePath));
 
@@ -56,18 +58,33 @@ export default function DashboardSidebar({ activePath, className = "", collapsed
 
       <nav className={`dashboard-sidebar-scroll min-h-0 flex-1 overflow-y-auto py-5 ${collapsed ? "px-2" : "px-3"}`} aria-label={t("dashboard.navigationLabel")}>
         <div className="space-y-1">
-          {dashboardNavigation.filter((item) => item.group === "primary" || item.group === "content").map((item) => <NavLink activePath={activePath} collapsed={collapsed} item={item} key={item.key} locale={locale} onNavigate={onNavigate} />)}
+          {dashboardNavigation.filter((item) => item.group === "primary" || item.group === "content" || item.key === "about").map((item) => item.key === "about" ? (
+            <div key="about-group">
+              <button type="button" aria-expanded={aboutOpen} onClick={() => setAboutOpen((open) => !open)} className={`flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-start text-sm font-bold text-ink transition-colors hover:bg-brand-secondary/10 hover:text-brand-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary focus-visible:ring-offset-2 ${collapsed ? "justify-center px-2" : ""}`}>
+                <Info aria-hidden="true" className="size-4 shrink-0 text-muted" />
+                <span className={collapsed ? "sr-only" : "min-w-0 flex-1 truncate"}>{t("dashboard.about")}</span>
+                {!collapsed && <ChevronDown aria-hidden="true" className={`size-4 transition-transform duration-200 motion-reduce:transition-none ${aboutOpen ? "rotate-180" : ""}`} />}
+              </button>
+              <div inert={!aboutOpen} className={`grid transition-[grid-template-rows,opacity] duration-200 ease-in-out motion-reduce:transition-none ${aboutOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
+                <div className="min-h-0 overflow-hidden"><div className={`mt-1 space-y-1 ${collapsed ? "" : "ms-3 border-s border-border ps-2"}`}>
+                  {aboutItems.map((child) => <NavLink activePath={activePath} collapsed={collapsed} item={child} key={child.key} locale={locale} onNavigate={onNavigate} />)}
+                </div></div>
+              </div>
+            </div>
+          ) : <NavLink activePath={activePath} collapsed={collapsed} item={item} key={item.key} locale={locale} onNavigate={onNavigate} />)}
         </div>
 
         <div className="mt-1">
           <button type="button" aria-expanded={setupOpen} onClick={() => setSetupOpen((open) => !open)} className={`flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-start text-sm font-bold text-ink transition-colors hover:bg-brand-secondary/10 hover:text-brand-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary focus-visible:ring-offset-2 ${collapsed ? "justify-center px-2" : ""}`}>
             <Settings aria-hidden="true" className="size-4 shrink-0 text-muted" />
             <span className={collapsed ? "sr-only" : "min-w-0 flex-1 truncate"}>{t("dashboard.setup")}</span>
-            {!collapsed && <ChevronDown aria-hidden="true" className={`size-4 transition-transform ${setupOpen ? "rotate-180" : ""}`} />}
+            {!collapsed && <ChevronDown aria-hidden="true" className={`size-4 transition-transform duration-200 motion-reduce:transition-none ${setupOpen ? "rotate-180" : ""}`} />}
           </button>
-          {setupOpen && <div className={`mt-1 space-y-1 ${collapsed ? "" : "ms-3 border-s border-border ps-2"}`}>
-            {setupItems.map((item) => <NavLink activePath={activePath} collapsed={collapsed} item={item} key={item.key} locale={locale} onNavigate={onNavigate} />)}
-          </div>}
+          <div inert={!setupOpen} className={`grid transition-[grid-template-rows,opacity] duration-200 ease-in-out motion-reduce:transition-none ${setupOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
+            <div className="min-h-0 overflow-hidden"><div className={`mt-1 space-y-1 ${collapsed ? "" : "ms-3 border-s border-border ps-2"}`}>
+              {setupItems.map((item) => <NavLink activePath={activePath} collapsed={collapsed} item={item} key={item.key} locale={locale} onNavigate={onNavigate} />)}
+            </div></div>
+          </div>
         </div>
       </nav>
     </aside>

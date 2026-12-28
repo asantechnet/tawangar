@@ -9,6 +9,7 @@ import { serviceMessages } from "../pages/serviceMessages";
 import { studyCountryMessages } from "../../content/studyCountryMessages";
 import { processMessages } from "../../content/processMessages";
 import { achievementMessages } from "../../content/achievementMessages";
+import { testimonialMessages } from "../../content/testimonialMessages";
 
 function navigationItemFor(path) {
   for (const item of dashboardNavigation) {
@@ -49,6 +50,9 @@ export default function DashboardBreadcrumb({ locale, path = "" }) {
     ] : segments[0] === "achievements" && (segments[1] === "new" || (segments.length === 3 && segments[2] === "edit")) ? [
       { href: localizedPath(locale, "dashboard/achievements"), label: (achievementMessages[locale] ?? achievementMessages.en).title, key: "achievements" },
       { label: (achievementMessages[locale] ?? achievementMessages.en)[segments[1] === "new" ? "create" : "edit"], key: "editor" },
+    ] : segments[0] === "testimonial" && (segments[1] === "new" || (segments.length === 3 && segments[2] === "edit")) ? [
+      { href: localizedPath(locale, "dashboard/testimonial"), label: (testimonialMessages[locale] ?? testimonialMessages.en).title, key: "testimonial" },
+      { label: (testimonialMessages[locale] ?? testimonialMessages.en)[segments[1] === "new" ? "create" : "edit"], key: "editor" },
     ] : segments[0] === "process" && (segments[1] === "new" || (segments.length === 3 && segments[2] === "edit")) ? [
       { href: localizedPath(locale, "dashboard/process"), label: (processMessages[locale] ?? processMessages.en).title, key: "process" },
       { label: (processMessages[locale] ?? processMessages.en)[segments[1] === "new" ? "create" : "edit"], key: "editor" },

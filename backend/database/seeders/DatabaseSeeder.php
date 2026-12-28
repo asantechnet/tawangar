@@ -16,5 +16,6 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(BannerContentSeeder::class);
         $this->call(ProcessStepSeeder::class);
+        $this->call(TestimonialSeeder::class);
     }
 }

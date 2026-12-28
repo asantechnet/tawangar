@@ -20,7 +20,7 @@ export default function OurProcess({ locale }) {
   const cards = state.loading ? Array.from({ length: 4 }, () => null) : [...state.items, { id: "arrival", icon: "arrival", translations: { [locale]: { title: `${m.arrival}!` } } }];
   return <section lang={locale} dir={localeMetadata[locale]?.direction ?? "ltr"} aria-labelledby="our-process-title" className="bg-white !px-0 pb-12 sm:pb-16 lg:pb-20 xl:pb-[var(--section-gap-xl)]">
     <div className="px-5 sm:px-8 lg:px-12 xl:px-24"><div className="rounded-2xl bg-surface-about px-5 py-12 sm:px-8 sm:py-16">
-      <div className="text-center"><h2 id="our-process-title" className="relative inline-block font-heading text-2xl font-bold text-ink sm:text-3xl">{m.title}<img src={assetUrl("media/title-lines.png")} alt="" className="absolute start-0 top-full mt-1 h-auto w-full" /></h2></div>
+      <div className="text-center"><h2 id="our-process-title" className="relative inline-block font-heading text-2xl font-bold text-ink sm:text-3xl">{m.title}<img src={assetUrl("media/title-lines.png")} alt="" className="absolute start-0 top-full mt-1 h-auto w-full opacity-60" /></h2></div>
       {state.error ? <div className="mt-8 text-center" role="alert"><p>{m.publicError}</p><Button className="mt-4" onClick={() => { setState((current) => ({ ...current, loading: true, error: false })); setAttempt((value) => value + 1); }}>{ {en:"Retry", fa:"تلاش دوباره", ps:"بیا هڅه", tr:"Tekrar dene", de:"Erneut versuchen"}[locale] ?? "Retry" }</Button></div> :
       !state.loading && !state.items.length ? <SectionEmptyState>{m.empty}</SectionEmptyState> : <ol aria-busy={state.loading} className="relative mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((item, index) => {

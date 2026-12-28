@@ -21,6 +21,7 @@ use App\Http\Controllers\Api\PublicVacancyController;
 use App\Http\Controllers\Api\SectionSettingsController;
 use App\Http\Controllers\Api\ServiceController;
 use App\Http\Controllers\Api\StudyCountryController;
+use App\Http\Controllers\Api\TestimonialController;
 use App\Http\Controllers\Api\VacancyController;
 use Illuminate\Support\Facades\Route;
 
@@ -48,6 +49,7 @@ Route::middleware('auth:sanctum')->put('/about-settings', [AboutSettingsControll
 Route::get('/public/blog-posts', [PublicBlogController::class, 'index']);
 Route::get('/public/services', [ServiceController::class, 'publicIndex']);
 Route::get('/public/achievements', [AchievementController::class, 'publicIndex']);
+Route::get('/public/testimonials', [TestimonialController::class, 'publicIndex']);
 Route::get('/public/process-steps', [ProcessStepController::class, 'publicIndex']);
 Route::get('/public/services/{identifier}', [ServiceController::class, 'publicShow'])->where('identifier', '[A-Za-z0-9-]+');
 Route::get('/public/study-countries', [StudyCountryController::class, 'publicIndex']);
@@ -67,6 +69,7 @@ Route::middleware('auth:sanctum')->apiResource('media', MediaController::class)
 Route::middleware('auth:sanctum')->group(function (): void {
     Route::apiResource('services', ServiceController::class);
     Route::apiResource('achievements', AchievementController::class);
+    Route::apiResource('testimonials', TestimonialController::class);
     Route::apiResource('process-steps', ProcessStepController::class)->parameters(['process-steps' => 'processStep']);
     Route::apiResource('study-countries', StudyCountryController::class)->parameters(['study-countries' => 'studyCountry']);
     Route::apiResource('vacancies', VacancyController::class);

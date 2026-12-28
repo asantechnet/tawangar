@@ -74,6 +74,7 @@ export const mediaMessages = {
       "study_country.image": "Study Abroad country image",
       "service.image": "Service image",
       "achievement.image": "Achievement image",
+      "testimonial.image": "Testimonial image",
     },
   },
   fa: {
@@ -147,6 +148,7 @@ export const mediaMessages = {
       "study_country.image": "تصویر کشور تحصیلی",
       "service.image": "تصویر خدمت",
       "achievement.image": "تصویر دستاورد",
+      "testimonial.image": "تصویر دیدگاه",
     },
   },
   ps: {
@@ -220,6 +222,7 @@ export const mediaMessages = {
       "study_country.image": "د بهرنیو زده‌کړو د هېواد انځور",
       "service.image": "د خدمت انځور",
       "achievement.image": "د لاسته راوړنې انځور",
+      "testimonial.image": "د نظر انځور",
     },
   },
 };

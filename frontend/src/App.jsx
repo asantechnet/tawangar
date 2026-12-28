@@ -46,6 +46,8 @@ import { ProcessListPage } from "./dashboard/pages/ProcessListPage";
 import ProcessEditorPage from "./dashboard/pages/ProcessEditorPage";
 import AchievementListPage from "./dashboard/pages/AchievementListPage";
 import AchievementEditorPage from "./dashboard/pages/AchievementEditorPage";
+import TestimonialListPage from "./dashboard/pages/TestimonialListPage";
+import TestimonialEditorPage from "./dashboard/pages/TestimonialEditorPage";
 import StudyCountryListPage from "./dashboard/pages/StudyCountryListPage";
 import StudyCountryEditorPage from "./dashboard/pages/StudyCountryEditorPage";
 import JobListPage from "./dashboard/pages/JobListPage";
@@ -105,8 +107,14 @@ function LocalizedSite() {
             <BrandingSettingsPage locale={locale} />
           ) : dashboardPath === "media" ? (
             <MediaLibraryPage locale={locale} />
-          ) : dashboardPath === "testimonial" || dashboardPath === "banner" ? (
+          ) : dashboardPath === "banner" ? (
             <SectionSettingsPage key={dashboardPath} locale={requestedLocale} section={dashboardPath} />
+          ) : dashboardPath === "testimonial" ? (
+            <TestimonialListPage locale={requestedLocale} />
+          ) : dashboardPath === "testimonial/new" ? (
+            <TestimonialEditorPage locale={requestedLocale} />
+          ) : /^testimonial\/\d+\/edit$/.test(dashboardPath) ? (
+            <TestimonialEditorPage locale={requestedLocale} id={dashboardPath.split("/")[1]} />
           ) : dashboardPath === "about" ? (
             <AboutSettingsPage locale={locale} />
           ) : dashboardPath === "home" ? (
@@ -177,7 +185,7 @@ function LocalizedSite() {
           <CommunityBanner locale={requestedLocale} />
           <OurProcess locale={requestedLocale} />
           <AchievementsSection locale={requestedLocale} />
-          <Testimonial locale={locale} />
+          <Testimonial locale={requestedLocale} />
           <BlogsCarousel key={`blogs:${locale}`} locale={locale} />
         </main>
       ) : (
