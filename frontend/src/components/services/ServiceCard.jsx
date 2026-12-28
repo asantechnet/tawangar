@@ -82,13 +82,11 @@ export default function ServiceCard({ service, locale, missing }) {
           viewBox="0 0 82 56"
         >
           <path
-            className="lg:hidden"
-            fill="white"
+            className="fill-white lg:hidden"
             d="M0 0 H82 V56 Q72 56 72 46 V18 Q72 8 62 8 H12 Q0 8 0 0 Z"
           />
           <path
-            className="hidden lg:block"
-            fill="white"
+            className="hidden fill-white lg:block"
             d="M0 0 H82 V56 Q70 56 70 44 V20 Q70 8 58 8 H12 Q0 8 0 0 Z"
           />
         </svg>
@@ -100,7 +98,7 @@ export default function ServiceCard({ service, locale, missing }) {
           <Icon
             aria-hidden="true"
             strokeWidth={1.7}
-            className="size-12 text-brand-primary"
+            className="size-12 text-brand-primary transition-transform duration-300 group-hover:-translate-y-1 group-focus-visible:-translate-y-1 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 motion-reduce:group-focus-visible:translate-y-0"
           />
         )}
         <h3 className="mt-4 font-heading text-xl font-bold text-ink sm:text-2xl">
@@ -147,7 +145,7 @@ export default function ServiceCard({ service, locale, missing }) {
         </svg>
         <ArrowRight
           aria-hidden="true"
-          className="relative size-5 rtl:rotate-180"
+          className="relative size-5 transition-transform duration-300 group-hover:translate-x-1 group-focus-visible:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1 rtl:group-focus-visible:-translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 motion-reduce:group-focus-visible:translate-x-0"
         />
       </span>
     </>

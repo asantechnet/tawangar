@@ -7,6 +7,8 @@ import { blogMessages } from "../blog/blogMessages";
 import { jobMessages } from "../pages/jobMessages";
 import { serviceMessages } from "../pages/serviceMessages";
 import { studyCountryMessages } from "../../content/studyCountryMessages";
+import { processMessages } from "../../content/processMessages";
+import { achievementMessages } from "../../content/achievementMessages";
 
 function navigationItemFor(path) {
   for (const item of dashboardNavigation) {
@@ -44,6 +46,12 @@ export default function DashboardBreadcrumb({ locale, path = "" }) {
     ...(segments[0] === "study-abroad" && (segments[1] === "new" || (segments.length === 3 && segments[2] === "edit")) ? [
       { href: localizedPath(locale, "dashboard/study-abroad"), label: (studyCountryMessages[locale] ?? studyCountryMessages.en).title, key: "study-abroad" },
       { label: (studyCountryMessages[locale] ?? studyCountryMessages.en)[segments[1] === "new" ? "create" : "edit"], key: "editor" },
+    ] : segments[0] === "achievements" && (segments[1] === "new" || (segments.length === 3 && segments[2] === "edit")) ? [
+      { href: localizedPath(locale, "dashboard/achievements"), label: (achievementMessages[locale] ?? achievementMessages.en).title, key: "achievements" },
+      { label: (achievementMessages[locale] ?? achievementMessages.en)[segments[1] === "new" ? "create" : "edit"], key: "editor" },
+    ] : segments[0] === "process" && (segments[1] === "new" || (segments.length === 3 && segments[2] === "edit")) ? [
+      { href: localizedPath(locale, "dashboard/process"), label: (processMessages[locale] ?? processMessages.en).title, key: "process" },
+      { label: (processMessages[locale] ?? processMessages.en)[segments[1] === "new" ? "create" : "edit"], key: "editor" },
     ] : segments[0] === "blog" && (segments[1] === "new" || (segments.length === 3 && segments[2] === "edit")) ? [
       { href: localizedPath(locale, "dashboard/blog"), label: t("dashboard.blog"), key: "blog" },
       { label: segments[1] === "new" ? blogMessages[locale].breadcrumbNew : blogMessages[locale].edit, key: "editor" },

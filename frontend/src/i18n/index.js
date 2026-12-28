@@ -4,6 +4,7 @@ import { messages } from "./messages";
 import { dashboardMessages } from "../dashboard/dashboardMessages";
 import { administratorProfileMessages } from "../dashboard/administratorProfileMessages";
 import { authMessages } from "../auth/authMessages";
+import { processMessages } from "../content/processMessages";
 
 const headerTranslations = {
   tr: {
@@ -26,6 +27,7 @@ const localizedMessages = Object.fromEntries(
     dashboard: {
       ...dashboardMessages[locale],
       ...translation.dashboard,
+      process: processMessages[locale].title,
       profile: administratorProfileMessages[locale],
     },
     auth: authMessages[locale],

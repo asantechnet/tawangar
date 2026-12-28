@@ -16,6 +16,8 @@ import FileField from "../components/editor/FileField";
 import LocalizedEditorFields from "../components/editor/LocalizedEditorFields";
 import MediaPickerDialog from "../media/MediaPickerDialog";
 import { brandingMessages } from "../branding/brandingMessages";
+import { contentLength } from "../components/editor/contentLength";
+import { heroMessages } from "../../content/homeHeroMessages";
 
 const languages = ["en", "fa", "ps", "tr", "de"];
 const locales = [
@@ -23,6 +25,7 @@ const locales = [
 ];
 const sections = ["home", "overview", "approach"];
 const labels = { home: "Home Page: About Preview", overview: "About Us: First Section", approach: "About Us: Second Section" };
+const limits = { subtitle: 80, title: 80, homeParagraph: 1000, paragraph: 500 };
 
 function defaults() {
   return {
@@ -47,6 +50,7 @@ export function AboutSettingsLoading() {
 }
 
 export default function AboutSettingsPage({ locale }) {
+  const lengthMessages = heroMessages[locale] ?? heroMessages.en;
   const [status, setStatus] = useState("loading");
   const [images, setImages] = useState({});
   const [picker, setPicker] = useState(null);
@@ -79,11 +83,11 @@ export default function AboutSettingsPage({ locale }) {
     <form id="about-settings-form" className="space-y-8" onSubmit={handleSubmit(save)} noValidate>
       {sections.map((section) => <div key={section} className="grid items-start gap-4 lg:grid-cols-12">
         <LocalizedEditorFields title={labels[section]} showTabLabel={false} locales={locales} dir={dir} description={section === "home" ? "Subtitle, title and description shown on the Home page." : "Content shown on the About Us page."} errorLocales={languages.filter((language) => Boolean(errors.translations?.[language]?.[section]) || Object.keys(serverErrors).some((key) => key.startsWith(`translations.${language}.${section}.`)))} className="lg:col-span-8 xl:col-span-9">
-          {({ locale: language }) => <div className="space-y-4">
-            {section === "home" && <Field label="Subtitle" required error={errors.translations?.[language]?.home?.subtitle?.message || serverErrors[`translations.${language}.home.subtitle`]?.[0]}><Input {...register(`translations.${language}.home.subtitle`, { required: "This field is required", maxLength: 80 })} /></Field>}
-            <Field label="Title" required error={errors.translations?.[language]?.[section]?.title?.message || serverErrors[`translations.${language}.${section}.title`]?.[0]}><Input {...register(`translations.${language}.${section}.title`, { required: "This field is required", maxLength: 80 })} /></Field>
-            <Field label="Description" required error={errors.translations?.[language]?.[section]?.paragraph?.message || serverErrors[`translations.${language}.${section}.paragraph`]?.[0]}><Textarea rows={6} {...register(`translations.${language}.${section}.paragraph`, { required: "This field is required", maxLength: { value: section === "home" ? 1000 : 500, message: "Description is too long" } })} /></Field>
-          </div>}
+          {({ locale: language, direction }) => { const translation = values.translations?.[language]?.[section] ?? {}; const paragraphLimit = section === "home" ? limits.homeParagraph : limits.paragraph; const fieldOptions = (limit) => ({ validate: (value) => !value?.trim() ? lengthMessages.required : contentLength(value) <= limit || lengthMessages.tooLong }); const fieldError = (clientError, path, value) => clientError || (serverErrors[path] ? (!value?.trim() ? lengthMessages.required : lengthMessages.tooLong) : ""); return <div className="space-y-4">
+            {section === "home" && <Field label={lengthMessages.subtitle} required helpTextSize="counter" helpText={`${contentLength(translation.subtitle)} / ${limits.subtitle} ${lengthMessages.count}`} error={fieldError(errors.translations?.[language]?.home?.subtitle?.message, `translations.${language}.home.subtitle`, translation.subtitle)}><Input dir={direction} maxLength={limits.subtitle} {...register(`translations.${language}.home.subtitle`, fieldOptions(limits.subtitle))} /></Field>}
+            <Field label={lengthMessages.heading} required helpTextSize="counter" helpText={`${contentLength(translation.title)} / ${limits.title} ${lengthMessages.count}`} error={fieldError(errors.translations?.[language]?.[section]?.title?.message, `translations.${language}.${section}.title`, translation.title)}><Input dir={direction} maxLength={limits.title} {...register(`translations.${language}.${section}.title`, fieldOptions(limits.title))} /></Field>
+            <Field label={lengthMessages.body} required helpTextSize="counter" helpText={`${contentLength(translation.paragraph)} / ${paragraphLimit} ${lengthMessages.count}`} error={fieldError(errors.translations?.[language]?.[section]?.paragraph?.message, `translations.${language}.${section}.paragraph`, translation.paragraph)}><Textarea dir={direction} rows={6} maxLength={paragraphLimit} {...register(`translations.${language}.${section}.paragraph`, fieldOptions(paragraphLimit))} /></Field>
+          </div>}}
         </LocalizedEditorFields>
         <EditorSection className="lg:col-span-4 xl:col-span-3 lg:self-start"><FileField label="Image" dir={dir} messages={brandingMessages[locale]?.fileField} chooseMediaLabel="Choose from Media Library" previewAreaClassName="h-44" existingImageUrl={images[section]} allowRemoveExisting={Boolean(values?.[`${section}_media_id`])} onChooseMedia={() => setPicker(section)} value={{ file: null, media: null, removeExisting: false }} onChange={(value) => { if (value.removeExisting) setValue(`${section}_media_id`, null, { shouldDirty: true }); }} /></EditorSection>
       </div>)}

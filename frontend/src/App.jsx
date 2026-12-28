@@ -8,6 +8,8 @@ import NavigationProgress from "./components/layout/NavigationProgress";
 import AboutSection from "./components/home/AboutSection";
 import BlogsCarousel from "./components/home/BlogsCarousel";
 import CommunityBanner from "./components/home/CommunityBanner";
+import OurProcess from "./components/home/OurProcess";
+import AchievementsSection from "./components/home/AchievementsSection";
 import ServicesSection from "./components/services/ServicesSection";
 import Testimonial from "./components/testimonial/Testimonial";
 import Breadcrumb from "./components/layout/Breadcrumb";
@@ -17,6 +19,7 @@ import StudyAbroadSection from "./components/home/StudyAbroadSection";
 import PublicLayout from "./layouts/PublicLayout";
 import { localizedPath, parseLocalizedPath } from "./lib/localizedPath";
 import AboutPage from "./pages/AboutPage";
+import AchievementsPage from "./pages/AchievementsPage";
 import BlogPage from "./pages/BlogPage";
 import BlogPostPage from "./pages/BlogPostPage";
 import ContentPage from "./pages/ContentPage";
@@ -39,6 +42,10 @@ import BlogListPage from "./dashboard/pages/BlogListPage";
 import BlogEditorPage from "./dashboard/pages/BlogEditorPage";
 import ServiceListPage from "./dashboard/pages/ServiceListPage";
 import ServiceEditorPage from "./dashboard/pages/ServiceEditorPage";
+import { ProcessListPage } from "./dashboard/pages/ProcessListPage";
+import ProcessEditorPage from "./dashboard/pages/ProcessEditorPage";
+import AchievementListPage from "./dashboard/pages/AchievementListPage";
+import AchievementEditorPage from "./dashboard/pages/AchievementEditorPage";
 import StudyCountryListPage from "./dashboard/pages/StudyCountryListPage";
 import StudyCountryEditorPage from "./dashboard/pages/StudyCountryEditorPage";
 import JobListPage from "./dashboard/pages/JobListPage";
@@ -106,6 +113,12 @@ function LocalizedSite() {
             <HomeHeroSettingsPage locale={requestedLocale} />
           ) : dashboardPath === "study-abroad" ? (
             <StudyCountryListPage locale={requestedLocale} />
+          ) : dashboardPath === "achievements" ? (
+            <AchievementListPage locale={requestedLocale} />
+          ) : dashboardPath === "achievements/new" ? (
+            <AchievementEditorPage locale={requestedLocale} />
+          ) : /^achievements\/\d+\/edit$/.test(dashboardPath) ? (
+            <AchievementEditorPage locale={requestedLocale} id={dashboardPath.split("/")[1]} />
           ) : dashboardPath === "study-abroad/new" ? (
             <StudyCountryEditorPage locale={requestedLocale} />
           ) : /^study-abroad\/\d+\/edit$/.test(dashboardPath) ? (
@@ -114,6 +127,12 @@ function LocalizedSite() {
             <BlogListPage locale={locale} />
           ) : dashboardPath === "services" ? (
             <ServiceListPage locale={requestedLocale} />
+          ) : dashboardPath === "process" ? (
+            <ProcessListPage locale={requestedLocale} />
+          ) : dashboardPath === "process/new" ? (
+            <ProcessEditorPage locale={requestedLocale} />
+          ) : /^process\/\d+\/edit$/.test(dashboardPath) ? (
+            <ProcessEditorPage locale={requestedLocale} id={dashboardPath.split("/")[1]} />
           ) : dashboardPath === "services/new" ? (
             <ServiceEditorPage locale={requestedLocale} />
           ) : /^services\/\d+\/edit$/.test(dashboardPath) ? (
@@ -156,6 +175,8 @@ function LocalizedSite() {
           <AboutSection locale={locale} />
           <ServicesSection key={`services:${requestedLocale}`} locale={requestedLocale} home />
           <CommunityBanner locale={requestedLocale} />
+          <OurProcess locale={requestedLocale} />
+          <AchievementsSection locale={requestedLocale} />
           <Testimonial locale={locale} />
           <BlogsCarousel key={`blogs:${locale}`} locale={locale} />
         </main>
@@ -179,6 +200,8 @@ function LocalizedSite() {
             <AboutPage locale={locale} />
           ) : page.key === "services" ? (
             <ServicesPage key={requestedLocale} locale={requestedLocale} />
+          ) : page.key === "achievements" ? (
+            <AchievementsPage key={requestedLocale} locale={requestedLocale} />
           ) : page.key === "blog" ? (
             <BlogPage key={locale} locale={locale} />
           ) : page.key === "jobs" ? (

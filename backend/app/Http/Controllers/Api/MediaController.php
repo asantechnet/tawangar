@@ -7,13 +7,14 @@ use App\Http\Requests\Media\StoreMediaRequest;
 use App\Http\Resources\MediaItemResource;
 use App\Media\MediaUploadService;
 use App\Models\AboutSetting;
+use App\Models\Achievement;
 use App\Models\BannerSetting;
 use App\Models\BlogPost;
 use App\Models\BrandingSetting;
 use App\Models\HomeHeroSetting;
 use App\Models\MediaItem;
-use App\Models\StudyCountry;
 use App\Models\Service;
+use App\Models\StudyCountry;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -140,6 +141,9 @@ class MediaController extends Controller
             $usage[] = 'home.hero_image';
         }
 
+        if (Achievement::query()->where('media_id', $media->id)->exists()) {
+            $usage[] = 'achievement.image';
+        }
         if (StudyCountry::query()->where('media_id', $media->id)->exists()) {
             $usage[] = 'study_country.image';
         }

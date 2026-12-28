@@ -18,6 +18,10 @@ import { jobMessages } from "../pages/jobMessages";
 import { AboutSettingsLoading } from "../pages/AboutSettingsPage";
 import { HomeHeroLoading } from "../pages/HomeHeroSettingsPage";
 import { SectionSettingsLoading } from "../pages/SectionSettingsPage";
+import { ProcessListPage } from "../pages/ProcessListPage";
+import { ProcessEditorSkeleton } from "../pages/ProcessEditorPage";
+import AchievementListPage from "../pages/AchievementListPage";
+import { AchievementEditorSkeleton } from "../pages/AchievementEditorPage";
 import { FooterSettingsLoading } from "../pages/FooterSettingsPage";
 import EditorPage from "./editor/EditorPage";
 import { MediaGridSkeleton } from "../media/MediaGrid";
@@ -38,6 +42,10 @@ function DashboardPageLoading({ locale, path }) {
   if (path === "about") return <AboutSettingsLoading locale={locale} />;
   if (path === "home") return <HomeHeroLoading locale={locale} />;
   if (path === "banner" || path === "testimonial") return <SectionSettingsLoading locale={locale} section={path} />;
+  if (path === "process") return <ProcessListPage locale={locale} skeleton />;
+  if (path === "achievements") return <AchievementListPage locale={locale} skeleton />;
+  if (path === "achievements/new" || /^achievements\/\d+\/edit$/.test(path)) return <AchievementEditorSkeleton locale={locale} isNew={path === "achievements/new"} />;
+  if (path === "process/new" || /^process\/\d+\/edit$/.test(path)) return <ProcessEditorSkeleton locale={locale} id={path === "process/new" ? undefined : path.split("/")[1]} />;
   if (path === "study-abroad") {
     const m = studyCountryMessages[locale] ?? studyCountryMessages.en;
     const created = { en: "Created at", fa: "تاریخ ایجاد", ps: "د جوړېدو نېټه", tr: "Oluşturulma tarihi", de: "Erstellt am" };

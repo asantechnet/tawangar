@@ -3,13 +3,14 @@
 namespace Tests\Feature;
 
 use App\Models\MediaItem;
+use App\Models\StudyCountry;
 use App\Models\User;
 use Database\Seeders\StudyCountriesSeeder;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class StudyCountryTest extends TestCase
@@ -59,7 +60,7 @@ class StudyCountryTest extends TestCase
         $this->getJson('/api/public/study-countries/my')->assertOk()->assertJsonPath('data.reading_minutes', 5)->assertJsonPath('data.translations.fa.body.type', 'doc');
         $this->getJson('/api/public/study-countries/xx')->assertNotFound();
         $this->actingAs(User::factory()->create(), 'web');
-        $country = \App\Models\StudyCountry::query()->where('country_code', 'MY')->firstOrFail();
+        $country = StudyCountry::query()->where('country_code', 'MY')->firstOrFail();
         $this->putJson('/api/study-countries/'.$country->id, ['country_code' => 'MY', 'media_id' => null, 'position' => 1, 'translations' => $country->translations])->assertOk()->assertJsonPath('data.media_id', null);
         $this->postJson('/api/study-countries', $this->payload('AF', 0, 7))->assertUnprocessable()->assertJsonValidationErrors('media_id');
     }
@@ -68,13 +69,24 @@ class StudyCountryTest extends TestCase
     {
         $this->seed(StudyCountriesSeeder::class);
         $this->actingAs(User::factory()->create(), 'web');
-        $country = \App\Models\StudyCountry::query()->where('country_code', 'MY')->firstOrFail();
+        $country = StudyCountry::query()->where('country_code', 'MY')->firstOrFail();
         $payload = ['country_code' => 'MY', 'media_id' => null, 'position' => 1, 'reading_minutes' => 10, 'translations' => $country->translations];
         $payload['translations']['en']['short_description'] = 'A short introduction.';
         $payload['translations']['en']['body'] = ['type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Details']]]]];
         $this->putJson('/api/study-countries/'.$country->id, $payload)->assertOk()->assertJsonPath('data.reading_minutes', 10)->assertJsonPath('data.translations.en.short_description', 'A short introduction.')->assertJsonPath('data.translations.en.body.content.0.content.0.text', 'Details');
         $payload['translations']['en']['body'] = ['type' => 'doc', 'content' => [['type' => 'image', 'attrs' => ['src' => 'javascript:alert(1)']]]];
         $this->putJson('/api/study-countries/'.$country->id, $payload)->assertUnprocessable()->assertJsonValidationErrors('translations.en.body');
+    }
+
+    public function test_full_description_has_no_character_limit(): void
+    {
+        $this->seed(StudyCountriesSeeder::class);
+        $this->actingAs(User::factory()->create(), 'web');
+        $country = StudyCountry::query()->where('country_code', 'MY')->firstOrFail();
+        $payload = ['country_code' => 'MY', 'media_id' => null, 'position' => 1, 'translations' => $country->translations];
+        $payload['translations']['en']['description'] = str_repeat('a', 10001);
+
+        $this->putJson('/api/study-countries/'.$country->id, $payload)->assertOk();
     }
 
     public function test_country_details_are_cached_and_weather_key_is_not_exposed(): void
@@ -84,12 +96,25 @@ class StudyCountryTest extends TestCase
         config(['services.weather.key' => 'test-private-key']);
         Http::fake(function (Request $request) {
             $url = $request->url();
-            if (str_contains($url, 'indicator/SP.POP.TOTL')) return Http::response([[], [['value' => 100000, 'date' => '2024']]]);
-            if (str_contains($url, 'api.worldbank.org')) return Http::response([[], [['iso2Code' => 'TR', 'capitalCity' => 'Ankara', 'latitude' => '39.93', 'longitude' => '32.86']]]);
-            if (str_contains($url, 'raw.githubusercontent.com')) return Http::response("ISO3166-1-Alpha-2,ISO4217-currency_alphabetic_code,Region Name,wikidata_id\nTR,TRY,Asia,https://www.wikidata.org/wiki/Q43\n");
-            if (str_contains($url, 'wikidata.org') && $request['ids'] === 'Q43') return Http::response(['entities' => ['Q43' => ['claims' => ['P36' => [['mainsnak' => ['datavalue' => ['value' => ['id' => 'Q3640']]]]]]]]]);
-            if (str_contains($url, 'wikidata.org')) return Http::response(['entities' => ['Q3640' => ['labels' => ['en' => ['value' => 'Ankara'], 'fa' => ['value' => 'آنکارا']]]]]);
-            if (str_contains($url, 'weatherapi.com')) return Http::response(['current' => ['temp_c' => -1.2]]);
+            if (str_contains($url, 'indicator/SP.POP.TOTL')) {
+                return Http::response([[], [['value' => 100000, 'date' => '2024']]]);
+            }
+            if (str_contains($url, 'api.worldbank.org')) {
+                return Http::response([[], [['iso2Code' => 'TR', 'capitalCity' => 'Ankara', 'latitude' => '39.93', 'longitude' => '32.86']]]);
+            }
+            if (str_contains($url, 'raw.githubusercontent.com')) {
+                return Http::response("ISO3166-1-Alpha-2,ISO4217-currency_alphabetic_code,Region Name,wikidata_id\nTR,TRY,Asia,https://www.wikidata.org/wiki/Q43\n");
+            }
+            if (str_contains($url, 'wikidata.org') && $request['ids'] === 'Q43') {
+                return Http::response(['entities' => ['Q43' => ['claims' => ['P36' => [['mainsnak' => ['datavalue' => ['value' => ['id' => 'Q3640']]]]]]]]]);
+            }
+            if (str_contains($url, 'wikidata.org')) {
+                return Http::response(['entities' => ['Q3640' => ['labels' => ['en' => ['value' => 'Ankara'], 'fa' => ['value' => 'آنکارا']]]]]);
+            }
+            if (str_contains($url, 'weatherapi.com')) {
+                return Http::response(['current' => ['temp_c' => -1.2]]);
+            }
+
             return Http::response([], 500);
         });
         $this->getJson('/api/public/study-countries/tr/details')->assertOk()->assertJsonPath('data.capital.fa', 'آنکارا')->assertJsonPath('data.population.value', 100000)->assertJsonPath('data.region', 'Asia')->assertJsonPath('data.currencies.0', 'TRY')->assertJsonPath('data.temperature_c', -1.2)->assertDontSee('test-private-key');
@@ -108,7 +133,7 @@ class StudyCountryTest extends TestCase
         $this->getJson('/api/public/study-countries/tr/details')->assertOk();
         Http::assertSentCount(3);
         $this->actingAs(User::factory()->create(), 'web');
-        $country = \App\Models\StudyCountry::query()->where('country_code', 'TR')->firstOrFail();
+        $country = StudyCountry::query()->where('country_code', 'TR')->firstOrFail();
         $payload = ['country_code' => 'TR', 'position' => 1, 'translations' => $country->translations, 'students_in_process' => 400, 'visas_approved' => 1200, 'admissions' => null, 'partner_universities' => 25];
         $this->putJson('/api/study-countries/'.$country->id, $payload)->assertOk()->assertJsonPath('data.students_in_process', 400)->assertJsonPath('data.admissions', null);
         $this->getJson('/api/public/study-countries/tr')->assertJsonPath('data.visas_approved', 1200)->assertJsonPath('data.partner_universities', 25);
@@ -119,7 +144,7 @@ class StudyCountryTest extends TestCase
     public function test_title_slugs_are_generated_unique_and_legacy_codes_still_work(): void
     {
         $this->seed(StudyCountriesSeeder::class);
-        $country = \App\Models\StudyCountry::query()->where('country_code', 'TR')->firstOrFail();
+        $country = StudyCountry::query()->where('country_code', 'TR')->firstOrFail();
         $slug = $country->slug;
         $this->assertNotEmpty($slug);
         $this->getJson('/api/public/study-countries/'.$slug)->assertOk()->assertJsonPath('data.country_code', 'TR');
@@ -133,7 +158,7 @@ class StudyCountryTest extends TestCase
         $this->putJson('/api/study-countries/'.$country->id, $payload)->assertOk()->assertJsonPath('data.slug', 'new-destination-name');
         $this->getJson('/api/public/study-countries/new-destination-name')->assertOk()->assertJsonPath('data.country_code', 'TR');
         $this->getJson('/api/public/study-countries/tr')->assertOk()->assertJsonPath('data.slug', 'new-destination-name');
-        $other = \App\Models\StudyCountry::query()->where('country_code', 'CN')->firstOrFail();
+        $other = StudyCountry::query()->where('country_code', 'CN')->firstOrFail();
         $payload['country_code'] = 'CN';
         $payload['translations'] = $other->translations;
         $payload['translations']['en']['title'] = 'New Destination Name';
@@ -143,7 +168,10 @@ class StudyCountryTest extends TestCase
     private function payload(string $code, int $media, int $position): array
     {
         $translations = [];
-        foreach (['en', 'fa', 'ps', 'tr', 'de'] as $lang) $translations[$lang] = ['title' => "$lang $code", 'description' => "$lang description"];
+        foreach (['en', 'fa', 'ps', 'tr', 'de'] as $lang) {
+            $translations[$lang] = ['title' => "$lang $code", 'description' => "$lang description"];
+        }
+
         return ['country_code' => $code, 'media_id' => $media, 'position' => $position, 'translations' => $translations];
     }
 }

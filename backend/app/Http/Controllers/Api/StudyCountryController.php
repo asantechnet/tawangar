@@ -6,8 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\MediaItem;
 use App\Models\StudyCountry;
 use App\Rules\SafeTipTapDocument;
-use App\StudyCountryContent;
 use App\Services\CountryDetailsService;
+use App\StudyCountryContent;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -20,19 +20,24 @@ class StudyCountryController extends Controller
     {
         $input = $request->validate(['all' => ['sometimes', 'boolean'], 'limit' => ['sometimes', 'integer', 'min:1', 'max:5']]);
         $query = StudyCountry::query()->with('media')->orderBy('position')->orderBy('id');
-        if (empty($input['all'])) $query->limit($input['limit'] ?? 5);
+        if (empty($input['all'])) {
+            $query->limit($input['limit'] ?? 5);
+        }
+
         return response()->json(['data' => $query->get()->map(fn ($item) => $this->format($item))]);
     }
 
     public function publicShow(string $code): JsonResponse
     {
         $item = $this->findPublicCountry($code)->load('media');
+
         return response()->json(['data' => $this->format($item)]);
     }
 
     public function publicDetails(string $code, CountryDetailsService $details): JsonResponse
     {
         $country = $this->findPublicCountry($code);
+
         return response()->json(['data' => $details->get($country->country_code)]);
     }
 
@@ -40,7 +45,9 @@ class StudyCountryController extends Controller
     {
         return StudyCountry::query()->where(function ($query) use ($identifier) {
             $query->where('slug', strtolower($identifier));
-            if (preg_match('/^[a-z]{2}$/i', $identifier)) $query->orWhere('country_code', strtoupper($identifier));
+            if (preg_match('/^[a-z]{2}$/i', $identifier)) {
+                $query->orWhere('country_code', strtoupper($identifier));
+            }
         })->firstOrFail();
     }
 
@@ -48,14 +55,28 @@ class StudyCountryController extends Controller
     {
         $input = $request->validate(['search' => ['nullable', 'string', 'max:100'], 'page' => ['nullable', 'integer', 'min:1']]);
         $query = StudyCountry::query()->with('media')->orderBy('position')->orderBy('id');
-        if (! empty($input['search'])) $query->where('translations', 'like', '%'.str_replace(['%', '_'], ['\\%', '\\_'], $input['search']).'%');
+        if (! empty($input['search'])) {
+            $query->where('translations', 'like', '%'.str_replace(['%', '_'], ['\\%', '\\_'], $input['search']).'%');
+        }
         $items = $query->paginate(15);
+
         return response()->json(['data' => $items->getCollection()->map(fn ($item) => $this->format($item)), 'meta' => ['total' => $items->total(), 'last_page' => $items->lastPage()]]);
     }
 
-    public function show(StudyCountry $studyCountry): JsonResponse { return response()->json(['data' => $this->format($studyCountry->load('media'))]); }
-    public function store(Request $request): JsonResponse { return $this->save($request, null); }
-    public function update(Request $request, StudyCountry $studyCountry): JsonResponse { return $this->save($request, $studyCountry); }
+    public function show(StudyCountry $studyCountry): JsonResponse
+    {
+        return response()->json(['data' => $this->format($studyCountry->load('media'))]);
+    }
+
+    public function store(Request $request): JsonResponse
+    {
+        return $this->save($request, null);
+    }
+
+    public function update(Request $request, StudyCountry $studyCountry): JsonResponse
+    {
+        return $this->save($request, $studyCountry);
+    }
 
     private function save(Request $request, ?StudyCountry $item): JsonResponse
     {
@@ -66,11 +87,15 @@ class StudyCountryController extends Controller
             'media_id' => ['nullable', 'integer', Rule::exists('media_items', 'id')->whereIn('mime_type', ['image/jpeg', 'image/png', 'image/webp'])],
             'translations' => ['required', 'array:en,fa,ps,tr,de', 'required_array_keys:en,fa,ps,tr,de'],
         ];
-        foreach (['students_in_process', 'visas_approved', 'admissions', 'partner_universities'] as $counter) $rules[$counter] = ['sometimes', 'nullable', 'integer', 'min:0', 'max:1000000000'];
+        foreach (['students_in_process', 'visas_approved', 'admissions', 'partner_universities'] as $counter) {
+            $rules[$counter] = ['sometimes', 'nullable', 'integer', 'min:0', 'max:1000000000'];
+        }
         foreach (['en', 'fa', 'ps', 'tr', 'de'] as $lang) {
             $rules["translations.$lang"] = ['required', 'array:title,description,short_description,body'];
             $rules["translations.$lang.title"] = ['required', 'string', 'max:100'];
-            $rules["translations.$lang.description"] = ['required', 'string', 'max:10000'];
+            // This is the plain-text representation of the rich-text full description.
+            // Full descriptions intentionally have no character limit.
+            $rules["translations.$lang.description"] = ['required', 'string'];
             $rules["translations.$lang.short_description"] = ['sometimes', 'required', 'string', 'max:500'];
             $rules["translations.$lang.body"] = ['sometimes', 'required', 'array', new SafeTipTapDocument];
         }
@@ -80,11 +105,13 @@ class StudyCountryController extends Controller
         $data['media_id'] = $data['media_id'] ?? null;
         if ($data['media_id'] !== null) {
             $media = MediaItem::query()->findOrFail($data['media_id']);
-            if ($media->file_size > 5 * 1024 * 1024 || ! Storage::disk('public')->exists($media->path)) return response()->json(['message' => 'The selected image is unavailable.', 'errors' => ['media_id' => ['The selected image is unavailable.']]], 422);
+            if ($media->file_size > 5 * 1024 * 1024 || ! Storage::disk('public')->exists($media->path)) {
+                return response()->json(['message' => 'The selected image is unavailable.', 'errors' => ['media_id' => ['The selected image is unavailable.']]], 422);
+            }
         }
         $saved = DB::transaction(function () use ($item, $data) {
             $items = StudyCountry::query()->orderBy('position')->orderBy('id')->lockForUpdate()->get();
-            $item = $item ? $items->firstWhere('id', $item->id) : new StudyCountry();
+            $item = $item ? $items->firstWhere('id', $item->id) : new StudyCountry;
             abort_unless($item, 404);
             $other = $items->reject(fn ($row) => $row->id === $item->id)->values();
             $position = min($data['position'], $other->count() + 1);
@@ -93,9 +120,16 @@ class StudyCountryController extends Controller
             $item->save();
             $ordered = $other->all();
             array_splice($ordered, $position - 1, 0, [$item]);
-            foreach ($ordered as $index => $row) if ($row->position !== $index + 1) { $row->position = $index + 1; $row->save(); }
+            foreach ($ordered as $index => $row) {
+                if ($row->position !== $index + 1) {
+                    $row->position = $index + 1;
+                    $row->save();
+                }
+            }
+
             return $item->fresh('media');
         });
+
         return response()->json(['data' => $this->format($saved)], $item ? 200 : 201);
     }
 
@@ -104,8 +138,12 @@ class StudyCountryController extends Controller
         DB::transaction(function () use ($studyCountry): void {
             $items = StudyCountry::query()->orderBy('position')->orderBy('id')->lockForUpdate()->get();
             $items->firstWhere('id', $studyCountry->id)?->delete();
-            foreach ($items->reject(fn ($row) => $row->id === $studyCountry->id)->values() as $i => $row) { $row->position = $i + 1; $row->save(); }
+            foreach ($items->reject(fn ($row) => $row->id === $studyCountry->id)->values() as $i => $row) {
+                $row->position = $i + 1;
+                $row->save();
+            }
         });
+
         return response()->json(null, 204);
     }
 

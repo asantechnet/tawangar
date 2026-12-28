@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AboutSettingsController;
+use App\Http\Controllers\Api\AchievementController;
 use App\Http\Controllers\Api\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Api\Auth\NewPasswordController;
 use App\Http\Controllers\Api\Auth\PasswordResetLinkController;
@@ -13,6 +14,7 @@ use App\Http\Controllers\Api\EmailConfigurationController;
 use App\Http\Controllers\Api\FooterSettingsController;
 use App\Http\Controllers\Api\HomeHeroController;
 use App\Http\Controllers\Api\MediaController;
+use App\Http\Controllers\Api\ProcessStepController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\PublicBlogController;
 use App\Http\Controllers\Api\PublicVacancyController;
@@ -45,6 +47,8 @@ Route::middleware('auth:sanctum')->get('/about-settings/edit', [AboutSettingsCon
 Route::middleware('auth:sanctum')->put('/about-settings', [AboutSettingsController::class, 'update']);
 Route::get('/public/blog-posts', [PublicBlogController::class, 'index']);
 Route::get('/public/services', [ServiceController::class, 'publicIndex']);
+Route::get('/public/achievements', [AchievementController::class, 'publicIndex']);
+Route::get('/public/process-steps', [ProcessStepController::class, 'publicIndex']);
 Route::get('/public/services/{identifier}', [ServiceController::class, 'publicShow'])->where('identifier', '[A-Za-z0-9-]+');
 Route::get('/public/study-countries', [StudyCountryController::class, 'publicIndex']);
 Route::get('/public/study-countries/{code}/details', [StudyCountryController::class, 'publicDetails'])->where('code', '[A-Za-z0-9-]+');
@@ -62,6 +66,8 @@ Route::middleware('auth:sanctum')->apiResource('media', MediaController::class)
 
 Route::middleware('auth:sanctum')->group(function (): void {
     Route::apiResource('services', ServiceController::class);
+    Route::apiResource('achievements', AchievementController::class);
+    Route::apiResource('process-steps', ProcessStepController::class)->parameters(['process-steps' => 'processStep']);
     Route::apiResource('study-countries', StudyCountryController::class)->parameters(['study-countries' => 'studyCountry']);
     Route::apiResource('vacancies', VacancyController::class);
     Route::apiResource('blog-posts', BlogPostController::class)->parameters(['blog-posts' => 'blogPost']);

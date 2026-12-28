@@ -73,6 +73,7 @@ export const mediaMessages = {
       "home.hero_image": "Home hero background",
       "study_country.image": "Study Abroad country image",
       "service.image": "Service image",
+      "achievement.image": "Achievement image",
     },
   },
   fa: {
@@ -145,6 +146,7 @@ export const mediaMessages = {
       "home.hero_image": "تصویر پس‌زمینه خانه",
       "study_country.image": "تصویر کشور تحصیلی",
       "service.image": "تصویر خدمت",
+      "achievement.image": "تصویر دستاورد",
     },
   },
   ps: {
@@ -217,6 +219,7 @@ export const mediaMessages = {
       "home.hero_image": "د کور پاڼې د شالید انځور",
       "study_country.image": "د بهرنیو زده‌کړو د هېواد انځور",
       "service.image": "د خدمت انځور",
+      "achievement.image": "د لاسته راوړنې انځور",
     },
   },
 };

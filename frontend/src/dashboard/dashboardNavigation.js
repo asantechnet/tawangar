@@ -16,6 +16,7 @@ import {
   GraduationCap,
   Handshake,
   Plane,
+  ListChecks,
 } from "lucide-react";
 
 export const dashboardNavigation = [
@@ -24,6 +25,7 @@ export const dashboardNavigation = [
   { key: "studyAbroad", path: "study-abroad", icon: Plane, group: "content" },
   { key: "about", path: "about", icon: Info, group: "content" },
   { key: "services", path: "services", icon: Wrench, group: "content" },
+  { key: "process", path: "process", icon: ListChecks, group: "content" },
   { key: "achievements", path: "achievements", icon: Award, group: "content" },
   { key: "scholarships", path: "scholarships", icon: GraduationCap, group: "content" },
   { key: "partners", path: "partners", icon: Handshake, group: "content" },
@@ -41,6 +43,8 @@ export const dashboardNavigation = [
 export function getDashboardItem(path = "") {
   if (path.startsWith("blog/")) return dashboardNavigation.find((item) => item.key === "blog");
   if (path.startsWith("services/")) return dashboardNavigation.find((item) => item.key === "services");
+  if (path.startsWith("process/")) return dashboardNavigation.find((item) => item.key === "process");
+  if (path.startsWith("achievements/")) return dashboardNavigation.find((item) => item.key === "achievements");
   for (const item of dashboardNavigation) {
     if (item.path === path) return item;
   }
