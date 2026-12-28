@@ -37,9 +37,6 @@ import BrandingSettingsPage from "./dashboard/pages/BrandingSettingsPage";
 import MediaLibraryPage from "./dashboard/pages/MediaLibraryPage";
 import BlogListPage from "./dashboard/pages/BlogListPage";
 import BlogEditorPage from "./dashboard/pages/BlogEditorPage";
-import ProjectListPage from "./dashboard/pages/ProjectListPage";
-import ProjectEditorPage from "./dashboard/pages/ProjectEditorPage";
-import ProjectsPage from "./pages/ProjectsPage";
 import ServiceListPage from "./dashboard/pages/ServiceListPage";
 import ServiceEditorPage from "./dashboard/pages/ServiceEditorPage";
 import StudyCountryListPage from "./dashboard/pages/StudyCountryListPage";
@@ -102,7 +99,7 @@ function LocalizedSite() {
           ) : dashboardPath === "media" ? (
             <MediaLibraryPage locale={locale} />
           ) : dashboardPath === "testimonial" || dashboardPath === "banner" ? (
-            <SectionSettingsPage key={dashboardPath} locale={locale} section={dashboardPath} />
+            <SectionSettingsPage key={dashboardPath} locale={requestedLocale} section={dashboardPath} />
           ) : dashboardPath === "about" ? (
             <AboutSettingsPage locale={locale} />
           ) : dashboardPath === "home" ? (
@@ -115,12 +112,6 @@ function LocalizedSite() {
             <StudyCountryEditorPage locale={requestedLocale} id={dashboardPath.split("/")[1]} />
           ) : dashboardPath === "blog" ? (
             <BlogListPage locale={locale} />
-          ) : dashboardPath === "projects" ? (
-            <ProjectListPage locale={locale} />
-          ) : dashboardPath === "projects/new" ? (
-            <ProjectEditorPage locale={locale} />
-          ) : /^projects\/\d+\/edit$/.test(dashboardPath) ? (
-            <ProjectEditorPage locale={locale} id={dashboardPath.split("/")[1]} />
           ) : dashboardPath === "services" ? (
             <ServiceListPage locale={requestedLocale} />
           ) : dashboardPath === "services/new" ? (
@@ -163,8 +154,8 @@ function LocalizedSite() {
           <QuickAdmission locale={requestedLocale} />
           <StudyAbroadSection locale={requestedLocale} />
           <AboutSection locale={locale} />
-          <CommunityBanner locale={locale} />
           <ServicesSection key={`services:${requestedLocale}`} locale={requestedLocale} home />
+          <CommunityBanner locale={requestedLocale} />
           <Testimonial locale={locale} />
           <BlogsCarousel key={`blogs:${locale}`} locale={locale} />
         </main>
@@ -188,8 +179,6 @@ function LocalizedSite() {
             <AboutPage locale={locale} />
           ) : page.key === "services" ? (
             <ServicesPage key={requestedLocale} locale={requestedLocale} />
-          ) : page.key === "ongoingProjects" || page.key === "completedProjects" ? (
-            <ProjectsPage key={`${locale}:${page.key}`} locale={locale} status={page.key === "ongoingProjects" ? "ongoing" : "completed"} />
           ) : page.key === "blog" ? (
             <BlogPage key={locale} locale={locale} />
           ) : page.key === "jobs" ? (

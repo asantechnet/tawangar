@@ -20,10 +20,8 @@ export const navigationItems = [
   { key: "more", children: [{ key: "about", slug: "about-us" }, { key: "partners", slug: "partners" }, { key: "jobs", slug: "careers" }] },
 ];
 
-// Preserve existing direct links while the inherited sections are replaced.
 const legacyPages = [
-  { key: "ongoingProjects", slug: "projects/ongoing" },
-  { key: "completedProjects", slug: "projects/completed" }, { key: "blog", slug: "blog" },
+  { key: "blog", slug: "blog" },
   { key: "jobs", slug: "jobs" }, { key: "contact", slug: "contact-us" },
 ];
 

@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\BlogPost;
-use App\Models\Project;
 use App\Models\Service;
 use App\Models\User;
 use App\Models\Vacancy;
@@ -21,6 +20,16 @@ class DashboardOverviewTest extends TestCase
         $this->actingAs(User::factory()->create());
         $this->getJson('/api/products')->assertNotFound();
         foreach (['products', 'product_translations', 'product_categories', 'product_category_translations'] as $table) {
+            $this->assertFalse(Schema::hasTable($table));
+        }
+    }
+
+    public function test_removed_project_routes_and_tables_are_unavailable(): void
+    {
+        $this->getJson('/api/public/projects')->assertNotFound();
+        $this->actingAs(User::factory()->create());
+        $this->getJson('/api/projects')->assertNotFound();
+        foreach (['projects', 'project_translations'] as $table) {
             $this->assertFalse(Schema::hasTable($table));
         }
     }
@@ -47,8 +56,6 @@ class DashboardOverviewTest extends TestCase
         }
         $draft = BlogPost::create(['slug' => 'draft', 'status' => 'draft']);
         $draft->translations()->create(['locale' => 'en', 'title' => 'Draft post']);
-        $project = Project::create(['reference' => 'P1', 'start_date' => '2026-01-01', 'end_date' => '2026-12-31', 'project_status' => 'ongoing', 'publication_status' => 'draft']);
-        $project->translations()->create(['locale' => 'en', 'title' => 'Draft project', 'donor' => 'Donor']);
         $service = Service::create(['icon' => 'Heart']);
         $service->translations()->create(['locale' => 'en', 'title' => 'Service', 'description' => 'Description']);
         foreach (['2026-12-05', '2026-12-06', '2026-12-13', '2026-12-14'] as $i => $date) {
@@ -61,11 +68,11 @@ class DashboardOverviewTest extends TestCase
         $jobDraft = Vacancy::create(['slug' => 'draft-job', 'status' => 'draft']);
         $jobDraft->translations()->create(['locale' => 'en', 'title' => 'Draft job']);
         $response = $this->getJson('/api/dashboard/overview?locale=en')->assertOk();
-        $response->assertJsonPath('data.summaries.0.value', 3)->assertJsonPath('data.summaries.1.value', 3)->assertJsonPath('data.summaries.2.value', 3)
+        $response->assertJsonPath('data.summaries.0.value', 3)->assertJsonPath('data.summaries.1.value', 3)->assertJsonPath('data.summaries.2.value', 2)
             ->assertJsonPath('data.publishing.0.id', '2026-07')->assertJsonPath('data.publishing.0.blogPosts', 1)
             ->assertJsonPath('data.publishing.5.blogPosts', 1)->assertJsonCount(4, 'data.recentContent');
         $attention = collect($response->json('data.attention'));
-        $this->assertSame(3, $attention->where('kind', 'draftContent')->count());
+        $this->assertSame(2, $attention->where('kind', 'draftContent')->count());
         $this->assertSame(['2026-12-06', '2026-12-13'], $attention->where('kind', 'jobDeadline')->pluck('deadline')->values()->all());
         $this->assertTrue($attention->contains(fn ($item) => $item['id'] === 'service-'.$service->id && $item['kind'] === 'missingTranslation' && $item['missing'] === ['fa', 'ps']));
         $this->assertTrue($attention->contains(fn ($item) => $item['id'] === 'blog-'.$draft->id && $item['path'] === 'blog/'.$draft->id.'/edit'));

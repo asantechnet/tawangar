@@ -47,7 +47,7 @@ class SectionSettingsTest extends TestCase
         $payload = $this->payload('banner');
         $payload['media_id'] = $media->id;
         $this->actingAs(User::factory()->create(), 'web')->putJson('/api/section-settings/banner', $payload)->assertOk()->assertJsonPath('data.media_id', $media->id);
-        $this->getJson('/api/section-settings/banner')->assertOk()->assertJsonPath('data.translations.ps.title', 'ps title')->assertJsonMissingPath('data.media_id')->assertJsonPath('data.image', $media->url());
+        $this->getJson('/api/section-settings/banner')->assertOk()->assertJsonPath('data.translations.ps.title', 'ps title')->assertJsonPath('data.translations.tr.title', 'tr title')->assertJsonPath('data.translations.de.description', 'de description')->assertJsonMissingPath('data.media_id')->assertJsonPath('data.image', $media->url());
         $this->deleteJson("/api/media/{$media->id}")->assertStatus(409)->assertJsonPath('code', 'MEDIA_IN_USE')->assertJsonPath('usage.0', 'banner.image');
         $invalid = $payload;
         $invalid['media_id'] = 99999;
@@ -78,7 +78,7 @@ class SectionSettingsTest extends TestCase
     {
         $fields = $section === 'testimonial' ? ['quote', 'name', 'role'] : ['title', 'description'];
         $translations = [];
-        foreach (['en', 'fa', 'ps'] as $locale) {
+        foreach (['en', 'fa', 'ps', 'tr', 'de'] as $locale) {
             foreach ($fields as $field) {
                 $translations[$locale][$field] = "$locale $field";
             }

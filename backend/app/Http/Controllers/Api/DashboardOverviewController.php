@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\BlogPost;
-use App\Models\Project;
 use App\Models\Service;
 use App\Models\Vacancy;
 use Illuminate\Database\Eloquent\Model;
@@ -27,7 +26,6 @@ class DashboardOverviewController extends Controller
         $modules = [
             ['model' => BlogPost::class, 'type' => 'blog', 'path' => 'blog', 'status' => 'status'],
             ['model' => Vacancy::class, 'type' => 'job', 'path' => 'jobs', 'status' => 'status'],
-            ['model' => Project::class, 'type' => 'project', 'path' => 'projects', 'status' => 'publication_status'],
             ['model' => Service::class, 'type' => 'service', 'path' => 'services', 'status' => null],
         ];
         $drafts = 0;

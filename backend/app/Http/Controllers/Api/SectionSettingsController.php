@@ -27,8 +27,9 @@ class SectionSettingsController extends Controller
     public function update(Request $request, string $section): JsonResponse
     {
         $fields = $section === 'testimonial' ? ['quote' => 350, 'name' => 60, 'role' => 80] : ['title' => 80, 'description' => 150];
-        $rules = ['translations' => ['required', 'array:en,fa,ps', 'required_array_keys:en,fa,ps']];
-        foreach (['en', 'fa', 'ps'] as $locale) {
+        $locales = ['en', 'fa', 'ps', 'tr', 'de'];
+        $rules = ['translations' => ['required', 'array:'.implode(',', $locales), 'required_array_keys:'.implode(',', $locales)]];
+        foreach ($locales as $locale) {
             $rules["translations.$locale"] = ['required', 'array:'.implode(',', array_keys($fields))];
             foreach ($fields as $field => $limit) {
                 $rules["translations.$locale.$field"] = ['required', 'string', "max:$limit"];

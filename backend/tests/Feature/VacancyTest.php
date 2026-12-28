@@ -14,7 +14,7 @@ class VacancyTest extends TestCase
     private function payload(string $status = 'published'): array
     {
         return ['status' => $status, 'closing_date' => '2026-12-05', 'translations' => ['en' => [
-            'title' => 'Project Officer', 'summary' => 'A role', 'department' => 'Education', 'employment_type' => 'Full-time', 'location' => 'Kabul',
+            'title' => 'Programme Officer', 'summary' => 'A role', 'department' => 'Education', 'employment_type' => 'Full-time', 'location' => 'Kabul',
             'description' => ['type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Apply here']]]]],
         ]]];
     }

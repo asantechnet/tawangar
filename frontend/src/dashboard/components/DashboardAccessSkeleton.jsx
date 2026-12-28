@@ -12,13 +12,12 @@ import { BrandingSettingsLoading } from "../pages/BrandingSettingsPage";
 import { BlogEditorSkeleton } from "../pages/BlogEditorPage";
 import { JobEditorSkeleton } from "../pages/JobEditorPage";
 import { ServiceEditorSkeleton } from "../pages/ServiceEditorPage";
-import ProjectEditorPage from "../pages/ProjectEditorPage";
-import ProjectListPage from "../pages/ProjectListPage";
 import { ServiceListSkeleton } from "../pages/ServiceListPage";
 import { serviceMessages } from "../pages/serviceMessages";
 import { jobMessages } from "../pages/jobMessages";
 import { AboutSettingsLoading } from "../pages/AboutSettingsPage";
 import { HomeHeroLoading } from "../pages/HomeHeroSettingsPage";
+import { SectionSettingsLoading } from "../pages/SectionSettingsPage";
 import { FooterSettingsLoading } from "../pages/FooterSettingsPage";
 import EditorPage from "./editor/EditorPage";
 import { MediaGridSkeleton } from "../media/MediaGrid";
@@ -38,6 +37,7 @@ function DashboardPageLoading({ locale, path }) {
   if (path === "footer") return <FooterSettingsLoading locale={locale} />;
   if (path === "about") return <AboutSettingsLoading locale={locale} />;
   if (path === "home") return <HomeHeroLoading locale={locale} />;
+  if (path === "banner" || path === "testimonial") return <SectionSettingsLoading locale={locale} section={path} />;
   if (path === "study-abroad") {
     const m = studyCountryMessages[locale] ?? studyCountryMessages.en;
     const created = { en: "Created at", fa: "تاریخ ایجاد", ps: "د جوړېدو نېټه", tr: "Oluşturulma tarihi", de: "Erstellt am" };
@@ -46,8 +46,6 @@ function DashboardPageLoading({ locale, path }) {
   if (path === "study-abroad/new" || /^study-abroad\/\d+\/edit$/.test(path)) {
     return <StudyCountryEditorSkeleton locale={locale} isNew={path.endsWith("/new")} />;
   }
-  if (path === "projects/new" || /^projects\/\d+\/edit$/.test(path)) return <ProjectEditorPage locale={locale} id={path === "projects/new" ? undefined : path.split("/")[1]} isSkeleton />;
-  if (path === "projects") return <ProjectListPage locale={locale} isSkeleton />;
   if (path === "services/new" || /^services\/\d+\/edit$/.test(path)) return <ServiceEditorSkeleton m={serviceMessages[locale] ?? serviceMessages.en} dir={direction} isNew={path === "services/new"} />;
   if (path === "services") return <ServiceListSkeleton m={serviceMessages[locale] ?? serviceMessages.en} dir={direction} />;
   if (path === "blog/new" || /^blog\/\d+\/edit$/.test(path)) return <BlogEditorSkeleton m={blog} dir={direction} isNew={path === "blog/new"} />;

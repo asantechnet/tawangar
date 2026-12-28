@@ -14,6 +14,6 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Production seeding must not create an administrator implicitly.
+        $this->call(BannerContentSeeder::class);
     }
 }
