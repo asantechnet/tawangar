@@ -113,8 +113,10 @@ export default function RichTextEditor({
   const locale = i18n.resolvedLanguage ?? "en";
   const imageLabels = {
     en: { add: "Insert image", small: "Small image", medium: "Medium image", large: "Large image" },
-    fa: { add: "?????? ?????", small: "????? ????", medium: "????? ?????", large: "????? ????" },
-    ps: { add: "????? ???? ???", small: "????? ?????", medium: "????? ?????", large: "??? ?????" },
+    fa: { add: "درج تصویر", small: "تصویر کوچک", medium: "تصویر متوسط", large: "تصویر بزرگ" },
+    ps: { add: "انځور زیات کړئ", small: "کوچنی انځور", medium: "منځنی انځور", large: "لوی انځور" },
+    tr: { add: "Görsel ekle", small: "Küçük görsel", medium: "Orta görsel", large: "Büyük görsel" },
+    de: { add: "Bild einfügen", small: "Kleines Bild", medium: "Mittleres Bild", large: "Großes Bild" },
   }[locale] ?? { add: "Insert image", small: "Small image", medium: "Medium image", large: "Large image" };
   const labels = { ...defaultLabels, ...labelsOverride };
   const [isImagePickerOpen, setIsImagePickerOpen] = useState(false);

@@ -35,7 +35,7 @@ export default function QuickAdmission({ locale }) {
     window.open(`https://wa.me/${number}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
   }
 
-  return <section dir={dir} lang={locale} aria-labelledby="quick-admission-title" className="bg-white !px-0 pb-14 sm:pb-20">
+  return <section dir={dir} lang={locale} aria-labelledby="quick-admission-title" className="bg-white !px-0 pb-12 sm:pb-16 lg:pb-20 xl:pb-[var(--section-gap-xl)]">
     <div className="relative isolate">
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-brand-primary/[0.08] lg:hidden" />
       <svg aria-hidden="true" viewBox="0 0 1000 240" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 -z-10 hidden h-full w-full text-brand-primary/[0.08] lg:block rtl:scale-x-[-1]">
@@ -49,7 +49,7 @@ export default function QuickAdmission({ locale }) {
         <form noValidate onSubmit={submit} className="grid items-start gap-4 pb-8 pt-3 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-start lg:gap-4 lg:py-8 lg:ps-8 xl:gap-6">
           <div><Input aria-label={m.name} aria-describedby={nameError ? "admission-name-error" : undefined} error={nameError} autoComplete="name" maxLength={120} value={name} onChange={(event) => setName(event.target.value)} placeholder={m.name} />{nameError && <p id="admission-name-error" role="alert" className="mt-1 text-xs text-red-700">{m.requiredName}</p>}</div>
           <div><CountrySelect locale={locale} dir={dir} value={country} onChange={setCountry} label={m.country} searchLabel={m.search} emptyLabel={m.empty} error={countryError} />{countryError && <p role="alert" className="mt-1 text-xs text-red-700">{m.requiredCountry}</p>}</div>
-          <Button type="submit" disabled={!available} className="w-full px-5 md:col-span-2 lg:col-span-1 lg:w-auto" endIcon={<PhoneCall aria-hidden="true" className="size-5" />}>{m.action}</Button>
+          <Button type="submit" size="sm" disabled={!available} className="w-full px-5 md:col-span-2 md:text-sm lg:col-span-1 lg:w-auto" endIcon={<PhoneCall aria-hidden="true" className="size-5" />}>{m.action}</Button>
         </form>
       </div>
     </div>

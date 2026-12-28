@@ -61,7 +61,7 @@ export default function NavigationDropdown({ item, locale, slug, mobile = false,
                 to={`${localizedPath(locale, child.slug)}${child.hash ?? ""}`}
                 aria-current={slug === child.slug && hash === (child.hash ?? "") ? "page" : undefined}
                 onClick={() => { setOpen(false); onNavigate?.(); }}
-                className={`nav-highlight flex min-h-11 items-center gap-3 px-4 py-2.5 text-start text-[15px] ${locale === "fa" ? "font-bold" : "font-semibold"} transition-colors hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-secondary ${active && slug === child.slug && hash === (child.hash ?? "") ? "is-active text-brand-primary" : "text-ink"}`}
+                className={`nav-highlight flex min-h-11 items-center gap-3 px-4 py-2.5 text-start text-[15px] ${mobile ? "border-b border-[#d4d4d4]/40 last:border-b-0" : ""} ${locale === "fa" ? "font-bold" : "font-semibold"} transition-colors hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-secondary ${active && slug === child.slug && hash === (child.hash ?? "") ? "is-active text-brand-primary" : "text-ink"}`}
               >
                 {mobile && ChildIcon && <ChildIcon aria-hidden="true" className="size-4 shrink-0 text-brand-primary" />}
                 <span className="nav-label">{t(`navigation.${child.key}`)}</span>

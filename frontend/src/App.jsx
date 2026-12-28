@@ -28,6 +28,8 @@ import ContactPage from "./pages/ContactPage";
 import JobDetailPage from "./pages/JobDetailPage";
 import JobsPage from "./pages/JobsPage";
 import ServicesPage from "./pages/ServicesPage";
+import StudyAbroadPage from "./pages/StudyAbroadPage";
+import StudyCountryDetailPage from "./pages/StudyCountryDetailPage";
 
 import DashboardLayout from "./dashboard/layouts/DashboardLayout";
 import DashboardOverviewPage from "./dashboard/pages/DashboardOverviewPage";
@@ -60,7 +62,7 @@ import BrandingProvider from "./branding/BrandingProvider";
 
 function LocalizedSite() {
   const { pathname, search } = useLocation();
-  const { locale: requestedLocale, slug, page, productSlug, blogSlug, jobSlug, dashboardPath } =
+  const { locale: requestedLocale, slug, page, productSlug, blogSlug, jobSlug, studyCountrySlug, dashboardPath } =
     parseLocalizedPath(pathname);
   // Turkish and German content is not yet available in the existing CMS.
   const locale = requestedLocale === "tr" || requestedLocale === "de" ? "en" : requestedLocale;
@@ -180,16 +182,20 @@ function LocalizedSite() {
         </main>
       ) : (
         <>
-          {!blogSlug && !jobSlug && <Breadcrumb
+          {!blogSlug && !jobSlug && !studyCountrySlug && <Breadcrumb
             locale={requestedLocale}
             page={page}
           />}
-          {productSlug ? (
+          {studyCountrySlug ? (
+            <StudyCountryDetailPage key={`${requestedLocale}:${studyCountrySlug}`} locale={requestedLocale} code={studyCountrySlug} page={page} />
+          ) : productSlug ? (
             <ProductDetailPage key={`${locale}:${productSlug}`} slug={productSlug} locale={locale} />
           ) : blogSlug ? (
             <BlogPostPage key={`${locale}:${blogSlug}`} slug={blogSlug} locale={locale} breadcrumbLocale={requestedLocale} page={page} />
           ) : jobSlug ? (
             <JobDetailPage key={`${locale}:${jobSlug}`} slug={jobSlug} locale={locale} breadcrumbLocale={requestedLocale} page={page} />
+          ) : page.key === "studyAbroad" ? (
+            <StudyAbroadPage locale={requestedLocale} />
           ) : page.key === "about" ? (
             <AboutPage locale={locale} />
           ) : page.key === "services" ? (

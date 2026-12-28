@@ -52,6 +52,7 @@ Route::get('/public/products', [ProductController::class, 'publicIndex']);
 Route::get('/public/products/{slug}', [ProductController::class, 'publicShow']);
 Route::get('/public/services', [ServiceController::class, 'publicIndex']);
 Route::get('/public/study-countries', [StudyCountryController::class, 'publicIndex']);
+Route::get('/public/study-countries/{code}', [StudyCountryController::class, 'publicShow'])->where('code', '[A-Za-z]{2}');
 Route::get('/public/vacancies', [PublicVacancyController::class, 'index']);
 Route::get('/public/vacancies/{slug}', [PublicVacancyController::class, 'show']);
 Route::get('/public/blog-posts/{slug}', [PublicBlogController::class, 'show']);

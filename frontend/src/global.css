@@ -117,6 +117,7 @@
   --border: #e2e7f3;
   --muted: #5d6578;
   --gray-10: #505050;
+  --section-gap-xl: 7.5rem;
   --font-heading-family: "Outfit", sans-serif;
   --font-body-family: "Satoshi", sans-serif;
 }
@@ -152,7 +153,7 @@
 }
 
 html {
-  background: var(--surface);
+  background: #fcfcfc;
   color: var(--ink);
   overflow-x: hidden;
   overflow-x: clip;
@@ -162,7 +163,7 @@ html {
 body {
   min-width: 20rem;
   margin: 0;
-  background: var(--surface);
+  background: #fcfcfc;
   color: var(--ink);
   overflow-x: hidden;
   overflow-x: clip;

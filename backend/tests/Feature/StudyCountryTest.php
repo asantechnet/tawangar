@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\MediaItem;
 use App\Models\User;
+use Database\Seeders\StudyCountriesSeeder;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -43,6 +44,34 @@ class StudyCountryTest extends TestCase
         $payload['translations']['de']['description'] = '';
         $payload['media_id'] = 999999;
         $this->postJson('/api/study-countries', $payload)->assertUnprocessable()->assertJsonValidationErrors(['translations.de.description', 'media_id']);
+    }
+
+    public function test_seed_is_idempotent_and_countries_can_be_edited_without_images(): void
+    {
+        $this->seed(StudyCountriesSeeder::class);
+        $this->seed(StudyCountriesSeeder::class);
+        $this->assertDatabaseCount('study_countries', 6);
+        $this->getJson('/api/public/study-countries')->assertOk()->assertJsonCount(5, 'data')->assertJsonPath('data.0.image', null);
+        $this->getJson('/api/public/study-countries?all=1')->assertOk()->assertJsonCount(6, 'data');
+        $this->getJson('/api/public/study-countries/my')->assertOk()->assertJsonPath('data.reading_minutes', 5)->assertJsonPath('data.translations.fa.body.type', 'doc');
+        $this->getJson('/api/public/study-countries/xx')->assertNotFound();
+        $this->actingAs(User::factory()->create(), 'web');
+        $country = \App\Models\StudyCountry::query()->where('country_code', 'MY')->firstOrFail();
+        $this->putJson('/api/study-countries/'.$country->id, ['country_code' => 'MY', 'media_id' => null, 'position' => 1, 'translations' => $country->translations])->assertOk()->assertJsonPath('data.media_id', null);
+        $this->postJson('/api/study-countries', $this->payload('AF', 0, 7))->assertUnprocessable()->assertJsonValidationErrors('media_id');
+    }
+
+    public function test_rich_text_and_reading_time_are_saved_and_unsafe_documents_rejected(): void
+    {
+        $this->seed(StudyCountriesSeeder::class);
+        $this->actingAs(User::factory()->create(), 'web');
+        $country = \App\Models\StudyCountry::query()->where('country_code', 'MY')->firstOrFail();
+        $payload = ['country_code' => 'MY', 'media_id' => null, 'position' => 1, 'reading_minutes' => 10, 'translations' => $country->translations];
+        $payload['translations']['en']['short_description'] = 'A short introduction.';
+        $payload['translations']['en']['body'] = ['type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Details']]]]];
+        $this->putJson('/api/study-countries/'.$country->id, $payload)->assertOk()->assertJsonPath('data.reading_minutes', 10)->assertJsonPath('data.translations.en.short_description', 'A short introduction.')->assertJsonPath('data.translations.en.body.content.0.content.0.text', 'Details');
+        $payload['translations']['en']['body'] = ['type' => 'doc', 'content' => [['type' => 'image', 'attrs' => ['src' => 'javascript:alert(1)']]]];
+        $this->putJson('/api/study-countries/'.$country->id, $payload)->assertUnprocessable()->assertJsonValidationErrors('translations.en.body');
     }
 
     private function payload(string $code, int $media, int $position): array

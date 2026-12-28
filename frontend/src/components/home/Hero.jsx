@@ -44,8 +44,8 @@ function HeroLoading({ label }) {
           <Skeleton className="h-6 w-4/5" />
         </div>
         <div className="mt-7 flex gap-3">
-          <Skeleton className="h-11 w-36" />
-          <Skeleton className="h-11 w-32" />
+          <Skeleton className="h-9 w-36 md:h-10" />
+          <Skeleton className="h-9 w-32 md:h-10" />
         </div>
         <Skeleton className="mt-14 h-11 w-52 sm:mt-20 sm:h-14" />
       </div>
@@ -176,7 +176,7 @@ export default function Hero({ locale }) {
       lang={locale}
       aria-labelledby={complete ? "hero-title" : undefined}
       aria-busy={state.status === "loading"}
-      className="hero-intro relative isolate overflow-hidden bg-white px-5 pb-16 pt-36 sm:px-8 sm:pb-20 lg:px-12 lg:pb-24"
+      className="hero-intro relative isolate overflow-hidden bg-white px-5 pb-12 pt-32 sm:px-8 sm:pb-10 lg:px-12 lg:pb-12 lg:pt-36"
     >
       {state.status === "loading" ? (
         <HeroLoading label={m.loading} />
@@ -214,7 +214,8 @@ export default function Hero({ locale }) {
               <Button
                 as={Link}
                 to={localizedPath(locale, "contact-us")}
-                className="min-h-11 gap-2 px-5"
+                size="sm"
+                className="gap-2 px-5 md:min-h-10 md:text-sm"
                 endIcon={<Phone aria-hidden="true" className="size-4" />}
               >
                 {labels.consult}
@@ -223,7 +224,8 @@ export default function Hero({ locale }) {
                 as={Link}
                 to={localizedPath(locale, "study-abroad")}
                 variant="outline"
-                className="min-h-11 gap-2 border-brand-primary text-brand-primary"
+                size="sm"
+                className="gap-2 border-brand-primary text-brand-primary md:min-h-10 md:text-sm"
                 endIcon={
                   <ArrowRight
                     aria-hidden="true"
@@ -249,7 +251,7 @@ export default function Hero({ locale }) {
                   src={assetUrl("media/arrow-airplane.png")}
                   alt=""
                   aria-hidden="true"
-                  className="pointer-events-none absolute -top-12 start-[120%] w-32 max-w-none sm:-top-16 sm:start-[calc(100%+1rem)] lg:-top-24 sm:w-40 lg:w-52 xl:w-64 xl:-top-32 rtl:scale-x-[-1]"
+                  className="pointer-events-none absolute -top-12 start-[100%] w-28 max-w-none sm:-top-16 sm:start-[calc(100%+1rem)] lg:-top-24 sm:w-40 lg:w-52 xl:w-64 xl:-top-32 rtl:scale-x-[-1]"
                 />
               </div>
             </div>

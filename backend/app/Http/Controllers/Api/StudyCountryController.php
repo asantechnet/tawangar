@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\MediaItem;
 use App\Models\StudyCountry;
+use App\Rules\SafeTipTapDocument;
+use App\StudyCountryContent;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -13,9 +15,18 @@ use Illuminate\Validation\Rule;
 
 class StudyCountryController extends Controller
 {
-    public function publicIndex(): JsonResponse
+    public function publicIndex(Request $request): JsonResponse
     {
-        return response()->json(['data' => StudyCountry::query()->with('media')->orderBy('position')->orderBy('id')->limit(5)->get()->map(fn ($item) => $this->format($item))]);
+        $input = $request->validate(['all' => ['sometimes', 'boolean']]);
+        $query = StudyCountry::query()->with('media')->orderBy('position')->orderBy('id');
+        if (empty($input['all'])) $query->limit(5);
+        return response()->json(['data' => $query->get()->map(fn ($item) => $this->format($item))]);
+    }
+
+    public function publicShow(string $code): JsonResponse
+    {
+        $item = StudyCountry::query()->with('media')->where('country_code', strtoupper($code))->firstOrFail();
+        return response()->json(['data' => $this->format($item)]);
     }
 
     public function index(Request $request): JsonResponse
@@ -36,17 +47,25 @@ class StudyCountryController extends Controller
         $rules = [
             'country_code' => ['required', 'string', 'regex:/^[A-Z]{2}$/', Rule::unique('study_countries', 'country_code')->ignore($item?->id)],
             'position' => ['required', 'integer', 'min:1', 'max:10000'],
-            'media_id' => ['required', 'integer', Rule::exists('media_items', 'id')->whereIn('mime_type', ['image/jpeg', 'image/png', 'image/webp'])],
+            'reading_minutes' => ['sometimes', 'required', 'integer', 'min:1', 'max:999'],
+            'media_id' => ['nullable', 'integer', Rule::exists('media_items', 'id')->whereIn('mime_type', ['image/jpeg', 'image/png', 'image/webp'])],
             'translations' => ['required', 'array:en,fa,ps,tr,de', 'required_array_keys:en,fa,ps,tr,de'],
         ];
         foreach (['en', 'fa', 'ps', 'tr', 'de'] as $lang) {
-            $rules["translations.$lang"] = ['required', 'array:title,description'];
+            $rules["translations.$lang"] = ['required', 'array:title,description,short_description,body'];
             $rules["translations.$lang.title"] = ['required', 'string', 'max:100'];
             $rules["translations.$lang.description"] = ['required', 'string', 'max:10000'];
+            $rules["translations.$lang.short_description"] = ['sometimes', 'required', 'string', 'max:500'];
+            $rules["translations.$lang.body"] = ['sometimes', 'required', 'array', new SafeTipTapDocument];
         }
         $data = $request->validate($rules);
-        $media = MediaItem::query()->findOrFail($data['media_id']);
-        if ($media->file_size > 5 * 1024 * 1024 || ! Storage::disk('public')->exists($media->path)) return response()->json(['message' => 'The selected image is unavailable.', 'errors' => ['media_id' => ['The selected image is unavailable.']]], 422);
+        $data['translations'] = StudyCountryContent::upgrade($data['translations']);
+        $data['reading_minutes'] ??= $item?->reading_minutes ?? 5;
+        $data['media_id'] = $data['media_id'] ?? null;
+        if ($data['media_id'] !== null) {
+            $media = MediaItem::query()->findOrFail($data['media_id']);
+            if ($media->file_size > 5 * 1024 * 1024 || ! Storage::disk('public')->exists($media->path)) return response()->json(['message' => 'The selected image is unavailable.', 'errors' => ['media_id' => ['The selected image is unavailable.']]], 422);
+        }
         $saved = DB::transaction(function () use ($item, $data) {
             $items = StudyCountry::query()->orderBy('position')->orderBy('id')->lockForUpdate()->get();
             $item = $item ? $items->firstWhere('id', $item->id) : new StudyCountry();
@@ -76,6 +95,6 @@ class StudyCountryController extends Controller
 
     private function format(StudyCountry $item): array
     {
-        return ['id' => $item->id, 'country_code' => $item->country_code, 'translations' => $item->translations, 'position' => $item->position, 'media_id' => $item->media_id, 'image' => $item->media && Storage::disk('public')->exists($item->media->path) ? $item->media->url() : null, 'created_at' => $item->created_at?->toIso8601String()];
+        return ['id' => $item->id, 'country_code' => $item->country_code, 'translations' => StudyCountryContent::upgrade($item->translations ?? []), 'position' => $item->position, 'reading_minutes' => $item->reading_minutes, 'media_id' => $item->media_id, 'image' => $item->media && Storage::disk('public')->exists($item->media->path) ? $item->media->url() : null, 'created_at' => $item->created_at?->toIso8601String()];
     }
 }

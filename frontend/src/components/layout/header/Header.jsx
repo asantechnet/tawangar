@@ -106,7 +106,7 @@ export default function Header({ locale, slug }) {
       <aside
         inert={!isMenuOpen}
         aria-label="Mobile navigation"
-        className={`fixed inset-y-0 start-0 z-50 flex h-[100dvh] max-h-[100dvh] w-[min(25rem,70vw)] flex-col bg-[#f8faf6] px-6 shadow-2xl transition-transform duration-300 motion-reduce:transition-none sm:px-8 xl:hidden ${
+        className={`fixed inset-y-0 start-0 z-50 flex h-[100dvh] max-h-[100dvh] w-[min(27rem,80vw)] flex-col bg-white px-6 shadow-2xl transition-transform duration-300 motion-reduce:transition-none sm:px-8 xl:hidden ${
           isMenuOpen
             ? "translate-x-0"
             : "-translate-x-full rtl:translate-x-full"
@@ -132,13 +132,13 @@ export default function Header({ locale, slug }) {
           className="ui-popover-scroll min-h-0 flex-1 overflow-y-auto py-6"
           aria-label="Mobile primary navigation"
         >
-          {navigationItems.map((item) => item.children ? (
-            <NavigationDropdown key={`${item.key}-${isMenuOpen}`} item={item} locale={locale} slug={slug} mobile active={isActiveSection(item)} onNavigate={() => setIsMenuOpen(false)} triggerClassName={mobileLinkClass(isActiveSection(item))} icons={navigationIcons} />
-          ) : (() => { const Icon = navigationIcons[item.key]; return <Link key={item.key} to={localizedPath(locale, item.slug)} aria-current={isActiveSection(item) ? (slug === item.slug ? "page" : "location") : undefined} onClick={() => setIsMenuOpen(false)} className={mobileLinkClass(isActiveSection(item))}><Icon aria-hidden="true" className="size-5 shrink-0 text-brand-primary" /><span className="nav-label">{t(`navigation.${item.key}`)}</span></Link>; })())}
+          {navigationItems.map((item) => <div key={`${item.key}-${isMenuOpen}`} className="border-b border-[#d4d4d4]/50 last:border-b-0">{item.children ? (
+            <NavigationDropdown item={item} locale={locale} slug={slug} mobile active={isActiveSection(item)} onNavigate={() => setIsMenuOpen(false)} triggerClassName={mobileLinkClass(isActiveSection(item))} icons={navigationIcons} />
+          ) : (() => { const Icon = navigationIcons[item.key]; return <Link to={localizedPath(locale, item.slug)} aria-current={isActiveSection(item) ? (slug === item.slug ? "page" : "location") : undefined} onClick={() => setIsMenuOpen(false)} className={mobileLinkClass(isActiveSection(item))}><Icon aria-hidden="true" className="size-5 shrink-0 text-brand-primary" /><span className="nav-label">{t(`navigation.${item.key}`)}</span></Link>; })()}</div>)}
 
         </nav>
         <div className="border-t border-brand-primary/10 py-5">
-          <Button as={Link} to={localizedPath(locale, "contact-us")} onClick={() => setIsMenuOpen(false)} className="w-full justify-center rounded-full" startIcon={<Phone aria-hidden="true" className="size-4" />}>{t("contact.title")}</Button>
+          <Button as={Link} to={localizedPath(locale, "contact-us")} onClick={() => setIsMenuOpen(false)} size="sm" className="w-full justify-center rounded-full md:text-sm" startIcon={<Phone aria-hidden="true" className="size-4" />}>{t("contact.title")}</Button>
         </div>
       </aside>
     </header>
