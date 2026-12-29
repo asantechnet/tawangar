@@ -176,7 +176,7 @@ export default function Hero({ locale }) {
       lang={locale}
       aria-labelledby={complete ? "hero-title" : undefined}
       aria-busy={state.status === "loading"}
-      className={`${state.status === "ready" ? "hero-intro " : ""}relative isolate overflow-hidden bg-white px-5 pb-12 pt-32 sm:px-8 sm:pb-10 lg:px-12 lg:pb-12 lg:pt-36`}
+      className={`${state.status === "ready" ? "hero-intro " : ""}relative isolate overflow-hidden px-5 pb-12 pt-32 sm:px-8 sm:pb-10 lg:px-12 lg:pb-12 lg:pt-36`}
     >
       {state.status === "loading" ? (
         <HeroLoading label={m.loading} />

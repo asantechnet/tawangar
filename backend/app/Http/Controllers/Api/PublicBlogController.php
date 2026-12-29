@@ -30,7 +30,7 @@ class PublicBlogController extends Controller
 
     public function index(Request $request)
     {
-        $input = $request->validate(['locale' => ['required', Rule::in(['en', 'fa', 'ps'])], 'per_page' => ['integer', 'min:1', 'max:50'], 'exclude' => ['nullable', 'integer'], 'search' => ['nullable', 'string', 'max:100'], 'categories' => ['nullable', 'array', 'max:50'], 'categories.*' => ['integer', 'min:1'], 'include_filters' => ['boolean']]);
+        $input = $request->validate(['locale' => ['required', Rule::in(['en', 'fa', 'ps', 'tr', 'de'])], 'per_page' => ['integer', 'min:1', 'max:50'], 'exclude' => ['nullable', 'integer'], 'search' => ['nullable', 'string', 'max:100'], 'categories' => ['nullable', 'array', 'max:50'], 'categories.*' => ['integer', 'min:1'], 'include_filters' => ['boolean']]);
         $author = User::query()->orderBy('id')->value('name');
         $posts = $this->query($input['locale'])->when($input['exclude'] ?? null, fn ($q, $id) => $q->where('id', '!=', $id))
             ->when(trim($input['search'] ?? ''), function ($q, $search) use ($input) {
@@ -55,7 +55,7 @@ class PublicBlogController extends Controller
 
     public function show(Request $request, string $slug)
     {
-        $input = $request->validate(['locale' => ['required', Rule::in(['en', 'fa', 'ps'])]]);
+        $input = $request->validate(['locale' => ['required', Rule::in(['en', 'fa', 'ps', 'tr', 'de'])]]);
         $post = $this->query($input['locale'])->where('slug', $slug)->firstOrFail();
 
         return ['data' => $this->shape($post, User::query()->orderBy('id')->value('name'))];

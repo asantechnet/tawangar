@@ -94,7 +94,7 @@ class BlogPostController extends Controller
             $post->published_at = now()->toDateString();
         }
         $post->save();
-        foreach (['en', 'fa', 'ps'] as $locale) {
+        foreach (['en', 'fa', 'ps', 'tr', 'de'] as $locale) {
             $translation = $input['translations'][$locale] ?? [];
             if (! array_filter($translation, fn ($value) => $value !== null && $value !== '' && $value !== [])) {
                 // Keep the row and its original legacy fields, if any.

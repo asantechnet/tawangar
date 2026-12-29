@@ -58,6 +58,9 @@ export const blogPageContent = {
   },
 };
 
+blogPageContent.tr = { title: "Medya", description: "", featured: "Öne çıkan haber", latest: "Son yazılar", readStory: "Yazıyı oku", readMore: "Okumaya devam et", minutes: "dk okuma", readingTime: "Okuma süresi", published: "Yayın tarihi", by: "Yazar", back: "Tüm yazılara dön", related: "Diğer yazılar", previous: "Önceki yazı", next: "Sonraki yazı", share: "Paylaş", copyLink: "Bağlantıyı kopyala", copied: "Bağlantı kopyalandı" };
+blogPageContent.de = { title: "Medien", description: "", featured: "Ausgewählter Beitrag", latest: "Neueste Beiträge", readStory: "Beitrag lesen", readMore: "Weiterlesen", minutes: "Min. Lesezeit", readingTime: "Lesezeit", published: "Veröffentlicht", by: "Von", back: "Alle Beiträge", related: "Weitere Beiträge", previous: "Vorheriger Beitrag", next: "Nächster Beitrag", share: "Teilen", copyLink: "Link kopieren", copied: "Link kopiert" };
+
 export const blogs = [];
 
 export function getBlogBySlug(slug) {
@@ -65,7 +68,7 @@ export function getBlogBySlug(slug) {
 }
 
 export function formatBlogDate(date, locale) {
-  const localeNames = { en: "en-GB", fa: "fa-AF", ps: "ps-AF" };
+  const localeNames = { en: "en-GB", fa: "fa-AF", ps: "ps-AF", tr: "tr-TR", de: "de-DE" };
   return new Intl.DateTimeFormat(localeNames[locale] ?? "en-GB", {
     day: "numeric",
     month: "long",

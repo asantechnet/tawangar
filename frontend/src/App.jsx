@@ -6,7 +6,7 @@ import { Toaster } from "sonner";
 import "./i18n";
 import NavigationProgress from "./components/layout/NavigationProgress";
 import AboutSection from "./components/home/AboutSection";
-import BlogsCarousel from "./components/home/BlogsCarousel";
+import MediaSection from "./components/home/MediaSection";
 import CommunityBanner from "./components/home/CommunityBanner";
 import OurProcess from "./components/home/OurProcess";
 import AchievementsSection from "./components/home/AchievementsSection";
@@ -132,7 +132,7 @@ function LocalizedSite() {
           ) : /^study-abroad\/\d+\/edit$/.test(dashboardPath) ? (
             <StudyCountryEditorPage locale={requestedLocale} id={dashboardPath.split("/")[1]} />
           ) : dashboardPath === "blog" ? (
-            <BlogListPage locale={locale} />
+            <BlogListPage locale={requestedLocale} />
           ) : dashboardPath === "services" ? (
             <ServiceListPage locale={requestedLocale} />
           ) : dashboardPath === "process" ? (
@@ -146,9 +146,9 @@ function LocalizedSite() {
           ) : /^services\/\d+\/edit$/.test(dashboardPath) ? (
             <ServiceEditorPage locale={requestedLocale} id={dashboardPath.split("/")[1]} />
           ) : dashboardPath === "blog/new" ? (
-            <BlogEditorPage locale={locale} />
+            <BlogEditorPage locale={requestedLocale} />
           ) : /^blog\/\d+\/edit$/.test(dashboardPath) ? (
-            <BlogEditorPage locale={locale} id={dashboardPath.split("/")[1]} />
+            <BlogEditorPage locale={requestedLocale} id={dashboardPath.split("/")[1]} />
           ) : dashboardPath === "jobs" ? (
             <JobListPage locale={locale} />
           ) : dashboardPath === "jobs/new" ? (
@@ -186,7 +186,7 @@ function LocalizedSite() {
           <OurProcess locale={requestedLocale} />
           <AchievementsSection locale={requestedLocale} />
           <Testimonial locale={requestedLocale} />
-          <BlogsCarousel key={`blogs:${locale}`} locale={locale} />
+          <MediaSection key={`blogs:${requestedLocale}`} locale={requestedLocale} />
         </main>
       ) : (
         <>
@@ -199,7 +199,7 @@ function LocalizedSite() {
           ) : studyCountrySlug ? (
             <StudyCountryDetailPage key={`${requestedLocale}:${studyCountrySlug}`} locale={requestedLocale} code={studyCountrySlug} page={page} />
           ) : blogSlug ? (
-            <BlogPostPage key={`${locale}:${blogSlug}`} slug={blogSlug} locale={locale} breadcrumbLocale={requestedLocale} page={page} />
+            <BlogPostPage key={`${requestedLocale}:${blogSlug}`} slug={blogSlug} locale={requestedLocale} breadcrumbLocale={requestedLocale} page={page} />
           ) : jobSlug ? (
             <JobDetailPage key={`${locale}:${jobSlug}`} slug={jobSlug} locale={locale} breadcrumbLocale={requestedLocale} page={page} />
           ) : page.key === "studyAbroad" ? (
@@ -211,7 +211,7 @@ function LocalizedSite() {
           ) : page.key === "achievements" ? (
             <AchievementsPage key={requestedLocale} locale={requestedLocale} />
           ) : page.key === "blog" ? (
-            <BlogPage key={locale} locale={locale} />
+            <BlogPage key={requestedLocale} locale={requestedLocale} />
           ) : page.key === "jobs" ? (
             <JobsPage locale={locale} />
           ) : page.key === "contact" ? (

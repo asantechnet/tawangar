@@ -16,6 +16,16 @@ class BlogManagementTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_five_language_titles_and_categories_are_limited_but_article_body_is_not(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $this->postJson('/api/blog-categories', ['names' => ['en' => 'Education', 'tr' => 'Eğitim', 'de' => 'Bildung']])->assertOk()->assertJsonPath('names.tr', 'Eğitim')->assertJsonPath('names.de', 'Bildung');
+        $this->postJson('/api/blog-categories', ['names' => ['en' => str_repeat('x', 101)]])->assertUnprocessable()->assertJsonValidationErrors('names.en');
+        $this->postJson('/api/blog-posts', $this->payload(['translations' => ['en' => ['title' => str_repeat('x', 101)]]]))->assertUnprocessable()->assertJsonValidationErrors('translations.en.title');
+        $payload = $this->payload(['translations' => ['en' => ['title' => 'Guide', 'body' => $this->document(str_repeat('a', 100001))], 'tr' => ['title' => 'Türkçe'], 'de' => ['title' => 'Deutsch']]]);
+        $this->postJson('/api/blog-posts', $payload)->assertCreated()->assertJsonPath('data.translations.tr.title', 'Türkçe')->assertJsonPath('data.translations.de.title', 'Deutsch');
+    }
+
     private function document(string $text = 'Article'): array
     {
         return ['type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => $text]]]]];

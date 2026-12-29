@@ -21,9 +21,9 @@ class SaveBlogPostRequest extends FormRequest
             'blog_category_id' => ['nullable', 'integer', 'exists:blog_categories,id'],
             'featured_media_id' => ['nullable', 'integer', Rule::exists('media_items', 'id')->whereIn('mime_type', ['image/jpeg', 'image/png', 'image/webp'])],
             'translations' => ['required', 'array'],
-            'translations.en.title' => ['required', 'string', 'max:255'],
+            'translations.en.title' => ['required', 'string', 'max:100'],
             'translations.*' => ['array:title,body,reading_minutes'],
-            'translations.*.title' => ['nullable', 'string', 'max:255'],
+            'translations.*.title' => ['nullable', 'string', 'max:100'],
             'translations.*.body' => ['nullable', 'array', new SafeTipTapDocument],
             'translations.*.reading_minutes' => ['nullable', 'integer', 'min:1', 'max:999'],
         ];
@@ -36,13 +36,13 @@ class SaveBlogPostRequest extends FormRequest
             if (! is_array($translations)) {
                 return;
             }
-            if (array_diff(array_keys($translations), ['en', 'fa', 'ps'])) {
-                $validator->errors()->add('translations', 'Only English, Dari and Pashto are supported.');
+            if (array_diff(array_keys($translations), ['en', 'fa', 'ps', 'tr', 'de'])) {
+                $validator->errors()->add('translations', 'Only the five supported languages are allowed.');
             }
             if ($this->input('status') !== 'published') {
                 return;
             }
-            foreach (['published_at', 'blog_category_id', 'featured_media_id'] as $field) {
+            foreach (['published_at', 'blog_category_id'] as $field) {
                 if (! $this->input($field)) {
                     $validator->errors()->add($field, 'This field is required to publish.');
                 }
@@ -53,7 +53,7 @@ class SaveBlogPostRequest extends FormRequest
                     $validator->errors()->add("translations.en.$field", 'English '.$field.' is required to publish.');
                 }
             }
-            foreach (['fa', 'ps'] as $locale) {
+            foreach (['fa', 'ps', 'tr', 'de'] as $locale) {
                 $entry = $translations[$locale] ?? [];
                 if (! is_array($entry) || array_filter($entry, fn ($value, $key) => $key === 'body' ? $this->hasBodyText($value) : ($value !== null && $value !== '' && $value !== []), ARRAY_FILTER_USE_BOTH) === []) {
                     continue;

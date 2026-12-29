@@ -69,7 +69,7 @@ export default function AboutSection({ locale }) {
       lang={locale}
       aria-labelledby="about-title"
       aria-busy={status === "loading"}
-      className="bg-white !px-0 pb-12 sm:pb-16 lg:pb-20 xl:pb-[var(--section-gap-xl)]"
+      className="!px-0 pb-12 sm:pb-16 lg:pb-20 xl:pb-[var(--section-gap-xl)]"
     >
       <div className="px-5 sm:px-8 lg:px-12 xl:px-24">
         <div className="grid overflow-hidden rounded-md bg-surface-about sm:rounded-[1.5rem] lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">

@@ -6,12 +6,25 @@ use App\Models\BlogCategory;
 use App\Models\BlogPost;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Database\Seeders\BlogContentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class PublicBlogTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_six_seeded_media_posts_are_available_in_all_five_languages_without_images(): void
+    {
+        $this->seed(BlogContentSeeder::class);
+        $this->seed(BlogContentSeeder::class);
+        $this->assertDatabaseCount('blog_posts', 6);
+        foreach (['en', 'fa', 'ps', 'tr', 'de'] as $locale) {
+            $this->getJson('/api/public/blog-posts?locale='.$locale.'&per_page=4')->assertOk()->assertJsonCount(4, 'data')->assertJsonPath('total', 6)->assertJsonPath('data.0.image', null);
+            $this->getJson('/api/public/blog-posts?locale='.$locale.'&per_page=4&page=2')->assertOk()->assertJsonCount(2, 'data');
+            $this->getJson('/api/public/blog-posts/planning-your-study-abroad-journey?locale='.$locale)->assertOk()->assertJsonPath('data.reading_minutes', 3);
+        }
+    }
 
     public function test_public_search_and_category_filters_only_use_published_available_content(): void
     {

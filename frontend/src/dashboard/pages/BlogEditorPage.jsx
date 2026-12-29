@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useNavigate } from "react-router-dom";
@@ -19,7 +19,7 @@ import EditorPage from "../components/editor/EditorPage";
 import EditorSection from "../components/editor/EditorSection";
 import FileField from "../components/editor/FileField";
 import LocalizedEditorFields from "../components/editor/LocalizedEditorFields";
-import { editorLocales } from "../components/editor/editorLocales";
+import { studyCountryMessages } from "../../content/studyCountryMessages";
 import RichTextController from "../components/editor/RichTextController";
 import { emptyRichTextDocument } from "../components/editor/richTextValue";
 import useUnsavedChangesWarning from "../components/editor/useUnsavedChangesWarning";
@@ -36,7 +36,7 @@ import { localBlogDate } from "../blog/blogDate";
 import { brandingMessages } from "../branding/brandingMessages";
 
 const translation = z.object({
-  title: z.string(),
+  title: z.string().max(100),
   body: z.any(),
   reading_minutes: z.union([z.string(), z.number()]),
 });
@@ -44,7 +44,7 @@ const schema = z.object({
   published_at: z.string(),
   blog_category_id: z.string(),
   featured_media_id: z.union([z.string(), z.number()]),
-  translations: z.object({ en: translation, fa: translation, ps: translation }),
+  translations: z.object({ en: translation, fa: translation, ps: translation, tr: translation, de: translation }),
 });
 const blankTranslation = () => ({
   title: "",
@@ -59,6 +59,8 @@ const blank = () => ({
     en: blankTranslation(),
     fa: blankTranslation(),
     ps: blankTranslation(),
+    tr: blankTranslation(),
+    de: blankTranslation(),
   },
 });
 
@@ -122,8 +124,8 @@ export function BlogEditorSkeleton({ m, dir, isNew = false }) {
               </div>
               <Skeleton className="h-4 w-16" />
             </div>
-            <div className="mt-4 grid grid-cols-3 rounded-md border border-border bg-surface-muted p-1">
-              {[0, 1, 2].map((index) => (
+            <div className="mt-4 grid grid-cols-2 rounded-md border border-border bg-surface-muted p-1 sm:grid-cols-5">
+              {[0, 1, 2, 3, 4].map((index) => (
                 <div
                   className="grid min-h-10 place-items-center px-2"
                   key={index}
@@ -181,7 +183,8 @@ export function BlogEditorSkeleton({ m, dir, isNew = false }) {
 
 export default function BlogEditorPage({ locale, id }) {
   const m = blogMessages[locale] ?? blogMessages.en;
-  const dir = locale === "en" ? "ltr" : "rtl";
+  const dir = ["fa", "ps"].includes(locale) ? "rtl" : "ltr";
+  const languages = ["en", "fa", "ps", "tr", "de"];
   const navigate = useNavigate();
   const [categories, setCategories] = useState([]);
   const [media, setMedia] = useState(null);
@@ -193,7 +196,7 @@ export default function BlogEditorPage({ locale, id }) {
   const [categoryOpen, setCategoryOpen] = useState(false);
   const [categoryId, setCategoryId] = useState("");
   const [categoryForm, setCategoryForm] = useState({
-    names: { en: "", fa: "", ps: "" },
+    names: { en: "", fa: "", ps: "", tr: "", de: "" },
   });
   const [categoryError, setCategoryError] = useState("");
   const [categoryBusy, setCategoryBusy] = useState(false);
@@ -214,6 +217,7 @@ export default function BlogEditorPage({ locale, id }) {
     setError,
     formState: { errors, isDirty },
   } = form;
+  const watchedTranslations = useWatch({ control, name: "translations" });
   const allowSavedNavigation = useUnsavedChangesWarning({
     isDirty,
     message: m.discard,
@@ -234,7 +238,7 @@ export default function BlogEditorPage({ locale, id }) {
       getPost(id)
         .then((post) => {
           if (!active) return;
-          const readingMinutes = ["en", "fa", "ps"]
+          const readingMinutes = ["en", "fa", "ps", "tr", "de"]
             .map((lang) => post.translations?.[lang]?.reading_minutes)
             .find((value) => value != null && value !== "");
           reset({
@@ -242,7 +246,7 @@ export default function BlogEditorPage({ locale, id }) {
             blog_category_id: String(post.blog_category_id || ""),
             featured_media_id: post.featured_media_id || "",
             translations: Object.fromEntries(
-              ["en", "fa", "ps"].map((lang) => {
+              ["en", "fa", "ps", "tr", "de"].map((lang) => {
                 const entry = post.translations?.[lang] || {};
                 return [
                   lang,
@@ -274,7 +278,6 @@ export default function BlogEditorPage({ locale, id }) {
     for (const name of [
       "published_at",
       "blog_category_id",
-      "featured_media_id",
     ])
       if (!values[name]) {
         setError(name, { message: m.publishError });
@@ -304,7 +307,7 @@ export default function BlogEditorPage({ locale, id }) {
     }
     const values = getValues();
     if (!values.translations.en.title.trim()) {
-      const message = { en: "Enter an English title to save.", fa: "برای ذخیره، عنوان انگلیسی را وارد کنید.", ps: "د خوندي کولو لپاره انګلیسي سرلیک ولیکئ." }[locale] ?? "Enter an English title to save.";
+      const message = { en: "Enter an English title to save.", fa: "برای ذخیره، عنوان انگلیسی را وارد کنید.", ps: "د خوندي کولو لپاره انګلیسي سرلیک ولیکئ.", tr: "Kaydetmek için İngilizce başlık girin.", de: "Geben Sie zum Speichern einen englischen Titel ein." }[locale] ?? "Enter an English title to save.";
       setError("translations.en.title", { message });
       toast.error(message);
       return;
@@ -319,7 +322,7 @@ export default function BlogEditorPage({ locale, id }) {
         featured_media_id: values.featured_media_id || null,
         published_at: values.published_at || null,
         translations: Object.fromEntries(
-          ["en", "fa", "ps"].map((lang) => {
+          ["en", "fa", "ps", "tr", "de"].map((lang) => {
             const entry = values.translations[lang];
             const hasText =
               entry.title || JSON.stringify(entry.body).includes('"text"') ||
@@ -383,7 +386,7 @@ export default function BlogEditorPage({ locale, id }) {
       setCategories((current) => current.filter((item) => String(item.id) !== categoryId));
       if (String(getValues("blog_category_id")) === categoryId) setValue("blog_category_id", "", { shouldDirty: true });
       setCategoryId("");
-      setCategoryForm({ names: { en: "", fa: "", ps: "" } });
+      setCategoryForm({ names: { en: "", fa: "", ps: "", tr: "", de: "" } });
       setConfirmCategoryDelete(false);
       toast.success(cm.remove);
     } catch (e) {
@@ -400,6 +403,7 @@ export default function BlogEditorPage({ locale, id }) {
       label={label}
       required
       error={errors.translations?.[lang]?.[name]?.message}
+      helpText={name === "title" ? `${Array.from(watchedTranslations?.[lang]?.title ?? "").length} / 100` : undefined}
     >
       <Component {...register(`translations.${lang}.${name}`)} {...props} />
     </Field>
@@ -501,6 +505,8 @@ export default function BlogEditorPage({ locale, id }) {
                         en: item?.names?.en || "",
                         fa: item?.names?.fa || "",
                         ps: item?.names?.ps || "",
+                        tr: item?.names?.tr || "",
+                        de: item?.names?.de || "",
                       },
                     });
                   }}
@@ -513,14 +519,16 @@ export default function BlogEditorPage({ locale, id }) {
                   ]}
                 />
                 <div className="grid gap-3 sm:grid-cols-3">
-                  {["en", "fa", "ps"].map((lang) => (
+                  {languages.map((lang) => (
                     <Field
                       key={lang}
                       label={`${m.names} · ${lang.toUpperCase()}`}
                       required={lang === "en"}
+                      helpText={`${Array.from(categoryForm.names[lang] ?? "").length} / 100`}
                     >
                       <Input
-                        dir={lang === "en" ? "ltr" : "rtl"}
+                        dir={["fa", "ps"].includes(lang) ? "rtl" : "ltr"}
+                        maxLength={100}
                         disabled={categoryBusy}
                         value={categoryForm.names[lang]}
                         onChange={(e) =>
@@ -551,11 +559,10 @@ export default function BlogEditorPage({ locale, id }) {
           <EditorSection className="lg:col-span-4 xl:col-span-3 lg:self-start">
             <FileField
               label={m.featured}
-              required
               helpText={m.featuredHelp}
               error={errors.featured_media_id?.message}
               dir={dir}
-              messages={brandingMessages[locale]?.fileField}
+              messages={(brandingMessages[locale] ?? brandingMessages.en).fileField}
               chooseMediaLabel={m.chooseImage}
               previewAreaClassName="h-44"
               onChooseMedia={() => setPicker(true)}
@@ -569,10 +576,7 @@ export default function BlogEditorPage({ locale, id }) {
         </div>
         <LocalizedEditorFields
           dir={dir}
-          locales={editorLocales.map((item, index) => ({
-            ...item,
-            label: m.languageNames[index],
-          }))}
+          locales={languages.map((code, index) => ({ code, direction: ["fa", "ps"].includes(code) ? "rtl" : "ltr", label: (studyCountryMessages[locale] ?? studyCountryMessages.en).languages[index] }))}
           tabLabel={m.translations}
           description={m.translationRequiredNote}
           errorLocales={Object.keys(errors.translations || {})}
@@ -581,13 +585,13 @@ export default function BlogEditorPage({ locale, id }) {
           {({ locale: lang, direction }) => (
             <div className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
-                {field(lang, "title", m.titleField)}
+                {field(lang, "title", m.titleField, Input, { maxLength: 100 })}
                 {field(lang, "reading_minutes", m.readingMinutes, Input, {
                   type: "number",
                   min: 1,
                   max: 999,
                   onChange: (event) => {
-                    for (const language of ["en", "fa", "ps"]) {
+                    for (const language of languages) {
                       setValue(`translations.${language}.reading_minutes`, event.target.value, {
                         shouldDirty: true,
                         shouldValidate: true,

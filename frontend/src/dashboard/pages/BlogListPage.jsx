@@ -24,7 +24,7 @@ import { blogMessages } from "../blog/blogMessages";
 export default function BlogListPage({ locale }) {
   const m = blogMessages[locale] ?? blogMessages.en;
   const navigate = useNavigate();
-  const dir = locale === "en" ? "ltr" : "rtl";
+  const dir = ["fa", "ps"].includes(locale) ? "rtl" : "ltr";
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   const [category, setCategory] = useState("");

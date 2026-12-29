@@ -36,9 +36,11 @@ class BlogCategoryController extends Controller
     {
         $input = $request->validate([
             'names' => ['required', 'array'],
-            'names.en' => ['required', 'string', $category->exists ? 'max:255' : 'max:240'],
-            'names.fa' => ['nullable', 'string', $category->exists ? 'max:255' : 'max:240'],
-            'names.ps' => ['nullable', 'string', $category->exists ? 'max:255' : 'max:240'],
+            'names.en' => ['required', 'string', 'max:100'],
+            'names.fa' => ['nullable', 'string', 'max:100'],
+            'names.ps' => ['nullable', 'string', 'max:100'],
+            'names.tr' => ['nullable', 'string', 'max:100'],
+            'names.de' => ['nullable', 'string', 'max:100'],
         ]);
         $category = DB::transaction(function () use ($category, $input) {
             if (! $category->exists) {
@@ -56,15 +58,16 @@ class BlogCategoryController extends Controller
                 } while ($taken);
                 $category->slug = $slug;
                 if ($suffix) {
-                    foreach (['en', 'fa', 'ps'] as $locale) {
+                    foreach (['en', 'fa', 'ps', 'tr', 'de'] as $locale) {
                         if (filled($input['names'][$locale] ?? null)) {
-                            $input['names'][$locale] = trim($input['names'][$locale]).' '.$suffix;
+                            $ending = ' '.$suffix;
+                            $input['names'][$locale] = mb_substr(trim($input['names'][$locale]), 0, 100 - mb_strlen($ending)).$ending;
                         }
                     }
                 }
             }
             $category->save();
-            foreach (['en', 'fa', 'ps'] as $locale) {
+            foreach (['en', 'fa', 'ps', 'tr', 'de'] as $locale) {
                 if (filled($input['names'][$locale] ?? null)) {
                     $category->translations()->updateOrCreate(['locale' => $locale], ['name' => $input['names'][$locale]]);
                 } else {

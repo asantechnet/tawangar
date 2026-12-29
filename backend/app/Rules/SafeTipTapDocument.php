@@ -9,7 +9,7 @@ class SafeTipTapDocument implements ValidationRule
 {
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        if (! is_array($value) || ! $this->node($value, 0, 0, true) || strlen(json_encode($value) ?: '') > 100000) {
+        if (! is_array($value) || ! $this->node($value, 0, 0, true)) {
             $fail('The article body contains unsupported formatting.');
         }
     }
@@ -27,7 +27,7 @@ class SafeTipTapDocument implements ValidationRule
         $allowed = ['type', 'content'];
         if ($type === 'text') {
             $allowed = ['type', 'text', 'marks'];
-            if (! is_string($node['text'] ?? null) || mb_strlen($node['text']) > 20000 || isset($node['content'])) {
+            if (! is_string($node['text'] ?? null) || isset($node['content'])) {
                 return false;
             }
             if (isset($node['marks']) && (! is_array($node['marks']) || ! array_is_list($node['marks']))) {

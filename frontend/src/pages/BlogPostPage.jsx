@@ -19,13 +19,13 @@ export default function BlogPostPage({ slug, locale, breadcrumbLocale = locale, 
     if (active) setState({ blog, related });
   }).catch((error) => { if (active) setState({ error: error.response?.status === 404 ? "missing" : "error" }); }); return () => { active = false; }; }, [slug, locale, attempt]);
   if (state.loading) return <><Breadcrumb locale={breadcrumbLocale} page={routePage} /><BlogDetailSkeleton label={m.loading} /></>;
-  if (state.error) return <><Breadcrumb locale={breadcrumbLocale} page={routePage} /><main className="bg-white px-5 py-24 text-center" role={state.error === "error" ? "alert" : "status"}><p>{m[state.error]}</p>{state.error === "error" && <Button className="mt-4" onClick={() => setAttempt((n) => n + 1)}>{m.retry}</Button>}</main></>;
+  if (state.error) return <><Breadcrumb locale={breadcrumbLocale} page={routePage} /><main className="bg-white px-5 pb-10 pt-6 text-center sm:px-8 sm:pb-14 sm:pt-8 lg:px-12 lg:pb-16 lg:pt-10" role={state.error === "error" ? "alert" : "status"}><div className="py-16"><p>{m[state.error]}</p>{state.error === "error" && <Button className="mt-4" onClick={() => setAttempt((n) => n + 1)}>{m.retry}</Button>}</div></main></>;
   const { blog, related } = state;
   const content = blog.content[locale];
   return (
-    <><Breadcrumb locale={breadcrumbLocale} page={routePage} detailTitle={content.title} /><main className="bg-white pb-12 pt-12 sm:pb-16 sm:pt-16 lg:pb-20 lg:pt-20">
-      <article className="mx-auto px-5 sm:px-8">
-        <figure className="relative overflow-hidden rounded-xl">{blog.image && <img alt={content.imageAlt} className="aspect-[16/9] w-full object-cover lg:aspect-[2.35]" src={blog.image} />}
+    <><Breadcrumb locale={breadcrumbLocale} page={routePage} detailTitle={content.title} /><main className="bg-white pb-10 pt-6 sm:pb-14 sm:pt-8 lg:pb-16 lg:pt-10">
+      <article className="px-5 sm:px-8 lg:px-12">
+        <figure className="relative overflow-hidden rounded-xl">{blog.image ? <img alt={content.imageAlt} className="aspect-[16/9] w-full object-cover lg:aspect-[2.35]" src={blog.image} /> : <div aria-hidden="true" className="aspect-[16/9] w-full bg-surface-muted lg:aspect-[2.35]" />}
           <figcaption className="relative mx-4 -mt-10 rounded-lg border border-brand-primary/15 bg-white px-5 py-6 text-center sm:-mt-16 sm:mx-auto sm:max-w-5xl sm:px-8">
             <p className="text-sm font-bold uppercase tracking-[0.14em] text-brand-secondary">{content.category}</p>
             <h2 className="mt-3 font-heading text-h3 font-extrabold leading-[1.18] tracking-tight text-brand-primary">{content.title}</h2>
