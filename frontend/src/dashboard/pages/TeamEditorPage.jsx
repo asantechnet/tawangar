@@ -20,7 +20,7 @@ import useUnsavedChangesWarning from "../components/editor/useUnsavedChangesWarn
 import MediaPickerDialog from "../media/MediaPickerDialog";
 
 const languages = ["en", "fa", "ps", "tr", "de"];
-const blank = () => ({ media_id: null, image: null, phone: "", instagram: "", linkedin: "", email: "", position: 1, translations: Object.fromEntries(languages.map((code) => [code, { name: "", role: "" }])) });
+const blank = () => ({ media_id: null, image: null, twitter: "", instagram: "", linkedin: "", email: "", position: 1, translations: Object.fromEntries(languages.map((code) => [code, { name: "", role: "" }])) });
 
 export function TeamMemberEditorSkeleton({ locale, isNew }) {
   const m = teamMessages[locale] ?? teamMessages.en;
@@ -44,7 +44,7 @@ export default function TeamMemberEditorPage({ locale, id }) {
   useEffect(() => {
     const controller = new AbortController();
     Promise.all([listTeamMembers({ page: 1 }, controller.signal), id ? getTeamMember(id, controller.signal) : Promise.resolve(null)]).then(([list, item]) => {
-      if (!controller.signal.aborted) { setValues(item ? { media_id: item.media_id, image: item.image, phone: item.phone ?? "", instagram: item.instagram ?? "", linkedin: item.linkedin ?? "", email: item.email ?? "", position: item.position, translations: Object.fromEntries(languages.map((lang) => [lang, { name: "", role: "", ...item.translations?.[lang] }])) } : { ...blank(), position: list.meta.total + 1 }); setLoading(false); setLoadError(false); }
+      if (!controller.signal.aborted) { setValues(item ? { media_id: item.media_id, image: item.image, twitter: item.twitter ?? "", instagram: item.instagram ?? "", linkedin: item.linkedin ?? "", email: item.email ?? "", position: item.position, translations: Object.fromEntries(languages.map((lang) => [lang, { name: "", role: "", ...item.translations?.[lang] }])) } : { ...blank(), position: list.meta.total + 1 }); setLoading(false); setLoadError(false); }
     }).catch(() => { if (!controller.signal.aborted) { setLoading(false); setLoadError(true); } });
     return () => controller.abort();
   }, [id, attempt]);
@@ -58,7 +58,7 @@ export default function TeamMemberEditorPage({ locale, id }) {
     setErrors(invalid);
     if (Object.keys(invalid).length) { toast.error(m.required); return; }
     setSaving(true);
-    try { await saveTeamMember(id, { media_id: values.media_id, phone: values.phone || null, instagram: values.instagram || null, linkedin: values.linkedin || null, email: values.email || null, position: Number(values.position), translations: values.translations }); setDirty(false); allowSavedNavigation(); toast.success(m.saved); navigate(localizedPath(locale, "dashboard/team-members")); }
+    try { await saveTeamMember(id, { media_id: values.media_id, twitter: values.twitter || null, instagram: values.instagram || null, linkedin: values.linkedin || null, email: values.email || null, position: Number(values.position), translations: values.translations }); setDirty(false); allowSavedNavigation(); toast.success(m.saved); navigate(localizedPath(locale, "dashboard/team-members")); }
     catch (error) { const api = getApiError(error); setErrors(Object.fromEntries(Object.entries(api.errors ?? {}).map(([key, messages]) => [key, messages[0]]))); toast.error(m.saveFailed); } finally { setSaving(false); }
   }
   if (loading) return <TeamMemberEditorSkeleton locale={locale} isNew={!id} />;
@@ -68,7 +68,7 @@ export default function TeamMemberEditorPage({ locale, id }) {
     <div className="grid items-start gap-4 lg:grid-cols-12"><LocalizedEditorFields className="lg:col-span-8 xl:col-span-9 !shadow-[0_4px_20px_rgba(0,0,0,0.08)]" dir={dir} locales={locales} tabLabel={common.translations} description={m.description} errorLabel={m.required} errorLocales={languages.filter((lang) => Object.keys(errors).some((key) => key.startsWith(`translations.${lang}.`)))}>
       {({ locale: lang, direction }) => <div className="grid gap-4 sm:grid-cols-3"><Field label={m.name} helpText={`${Array.from(values.translations[lang].name ?? "").length} / 100`} error={errors[`translations.${lang}.name`]}><Input dir={direction} value={values.translations[lang].name ?? ""} onChange={(event) => updateTranslation(lang, "name", event.target.value)} /></Field><Field label={m.role} helpText={`${Array.from(values.translations[lang].role ?? "").length} / 100`} error={errors[`translations.${lang}.role`]}><Input dir={direction} value={values.translations[lang].role ?? ""} onChange={(event) => updateTranslation(lang, "role", event.target.value)} /></Field><Field label={m.order} required error={errors.position}><Input type="number" min="1" max="10000" value={values.position} onChange={(event) => update("position", event.target.value)} /></Field></div>}
     </LocalizedEditorFields><EditorSection className="lg:col-span-4 xl:col-span-3 !shadow-[0_4px_20px_rgba(0,0,0,0.08)]"><FileField label={m.image} previewAreaClassName="h-44" messages={(brandingMessages[locale] ?? brandingMessages.en).fileField} chooseMediaLabel={common.choose} existingImageUrl={values.image} allowRemoveExisting={Boolean(values.media_id)} error={errors.media_id} onChooseMedia={() => setPicker(true)} value={{ file: null, media: null, removeExisting: false }} onChange={(value) => { if (value.removeExisting) { setValues((current) => ({ ...current, media_id: null, image: null })); setDirty(true); } }} /></EditorSection></div>
-    <EditorSection className="!shadow-[0_4px_20px_rgba(0,0,0,0.08)]"><div className="grid gap-4 sm:grid-cols-2">{["phone", "instagram", "linkedin", "email"].map((key) => <Field key={key} label={{ phone: m.phone, instagram: "Instagram", linkedin: "LinkedIn", email: m.email }[key]} error={errors[key]}><Input dir="ltr" type={key === "email" ? "email" : key === "phone" ? "tel" : "url"} maxLength={key === "email" ? 254 : key === "phone" ? 30 : 2048} value={values[key]} onChange={(event) => update(key, event.target.value)} /></Field>)}</div></EditorSection>
+    <EditorSection className="!shadow-[0_4px_20px_rgba(0,0,0,0.08)]"><div className="grid gap-4 sm:grid-cols-2">{["twitter", "instagram", "linkedin", "email"].map((key) => <Field key={key} label={{ twitter: "Twitter", instagram: "Instagram", linkedin: "LinkedIn", email: m.email }[key]} error={errors[key]}><Input dir="ltr" type={key === "email" ? "email" : "url"} maxLength={key === "email" ? 254 : 2048} value={values[key]} onChange={(event) => update(key, event.target.value)} /></Field>)}</div></EditorSection>
     <EditorActions onCancel={() => navigate(localizedPath(locale, "dashboard/team-members"))} cancelLabel={common.cancel} isSaving={saving} saveLabel={common.save} savingLabel={common.saving} />
   </form><MediaPickerDialog accept=".jpg,.jpeg,.png,.webp" maxSizeBytes={5 * 1024 * 1024} open={picker} onOpenChange={setPicker} locale={locale} dir={dir} usable={(item) => ["image/jpeg", "image/png", "image/webp"].includes(item.mime_type)} onSelect={(item) => { setValues((current) => ({ ...current, media_id: item.id, image: item.url })); setDirty(true); setPicker(false); setErrors((current) => ({ ...current, media_id: undefined })); }} /></EditorPage>;
 }

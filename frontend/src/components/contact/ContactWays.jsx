@@ -1,45 +1,38 @@
-import { Mail, MapPin, Phone } from "lucide-react";
-import { useTranslation } from "react-i18next";
-import { socialNetworks, useFooterSettings, phoneDigits } from "../../content/footerSettingsContext";
+import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
+import { phoneDigits, useFooterSettings } from "../../content/footerSettingsContext";
+import Button from "../ui/Button";
 import Skeleton from "../ui/Skeleton";
+import { contactPageMessages } from "./contactPageMessages";
 
-export default function ContactWays() {
-  const { t, i18n } = useTranslation();
-  const { settings, status } = useFooterSettings();
-  const locale = ["en", "fa", "ps"].includes(i18n.resolvedLanguage) ? i18n.resolvedLanguage : "en";
-  const loading = <Skeleton className="inline-block h-5 w-28" />;
-  const ways = [
-    { id: "phone", title: t("contact.ways.phoneTitle"), Icon: Phone, content: status === "loading" ? loading : settings?.phone && <a href={`tel:+${phoneDigits(settings.phone)}`} dir="ltr" className="transition hover:text-brand-primary focus-visible:outline focus-visible:outline-2">{settings.phone}</a> },
-    { id: "email", title: t("contact.ways.emailTitle"), Icon: Mail, content: status === "loading" ? loading : settings?.email && <a href={`mailto:${settings.email}`} dir="ltr" className="transition hover:text-brand-primary focus-visible:outline focus-visible:outline-2">{settings.email}</a> },
-    { id: "address", title: t("contact.ways.addressTitle"), Icon: MapPin, content: status === "loading" ? loading : <p>{settings?.translations?.[locale]?.address}</p> },
+const addressLabels = { en: "Address", fa: "آدرس", ps: "پته", tr: "Adres", de: "Adresse" };
+
+export default function ContactWays({ locale }) {
+  const m = contactPageMessages[locale] ?? contactPageMessages.en;
+  const { settings, status, refresh } = useFooterSettings();
+  const address = settings?.translations?.[locale]?.address || settings?.translations?.en?.address;
+  const phone = settings?.phone;
+  const cards = [
+    { key: "phone", label: m.phone, Icon: Phone, value: phone, href: phone ? `tel:${phone.startsWith("+") ? "+" : ""}${phoneDigits(phone)}` : null },
+    { key: "email", label: m.email, Icon: Mail, value: settings?.email, href: settings?.email ? `mailto:${settings.email}` : null },
+    { key: "address", label: addressLabels[locale] ?? addressLabels.en, Icon: MapPin, value: address },
   ];
+  const loading = status === "loading";
 
-  return <section className="px-4 pb-20 pt-12 sm:px-6 lg:px-8 lg:pb-28 lg:pt-20" aria-labelledby="contact-ways-title">
-    <div className="mx-auto grid items-stretch gap-6 lg:grid-cols-12">
-      <div className="order-2 flex flex-col gap-6 lg:order-1 lg:col-span-8 xl:col-span-9">
-        {status === "error" && <p role="alert">{locale === "en" ? "Contact details could not be loaded." : locale === "fa" ? "اطلاعات تماس بارگذاری نشد." : "د اړیکې معلومات پورته نه شول."}</p>}
-        <div className="grid gap-10 pt-6 sm:grid-cols-3 sm:gap-6">
-          {ways.map(({ id, title, Icon, content }) => <article key={id} className="relative flex flex-col items-center rounded-lg border border-border bg-white px-6 pb-7 pt-12 text-center shadow-card sm:px-4 lg:px-6 lg:pb-10 lg:pt-16">
-            <span className="absolute -top-6 flex size-12 items-center justify-center rounded-full border-2 border-dashed border-[#dce5ff] bg-brand-primary text-white shadow-md lg:size-16"><Icon className="size-5 lg:size-7" aria-hidden="true" /></span>
-            <h3 className="font-heading text-h4 font-bold text-ink">{title}</h3>
-            <div className="mt-3 text-sm leading-6 text-muted sm:text-base">{content}</div>
-          </article>)}
-        </div>
-        <div className="flex flex-col items-center justify-between gap-4 rounded-lg border border-[#dce5ff] bg-[#edf2ff] p-4 text-center sm:flex-row sm:px-8 sm:text-start">
-          <p className="text-sm font-medium text-ink sm:text-base">{t("contact.ways.followSocial")}</p>
-          <ul className="flex items-center gap-2 text-white">
-            {socialNetworks.filter(({ key }) => settings?.[key]).map(({ key, label, iconUrl }) => <li className="group rounded-full bg-brand-primary p-2 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:scale-110 hover:bg-brand-secondary hover:shadow-md hover:shadow-brand-secondary/30" key={label}>
-              <a aria-label={label} className="block rounded-full outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary focus-visible:ring-offset-2" href={settings[key]} target="_blank" rel="noopener noreferrer">
-                <img alt="" className="size-[1.125rem] transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6" height="18" src={iconUrl} width="18" />
-              </a>
-            </li>)}
-          </ul>
-        </div>
-      </div>
-      <div className="order-1 flex min-h-48 flex-col items-center justify-center overflow-hidden rounded-lg bg-brand-primary p-8 text-center text-white shadow-card lg:order-2 lg:col-span-4 xl:col-span-3">
-        <p className="text-xl font-extrabold leading-tight sm:text-2xl">{t("contact.ways.title")}</p>
-        <h2 id="contact-ways-title" className="mt-2 font-heading text-h3 font-extrabold leading-tight">{t("contact.ways.organization")}</h2>
-      </div>
-    </div>
+  return <section aria-labelledby="contact-details-title" className="px-5 pb-10 sm:px-8 sm:pb-14 lg:px-12 lg:pb-16 xl:px-24">
+    <h2 id="contact-details-title" className="sr-only">{m.contacts}</h2>
+    {status === "error" && !settings ? <div role="alert" className="rounded-xl bg-surface-about px-5 py-8 text-center text-muted"><p>{m.unavailable}</p><Button className="mt-3" onClick={() => void refresh()}>{m.retry}</Button></div> : <div aria-busy={loading} className="grid gap-4 md:grid-cols-3 sm:gap-6">
+      {cards.map(({ key, label, Icon, value, href }, index) => {
+        return <article key={key} className="group relative flex min-h-44 min-w-0 flex-col overflow-hidden rounded-xl bg-surface-about/70 px-5 py-5 text-ink sm:px-6 sm:py-6">
+          <div className="flex items-center justify-between border-b border-ink/15 pb-3">
+            {loading ? <Skeleton className="h-4 w-8" /> : <span aria-hidden="true" className="font-heading text-xs font-bold tracking-[0.15em] text-muted">{String(index + 1).padStart(2, "0")}</span>}
+            {loading ? <Skeleton className="size-7 rounded-md" /> : <Icon aria-hidden="true" strokeWidth={1.7} className="size-6 text-brand-primary" />}
+          </div>
+          <div className="relative z-10 mt-5 min-w-0">
+            {loading ? <><Skeleton className="h-4 w-24 max-w-full" /><Skeleton className="mt-3 h-5 w-4/5" /></> : <><h3 className="font-heading text-sm font-bold text-muted">{label}</h3>{href ? <a href={href} className="mt-2 inline-flex max-w-full items-start gap-2 rounded-sm font-heading text-base font-bold leading-6 text-ink transition-colors hover:text-brand-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-primary motion-reduce:transition-none sm:text-lg"><bdi dir="ltr" className="min-w-0 break-all">{value}</bdi><ArrowUpRight aria-hidden="true" className="mt-1 size-4 shrink-0 rtl:-scale-x-100" /></a> : <p className="mt-2 break-words font-heading text-base font-bold leading-6 sm:text-lg">{value || "—"}</p>}</>}
+          </div>
+          <span aria-hidden="true" className="pointer-events-none absolute bottom-0 end-0 h-16 w-16 rounded-tl-[4rem] bg-brand-primary/[0.06] transition-[width,height] duration-300 group-hover:h-20 group-hover:w-20 motion-reduce:transition-none rtl:rounded-tl-none rtl:rounded-tr-[4rem]" />
+        </article>;
+      })}
+    </div>}
   </section>;
 }

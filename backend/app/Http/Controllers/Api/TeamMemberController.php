@@ -62,7 +62,7 @@ class TeamMemberController extends Controller
         $rules = [
             'media_id' => ['nullable', 'integer', Rule::exists('media_items', 'id')->whereIn('mime_type', ['image/jpeg', 'image/png', 'image/webp'])],
             'position' => ['required', 'integer', 'min:1', 'max:10000'],
-            'phone' => ['nullable', 'string', 'max:30', 'regex:/^\+?[0-9][0-9 ()-]*$/'],
+            'twitter' => ['nullable', 'url:http,https', 'max:2048'],
             'instagram' => ['nullable', 'url:http,https', 'max:2048'],
             'linkedin' => ['nullable', 'url:http,https', 'max:2048'],
             'email' => ['nullable', 'email', 'max:254'],
@@ -123,7 +123,7 @@ class TeamMemberController extends Controller
         return [
             'id' => $item->id,
             'translations' => $item->translations,
-            'phone' => $item->phone,
+            'twitter' => $item->twitter,
             'instagram' => $item->instagram,
             'linkedin' => $item->linkedin,
             'email' => $item->email,

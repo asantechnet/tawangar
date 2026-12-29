@@ -101,10 +101,7 @@ export default function ContactForm() {
                     dir="ltr"
                     className="inline-flex min-w-0 items-center gap-2 rounded-sm text-white transition-colors duration-200 hover:text-white/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none"
                   >
-                    <Phone
-                      aria-hidden="true"
-                      className="size-4 shrink-0"
-                    />
+                    <Phone aria-hidden="true" className="size-4 shrink-0" />
                     <span className="break-words">{settings.phone}</span>
                   </a>
                 )}
@@ -114,10 +111,7 @@ export default function ContactForm() {
                     dir="ltr"
                     className="inline-flex min-w-0 items-center gap-2 rounded-sm text-white transition-colors duration-200 hover:text-white/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none"
                   >
-                    <Mail
-                      aria-hidden="true"
-                      className="size-4 shrink-0"
-                    />
+                    <Mail aria-hidden="true" className="size-4 shrink-0" />
                     <span className="break-all">{settings.email}</span>
                   </a>
                 )}
@@ -126,17 +120,17 @@ export default function ContactForm() {
           )}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-12 start-1/2 z-10 size-24 -translate-x-1/2 rtl:translate-x-1/2 lg:bottom-auto lg:start-full lg:top-1/2 lg:size-28 lg:-translate-y-1/2 xl:size-36"
+            className="pointer-events-none absolute -bottom-20 sm:-bottom-24 start-1/2 z-10 size-36 sm:size-44 -translate-x-1/2 rtl:translate-x-1/2 lg:bottom-auto lg:start-full lg:top-1/2 lg:size-32 lg:-translate-y-1/2 xl:size-44"
           >
             <img
-              src={assetUrl("media/contact-image.png")}
+              src={assetUrl("media/contact-image.webp")}
               alt=""
               className="size-full object-contain"
             />
           </div>
         </div>
 
-        <div className="bg-brand-primary/10 px-5 pb-7 pt-20 sm:px-8 sm:pb-8 lg:flex lg:items-center lg:py-9 lg:ps-20 lg:pe-8 xl:ps-24 xl:pe-10">
+        <div className="bg-brand-primary/10 px-5 pb-7 pt-12 sm:px-8 sm:pb-8 lg:flex lg:items-center lg:py-9 lg:ps-20 lg:pe-8 xl:ps-24 xl:pe-10">
           <form className="w-full" noValidate onSubmit={handleSubmit(onSubmit)}>
             <h2 className="mb-5 font-heading text-xl font-bold text-ink sm:text-2xl">
               {m.formTitle}

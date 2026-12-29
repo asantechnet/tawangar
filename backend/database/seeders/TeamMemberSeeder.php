@@ -40,16 +40,13 @@ class TeamMemberSeeder extends Seeder
         DB::transaction(function () use ($people, $roles): void {
             $existing = TeamMember::query()->lockForUpdate()->get();
             $position = (int) $existing->max('position');
-            $placeholders = ['instagram' => 'https://instagram.com', 'linkedin' => 'https://linkedin.com', 'email' => 'info@example.com'];
-            foreach ($people as $index => [$name, $role]) {
+            $placeholders = ['twitter' => 'https://twitter.com', 'instagram' => 'https://instagram.com', 'linkedin' => 'https://linkedin.com', 'email' => 'info@example.com'];
+            foreach ($people as [$name, $role]) {
                 $contacts = $placeholders;
-                if ($name !== 'Kamila Naimi') {
-                    $contacts['phone'] = '+1 202 555 '.str_pad((string) (100 + $index), 4, '0', STR_PAD_LEFT);
-                }
                 $member = $existing->first(fn (TeamMember $member): bool => mb_strtolower(trim($member->translations['en']['name'] ?? '')) === mb_strtolower($name));
                 if ($member) {
                     foreach ($contacts as $field => $value) {
-                        if (blank($member->{$field})) {
+                        if (blank($member->{$field}) || ($field === 'twitter' && $member->{$field} === 'https://x.com')) {
                             $member->{$field} = $value;
                         }
                     }

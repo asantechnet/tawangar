@@ -22,10 +22,10 @@ class TeamMemberTest extends TestCase
         $this->seed(TeamMemberSeeder::class);
         $this->assertDatabaseCount('team_members', 12);
         $this->assertSame('https://instagram.com/realprofile', $first->fresh()->instagram);
-        $this->assertSame('+1 202 555 0100', $first->fresh()->phone);
+        $this->assertSame('https://twitter.com', $first->fresh()->twitter);
         $this->assertSame('info@example.com', $first->fresh()->email);
         $kamila = TeamMember::query()->get()->first(fn (TeamMember $member): bool => ($member->translations['en']['name'] ?? '') === 'Kamila Naimi');
-        $this->assertNull($kamila->phone);
+        $this->assertSame('https://twitter.com', $kamila->twitter);
         $this->getJson('/api/public/team-members?page=1')->assertOk()->assertJsonCount(8, 'data')->assertJsonPath('data.0.translations.en.name', 'Sayed Zia Ashna')->assertJsonPath('data.0.image', null)->assertJsonPath('meta.last_page', 2);
         $this->getJson('/api/public/team-members?page=2')->assertOk()->assertJsonCount(4, 'data')->assertJsonPath('data.3.translations.en.name', 'Walid Bais');
     }
@@ -33,10 +33,10 @@ class TeamMemberTest extends TestCase
     public function test_team_member_can_be_saved_without_an_image(): void
     {
         $this->actingAs(User::factory()->create());
-        $payload = ['media_id' => null, 'position' => 1, 'phone' => '+93 700 123 456', 'translations' => ['en' => ['name' => 'Sara', 'role' => 'Adviser']]];
-        $id = $this->postJson('/api/team-members', $payload)->assertCreated()->assertJsonPath('data.image', null)->assertJsonPath('data.phone', '+93 700 123 456')->json('data.id');
-        $this->putJson('/api/team-members/'.$id, $payload)->assertOk()->assertJsonPath('data.media_id', null)->assertJsonPath('data.phone', '+93 700 123 456');
-        $this->putJson('/api/team-members/'.$id, [...$payload, 'phone' => 'not a number'])->assertUnprocessable()->assertJsonValidationErrors('phone');
+        $payload = ['media_id' => null, 'position' => 1, 'twitter' => 'https://twitter.com/example', 'translations' => ['en' => ['name' => 'Sara', 'role' => 'Adviser']]];
+        $id = $this->postJson('/api/team-members', $payload)->assertCreated()->assertJsonPath('data.image', null)->assertJsonPath('data.twitter', 'https://twitter.com/example')->json('data.id');
+        $this->putJson('/api/team-members/'.$id, $payload)->assertOk()->assertJsonPath('data.media_id', null)->assertJsonPath('data.twitter', 'https://twitter.com/example');
+        $this->putJson('/api/team-members/'.$id, [...$payload, 'twitter' => 'javascript:alert(1)'])->assertUnprocessable()->assertJsonValidationErrors('twitter');
     }
 
     public function test_management_order_validation_and_media_protection(): void

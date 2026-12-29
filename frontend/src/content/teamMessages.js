@@ -19,8 +19,3 @@ teamMessages.ps.required = "د ښودلو سم ترتیب ولیکئ او د ب�
 teamMessages.tr.required = "Geçerli bir sıra girin ve alan sınırlarını kontrol edin.";
 teamMessages.de.required = "Geben Sie eine gültige Reihenfolge ein und prüfen Sie die Feldbegrenzungen.";
 
-teamMessages.en.phone = "Phone number";
-teamMessages.fa.phone = "شماره تلفن";
-teamMessages.ps.phone = "د تلیفون شمېره";
-teamMessages.tr.phone = "Telefon numarası";
-teamMessages.de.phone = "Telefonnummer";

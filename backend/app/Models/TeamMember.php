@@ -12,7 +12,7 @@ class TeamMember extends Model
     /** @use HasFactory<TeamMemberFactory> */
     use HasFactory;
 
-    protected $fillable = ['media_id', 'position', 'translations', 'phone', 'instagram', 'linkedin', 'email'];
+    protected $fillable = ['media_id', 'position', 'translations', 'twitter', 'instagram', 'linkedin', 'email'];
 
     protected function casts(): array
     {
