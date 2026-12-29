@@ -11,6 +11,22 @@ class FooterSettingsTest extends TestCase
 {
     use LazilyRefreshDatabase;
 
+    public function test_map_embed_is_sanitized_saved_and_preserved_for_legacy_updates(): void
+    {
+        $this->actingAs(User::factory()->create(), 'web');
+        $payload = $this->payload();
+        $payload['map_embed_url'] = '<iframe src="https://www.google.com/maps/embed?pb=example&amp;hl=en" width="600" onload="evil()"></iframe>';
+        $this->putJson('/api/footer-settings', $payload)->assertOk()->assertJsonPath('data.map_embed_url', 'https://www.google.com/maps/embed?pb=example&hl=en');
+        $this->getJson('/api/footer-settings')->assertJsonPath('data.map_embed_url', 'https://www.google.com/maps/embed?pb=example&hl=en');
+        $this->putJson('/api/footer-settings', $this->payload())->assertOk()->assertJsonPath('data.map_embed_url', 'https://www.google.com/maps/embed?pb=example&hl=en');
+        $payload['map_embed_url'] = 'https://www.google.com/maps/place/Kabul+Afghanistan/@1,2';
+        $this->putJson('/api/footer-settings', $payload)->assertOk()->assertJsonPath('data.map_embed_url', 'https://www.google.com/maps?q=Kabul%20Afghanistan&output=embed');
+        $payload['map_embed_url'] = '<iframe src="https://www.google.com.evil.example/maps/embed?pb=x"></iframe>';
+        $this->putJson('/api/footer-settings', $payload)->assertUnprocessable()->assertJsonValidationErrors('map_embed_url');
+        $payload['map_embed_url'] = null;
+        $this->putJson('/api/footer-settings', $payload)->assertOk()->assertJsonPath('data.map_embed_url', null);
+    }
+
     public function test_public_defaults_do_not_create_or_overwrite_settings(): void
     {
         $this->getJson('/api/footer-settings')->assertOk()->assertJsonPath('data.is_configured', false)->assertJsonPath('data.phone', '+93 774 38 5000')->assertJsonPath('data.whatsapp_phone', null)->assertJsonPath('data.email', 'info@tawangar.com')->assertJsonPath('data.translations.tr.address', '4. Kat, Faryab Market, Shar-e-Naw, Kabil')->assertJsonPath('data.facebook', null);

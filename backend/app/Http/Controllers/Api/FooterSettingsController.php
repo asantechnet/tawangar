@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\GoogleMapsEmbed;
 use App\Http\Controllers\Controller;
 use App\Models\FooterSetting;
 use Illuminate\Http\JsonResponse;
@@ -13,7 +14,7 @@ class FooterSettingsController extends Controller
     {
         $setting = FooterSetting::query()->where('site_key', 'site')->first();
 
-        $data = $setting ? $setting->only(['translations', 'phone', 'whatsapp_phone', 'email', 'instagram', 'facebook', 'twitter', 'youtube']) : $this->defaults();
+        $data = $setting ? $setting->only(['translations', 'phone', 'whatsapp_phone', 'email', 'instagram', 'facebook', 'twitter', 'youtube', 'map_embed_url']) : $this->defaults();
         $data['translations'] = array_replace($this->defaults()['translations'], $data['translations'] ?? []);
 
         return response()->json(['data' => $data + ['is_configured' => $setting !== null]]);
@@ -36,6 +37,11 @@ class FooterSettingsController extends Controller
                 }
             }],
             'email' => ['required', 'email', 'max:255'],
+            'map_embed_url' => ['nullable', 'string', 'max:12000', function (string $attribute, mixed $value, \Closure $fail): void {
+                if (trim($value) !== '' && GoogleMapsEmbed::clean($value) === null) {
+                    $fail('Enter a valid Google Maps link or embed code.');
+                }
+            }],
         ];
         foreach (['en', 'fa', 'ps'] as $locale) {
             $rules["translations.$locale"] = ['required', 'array:description,address'];
@@ -55,6 +61,9 @@ class FooterSettingsController extends Controller
             $validated[$field] = $validated[$field] ?? null;
         }
         $existing = FooterSetting::query()->where('site_key', 'site')->first();
+        if (array_key_exists('map_embed_url', $validated)) {
+            $validated['map_embed_url'] = filled($validated['map_embed_url']) ? GoogleMapsEmbed::clean($validated['map_embed_url']) : null;
+        }
         $validated['translations'] = array_replace($this->defaults()['translations'], $existing?->translations ?? [], $validated['translations']);
         FooterSetting::query()->updateOrCreate(['site_key' => 'site'], $validated);
 
@@ -72,7 +81,7 @@ class FooterSettingsController extends Controller
                 'de' => ['description' => 'Wir begleiten afghanische Studierende beim Auslandsstudium: von der Länder- und Programmwahl über Unterlagen und Hochschulbewerbung bis zur Vorbereitung von Visum und Reise.', 'address' => '4. Stock, Faryab Market, Shar-e-Naw, Kabul'],
             ],
             'phone' => '+93 774 38 5000', 'whatsapp_phone' => null, 'email' => 'info@tawangar.com',
-            'instagram' => null, 'facebook' => null, 'twitter' => null, 'youtube' => null,
+            'instagram' => null, 'facebook' => null, 'twitter' => null, 'youtube' => null, 'map_embed_url' => null,
         ];
     }
 }

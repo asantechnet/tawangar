@@ -6,12 +6,15 @@ import { toast } from "sonner";
 import { Save } from "lucide-react";
 import { getApiError } from "../../api/httpClient";
 import { saveFooterSettings } from "../../content/footerSettingsApi";
+import { cleanGoogleMapsEmbed } from "../../content/googleMapsEmbed";
+import { mapMessages } from "../../content/mapMessages";
 import { phoneDigits, socialNetworks, useFooterSettings } from "../../content/footerSettingsContext";
 import Button from "../../components/ui/Button";
 import Field from "../../components/ui/Field";
 import Input from "../../components/ui/Input";
 import Textarea from "../../components/ui/Textarea";
 import Skeleton from "../../components/ui/Skeleton";
+import LocationMap from "../../components/contact/LocationMap";
 import EditorPage from "../components/editor/EditorPage";
 import EditorSection from "../components/editor/EditorSection";
 import LocalizedEditorFields from "../components/editor/LocalizedEditorFields";
@@ -39,23 +42,25 @@ export function FooterSettingsLoading({ locale }) {
     <div className="space-y-4 pt-5"><div className="space-y-2"><Skeleton className="h-4 w-32" /><Skeleton className="h-24 w-full" /></div><div className="grid gap-4 md:grid-cols-12"><div className="space-y-2 md:col-span-6"><Skeleton className="h-4 w-24" /><Skeleton className="h-10 w-full" /></div><div className="space-y-2 md:col-span-6"><Skeleton className="h-4 w-24" /><Skeleton className="h-10 w-full" /></div></div><div className="grid gap-4 md:grid-cols-12"><div className="space-y-2 md:col-span-6"><Skeleton className="h-4 w-24" /><Skeleton className="h-10 w-full" /></div><div className="space-y-2 md:col-span-6"><Skeleton className="h-4 w-24" /><Skeleton className="h-10 w-full" /></div></div></div>
    </div>
    <div className="rounded-lg border border-border bg-white p-4 shadow-card sm:p-6"><div className="border-b border-border pb-4"><Skeleton className="h-5 w-32" /><Skeleton className="mt-2 h-4 w-full max-w-md" /></div><div className="grid gap-5 pt-5 sm:grid-cols-2">{socialNetworks.map(({ key }) => <div className="space-y-2" key={key}><Skeleton className="h-4 w-24" /><Skeleton className="h-10 w-full" /></div>)}</div></div>
+   <EditorSection><Skeleton className="h-5 w-40" /><Skeleton className="mt-2 h-4 w-full max-w-md" /><Skeleton className="mt-5 h-4 w-32" /><Skeleton className="mt-2 h-20 w-full" /><Skeleton className="mt-5 h-64 w-full" /></EditorSection>
   </div>
  </EditorPage>;
 }
 export default function FooterSettingsPage({ locale }) {
  const m = copy[locale] ?? copy.en;
+ const map = mapMessages[locale] ?? mapMessages.en;
  const { settings, status, refresh, update } = useFooterSettings();
  const [serverErrors, setServerErrors] = useState({});
  const [message, setMessage] = useState("");
  const initialized = useRef(false);
- const { register, handleSubmit, reset, control, formState: { errors, isDirty, isSubmitting } } = useForm({ shouldFocusError: false });
+ const { register, handleSubmit, reset, setValue, control, formState: { errors, isDirty, isSubmitting } } = useForm({ shouldFocusError: false });
  const values = useWatch({ control });
  const lengthMessages = heroMessages[locale] ?? heroMessages.en;
  useUnsavedChangesWarning({ isDirty, message: m.discard });
  useEffect(() => { if (settings && !initialized.current) { reset(settings); initialized.current = true; } }, [settings, reset]);
  async function save(values) {
    setServerErrors({}); setMessage("");
-   try { const data = await saveFooterSettings(values); update(data); reset(data); toast.success(m.saved); }
+   try { const data = await saveFooterSettings({ ...values, map_embed_url: cleanGoogleMapsEmbed(values.map_embed_url) }); update(data); reset(data); toast.success(m.saved); }
    catch (error) { const result = getApiError(error); setServerErrors(result.errors); setMessage(m.failed); toast.error(m.failed); }
  }
  if (status === "loading" || (status === "ready" && !settings)) return <FooterSettingsLoading locale={locale} />;
@@ -78,6 +83,7 @@ export default function FooterSettingsPage({ locale }) {
     </div>}
    </LocalizedEditorFields>
    <EditorSection title={m.social} description={m.socialHelp}><div className="grid gap-5 sm:grid-cols-2">{socialNetworks.map(({ key, label }) => <Field key={key} label={label} error={errors[key]?.message || fieldError(key)}><Input dir="ltr" type="url" {...register(key, { validate: (v) => validUrl(v) && (!v || v.length <= 2048) || m.invalidUrl })} /></Field>)}</div></EditorSection>
+   <EditorSection title={map.field} description={map.help}><Field label={map.field} error={errors.map_embed_url?.message || (fieldError("map_embed_url") && map.invalid)}><Textarea dir="ltr" rows={3} {...register("map_embed_url", { validate: (value) => !value?.trim() || Boolean(cleanGoogleMapsEmbed(value)) || map.invalid, onBlur: (event) => { const clean = cleanGoogleMapsEmbed(event.target.value); if (clean) setValue("map_embed_url", clean, { shouldDirty: true, shouldValidate: true }); } })} /></Field><div className="mt-5"><h3 className="mb-3 text-sm font-bold text-ink">{map.preview}</h3>{cleanGoogleMapsEmbed(values?.map_embed_url) ? <LocationMap url={cleanGoogleMapsEmbed(values.map_embed_url)} title={map.preview} className="!h-64" /> : <div className="grid h-64 place-items-center rounded-lg bg-surface-muted px-5 text-center text-sm text-muted">{map.empty}</div>}</div></EditorSection>
   </form>
  </EditorPage>;
 }

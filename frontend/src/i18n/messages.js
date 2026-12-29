@@ -13,7 +13,7 @@ export const messages = {
       "services": "Services",
       "blog": "Media",
       "jobs": "Careers",
-      "contact": "Contact"
+      "contact": "Contact Us"
     },
     "languages": {
       "en": "English",
