@@ -8,6 +8,7 @@ import { jobMessages } from "../pages/jobMessages";
 import { serviceMessages } from "../pages/serviceMessages";
 import { studyCountryMessages } from "../../content/studyCountryMessages";
 import { processMessages } from "../../content/processMessages";
+import { teamMessages } from "../../content/teamMessages";
 import { achievementMessages } from "../../content/achievementMessages";
 import { testimonialMessages } from "../../content/testimonialMessages";
 
@@ -47,6 +48,9 @@ export default function DashboardBreadcrumb({ locale, path = "" }) {
     ...(segments[0] === "study-abroad" && (segments[1] === "new" || (segments.length === 3 && segments[2] === "edit")) ? [
       { href: localizedPath(locale, "dashboard/study-abroad"), label: (studyCountryMessages[locale] ?? studyCountryMessages.en).title, key: "study-abroad" },
       { label: (studyCountryMessages[locale] ?? studyCountryMessages.en)[segments[1] === "new" ? "create" : "edit"], key: "editor" },
+    ] : segments[0] === "team-members" && (segments[1] === "new" || (segments.length === 3 && segments[2] === "edit")) ? [
+      { href: localizedPath(locale, "dashboard/team-members"), label: teamMessages[locale].title, key: "team" },
+      { label: teamMessages[locale][segments[1] === "new" ? "create" : "edit"], key: "editor" },
     ] : segments[0] === "achievements" && (segments[1] === "new" || (segments.length === 3 && segments[2] === "edit")) ? [
       { href: localizedPath(locale, "dashboard/achievements"), label: (achievementMessages[locale] ?? achievementMessages.en).title, key: "achievements" },
       { label: (achievementMessages[locale] ?? achievementMessages.en)[segments[1] === "new" ? "create" : "edit"], key: "editor" },

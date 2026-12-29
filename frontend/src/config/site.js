@@ -17,7 +17,7 @@ export const navigationItems = [
   { key: "achievements", slug: "achievements" },
   { key: "scholarships", slug: "scholarships" },
   { key: "blog", slug: "media" },
-  { key: "more", children: [{ key: "about", slug: "about-us" }, { key: "partners", slug: "partners" }, { key: "jobs", slug: "careers" }] },
+  { key: "more", children: [{ key: "about", slug: "about-us" }, { key: "team", slug: "about-us", hash: "#team" }, { key: "partners", slug: "partners" }, { key: "jobs", slug: "careers" }] },
 ];
 
 const legacyPages = [
@@ -25,4 +25,4 @@ const legacyPages = [
   { key: "jobs", slug: "jobs" }, { key: "contact", slug: "contact-us" },
 ];
 
-export const pageBySlug = Object.fromEntries([...navigationItems.flatMap((item) => item.children ?? [item]), ...legacyPages].map((item) => [item.slug, item]));
+export const pageBySlug = Object.fromEntries([...navigationItems.flatMap((item) => item.children ? item.children.filter((child) => !child.hash) : [item]), ...legacyPages].map((item) => [item.slug, item]));

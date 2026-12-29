@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Binoculars, Route, Trophy } from "lucide-react";
+import { ArrowRight, Binoculars, Handshake, Route } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { aboutSettingsMessages } from "../content/aboutSettingsMessages";
@@ -12,6 +12,7 @@ import useAboutContent from "../content/useAboutContent";
 import { localizedPath } from "../lib/localizedPath";
 import Button from "../components/ui/Button";
 import Skeleton from "../components/ui/Skeleton";
+import TeamSection from "../components/home/TeamSection";
 
 function Statistic({ value, label, locale, floating = false }) {
   const target = Number(value);
@@ -56,7 +57,7 @@ function Statistic({ value, label, locale, floating = false }) {
       }
     >
       {floating && (
-        <Trophy
+        <Handshake
           aria-hidden="true"
           className="mb-3 size-6 text-brand-primary"
           strokeWidth={1.8}
@@ -64,7 +65,7 @@ function Statistic({ value, label, locale, floating = false }) {
       )}
       <p
         aria-label={`${new Intl.NumberFormat(locale).format(target)}+`}
-        className="font-heading text-3xl font-extrabold leading-none text-brand-primary sm:text-4xl xl:text-5xl"
+        className="font-heading text-2xl font-extrabold leading-none text-brand-primary sm:text-3xl xl:text-4xl"
       >
         <bdi aria-hidden="true">
           {new Intl.NumberFormat(locale).format(display)}+
@@ -86,7 +87,7 @@ function PurposeColumn({
   loading,
 }) {
   const picture = (
-    <div className="h-48 overflow-hidden rounded-xl bg-brand-primary/5 sm:h-56">
+    <div className={`order-2 h-48 overflow-hidden rounded-md bg-brand-primary/5 sm:h-56 sm:rounded-lg ${imageFirst ? "md:order-1" : ""}`}>
       {loading ? (
         <Skeleton className="size-full" />
       ) : (
@@ -102,7 +103,7 @@ function PurposeColumn({
     </div>
   );
   const text = (
-    <div className="flex flex-1 flex-col items-center justify-center rounded-xl bg-white px-6 py-10 text-center shadow-[0_8px_30px_rgba(0,0,0,0.06)] sm:px-10 sm:py-12">
+    <div className={`order-1 flex flex-1 flex-col items-center justify-center rounded-md bg-white px-6 py-10 text-center shadow-[0_8px_30px_rgba(0,0,0,0.06)] sm:rounded-lg sm:px-10 sm:py-12 ${imageFirst ? "md:order-2" : ""}`}>
       {loading ? (
         <>
           <Skeleton className="size-16" />
@@ -132,17 +133,8 @@ function PurposeColumn({
   );
   return (
     <section id={id} className="flex scroll-mt-24 flex-col gap-5">
-      {imageFirst ? (
-        <>
-          {picture}
-          {text}
-        </>
-      ) : (
-        <>
-          {text}
-          {picture}
-        </>
-      )}
+      {text}
+      {picture}
     </section>
   );
 }
@@ -155,7 +147,7 @@ export default function AboutPage({ locale }) {
   const { hash, key } = useLocation();
   useEffect(() => {
     if (
-      (hash === "#our-mission" || hash === "#our-vision") &&
+      (["#our-mission", "#our-vision", "#team"].includes(hash)) &&
       status !== "loading"
     )
       document.getElementById(hash.slice(1))?.scrollIntoView();
@@ -167,7 +159,7 @@ export default function AboutPage({ locale }) {
     title: saved?.intro?.title || fallback.title,
     paragraph: saved?.intro?.paragraph || fallback.paragraph,
   };
-  const available = countryCounterKeys.filter(
+  const available = [countryCounterKeys[1], countryCounterKeys[0], ...countryCounterKeys.slice(2)].filter(
     (counter) =>
       data?.counters?.[counter] !== null &&
       data?.counters?.[counter] !== undefined,
@@ -184,17 +176,17 @@ export default function AboutPage({ locale }) {
   return (
     <main
       lang={locale}
-      className="px-5 pb-12 pt-6 sm:px-8 sm:pb-16 sm:pt-8 lg:px-12 lg:pb-20 lg:pt-10 xl:px-24 xl:pb-[var(--section-gap-xl)]"
+      className="pb-10 pt-6 sm:pb-14 sm:pt-8 lg:pb-16 lg:pt-10"
     >
       {status === "error" && (
-        <p role="alert" className="mb-4 text-sm text-muted">
+        <p role="alert" className="mb-4 px-5 text-sm text-muted sm:px-8 lg:px-12">
           {m.loadFailed}
         </p>
       )}
       <section
         aria-labelledby="about-page-title"
         aria-busy={loading}
-        className="grid items-center gap-6 md:gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-16 xl:gap-24"
+        className="grid items-center gap-6 px-5 sm:px-8 md:gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-16 lg:px-12 xl:gap-24"
       >
         <div>
           <p className="text-sm font-bold uppercase tracking-[0.18em] text-brand-primary sm:text-base">
@@ -202,11 +194,11 @@ export default function AboutPage({ locale }) {
           </p>
           <h1
             id="about-page-title"
-            className="mt-5 font-heading text-3xl font-bold leading-tight text-ink sm:text-4xl xl:text-5xl"
+            className="mt-3 font-heading text-3xl font-bold leading-tight text-ink sm:mt-5 sm:text-4xl xl:text-5xl"
           >
             {loading ? <Skeleton className="h-10 w-3/4" /> : intro.title}
           </h1>
-          <div className="mt-6 text-justify text-base leading-8 text-muted sm:text-lg">
+          <div className="mt-4 text-justify text-base leading-8 text-muted sm:mt-6 sm:text-lg">
             {loading ? (
               <div className="space-y-3">
                 <Skeleton className="h-5 w-full" />
@@ -257,9 +249,9 @@ export default function AboutPage({ locale }) {
         </div>
         <div className="relative w-full pt-4 md:pt-8 lg:pt-10">
           {loading ? (
-            <Skeleton className="h-64 w-full rounded-lg sm:h-72 md:h-80 lg:h-[400px] xl:h-[460px]" />
+            <Skeleton className="h-64 w-full rounded-md sm:h-72 md:h-80 lg:h-[400px] xl:h-[460px]" />
           ) : (
-            <div className="h-64 overflow-hidden rounded-lg bg-brand-primary/5 sm:h-72 md:h-80 lg:h-[400px] xl:h-[460px]">
+            <div className="h-64 overflow-hidden rounded-md bg-brand-primary/5 sm:h-72 md:h-80 lg:h-[400px] xl:h-[460px]">
               {data?.images?.intro && (
                 <img
                   src={data.images.intro}
@@ -283,7 +275,7 @@ export default function AboutPage({ locale }) {
       </section>
       <div
         aria-busy={loading}
-        className="mt-12 sm:mt-16 lg:mt-20 xl:mt-[var(--section-gap-xl)]"
+        className="mt-12 px-5 sm:mt-16 sm:px-8 lg:mt-20 lg:px-12 xl:mt-[var(--section-gap-xl)] xl:px-24"
       >
         <div className="grid items-stretch gap-5 md:grid-cols-2">
           <PurposeColumn
@@ -308,6 +300,7 @@ export default function AboutPage({ locale }) {
           </p>
         )}
       </div>
+      <TeamSection locale={locale} />
     </main>
   );
 }

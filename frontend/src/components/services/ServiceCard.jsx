@@ -98,10 +98,10 @@ export default function ServiceCard({ service, locale, missing }) {
           <Icon
             aria-hidden="true"
             strokeWidth={1.7}
-            className="size-12 text-brand-primary transition-transform duration-300 group-hover:-translate-y-1 group-focus-visible:-translate-y-1 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 motion-reduce:group-focus-visible:translate-y-0"
+            className="size-12 text-brand-primary transition-transform duration-500 ease-out group-hover:-translate-y-1 group-hover:rotate-6 group-focus-visible:-translate-y-1 group-focus-visible:rotate-6 motion-reduce:transition-none motion-reduce:group-hover:transform-none motion-reduce:group-focus-visible:transform-none"
           />
         )}
-        <h3 className="mt-4 font-heading text-xl font-bold text-ink sm:text-2xl">
+        <h3 className="relative mt-4 font-heading text-xl font-bold text-ink after:absolute after:-bottom-1 after:start-0 after:h-0.5 after:w-full after:origin-center after:scale-x-0 after:bg-brand-primary after:transition-transform after:duration-500 group-hover:after:scale-x-100 group-focus-visible:after:scale-x-100 motion-reduce:after:transition-none sm:text-2xl">
           {loading ? (
             <Skeleton className="h-7 w-36" />
           ) : (
@@ -125,7 +125,7 @@ export default function ServiceCard({ service, locale, missing }) {
       <span className="absolute bottom-0 start-0 grid h-[40px] w-[60px] place-items-center text-white">
         <svg
           aria-hidden="true"
-          className="absolute inset-0 size-full text-brand-primary"
+          className="absolute inset-0 size-full text-brand-primary transition-colors duration-300 group-hover:text-brand-primary-hover group-focus-visible:text-brand-primary-hover motion-reduce:transition-none"
           viewBox="0 0 60 40"
         >
           <rect

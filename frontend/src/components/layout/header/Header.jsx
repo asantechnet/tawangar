@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Award, BriefcaseBusiness, GraduationCap, Handshake, House, Images, Info, MoreHorizontal, Phone, Plane, Wrench, X } from "lucide-react";
+import { Award, BriefcaseBusiness, GraduationCap, Handshake, House, Images, Info, MoreHorizontal, Phone, Plane, Users, Wrench, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { assetUrl, navigationItems } from "../../../config/site";
 import { localizedPath } from "../../../lib/localizedPath";
@@ -11,7 +11,7 @@ import Input from "../../ui/Input";
 import RrswoLogo from "../../brand/RrswoLogo";
 import Button from "../../ui/Button";
 
-const navigationIcons = { home: House, studyAbroad: Plane, services: Wrench, achievements: Award, scholarships: GraduationCap, blog: Images, more: MoreHorizontal, about: Info, partners: Handshake, jobs: BriefcaseBusiness };
+const navigationIcons = { home: House, studyAbroad: Plane, services: Wrench, achievements: Award, scholarships: GraduationCap, blog: Images, more: MoreHorizontal, about: Info, team: Users, partners: Handshake, jobs: BriefcaseBusiness };
 
 export default function Header({ locale, slug }) {
   const { t } = useTranslation();

@@ -4,6 +4,7 @@ import { messages } from "./messages";
 import { dashboardMessages } from "../dashboard/dashboardMessages";
 import { administratorProfileMessages } from "../dashboard/administratorProfileMessages";
 import { authMessages } from "../auth/authMessages";
+import { teamMessages } from "../content/teamMessages";
 import { processMessages } from "../content/processMessages";
 
 const headerTranslations = {
@@ -24,10 +25,12 @@ const headerTranslations = {
 const localizedMessages = Object.fromEntries(
   Object.entries({ ...messages, ...headerTranslations }).map(([locale, translation]) => [locale, {
     ...translation,
+    navigation: { ...translation.navigation, team: teamMessages[locale].title },
     dashboard: {
       ...dashboardMessages[locale],
       ...translation.dashboard,
       process: processMessages[locale].title,
+      team: teamMessages[locale].title,
       profile: administratorProfileMessages[locale],
     },
     auth: authMessages[locale],

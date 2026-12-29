@@ -44,6 +44,8 @@ import ServiceListPage from "./dashboard/pages/ServiceListPage";
 import ServiceEditorPage from "./dashboard/pages/ServiceEditorPage";
 import { ProcessListPage } from "./dashboard/pages/ProcessListPage";
 import ProcessEditorPage from "./dashboard/pages/ProcessEditorPage";
+import TeamListPage from "./dashboard/pages/TeamListPage";
+import TeamEditorPage from "./dashboard/pages/TeamEditorPage";
 import AchievementListPage from "./dashboard/pages/AchievementListPage";
 import AchievementEditorPage from "./dashboard/pages/AchievementEditorPage";
 import TestimonialListPage from "./dashboard/pages/TestimonialListPage";
@@ -121,6 +123,12 @@ function LocalizedSite() {
             <HomeHeroSettingsPage locale={requestedLocale} />
           ) : dashboardPath === "study-abroad" ? (
             <StudyCountryListPage locale={requestedLocale} />
+          ) : dashboardPath === "team-members" ? (
+            <TeamListPage locale={requestedLocale} />
+          ) : dashboardPath === "team-members/new" ? (
+            <TeamEditorPage locale={requestedLocale} />
+          ) : /^team-members\/\d+\/edit$/.test(dashboardPath) ? (
+            <TeamEditorPage locale={requestedLocale} id={dashboardPath.split("/")[1]} />
           ) : dashboardPath === "achievements" ? (
             <AchievementListPage locale={requestedLocale} />
           ) : dashboardPath === "achievements/new" ? (

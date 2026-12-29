@@ -21,6 +21,7 @@ use App\Http\Controllers\Api\PublicVacancyController;
 use App\Http\Controllers\Api\SectionSettingsController;
 use App\Http\Controllers\Api\ServiceController;
 use App\Http\Controllers\Api\StudyCountryController;
+use App\Http\Controllers\Api\TeamMemberController;
 use App\Http\Controllers\Api\TestimonialController;
 use App\Http\Controllers\Api\VacancyController;
 use Illuminate\Support\Facades\Route;
@@ -48,6 +49,7 @@ Route::middleware('auth:sanctum')->get('/about-settings/edit', [AboutSettingsCon
 Route::middleware('auth:sanctum')->put('/about-settings', [AboutSettingsController::class, 'update']);
 Route::get('/public/blog-posts', [PublicBlogController::class, 'index']);
 Route::get('/public/services', [ServiceController::class, 'publicIndex']);
+Route::get('/public/team-members', [TeamMemberController::class, 'publicIndex']);
 Route::get('/public/achievements', [AchievementController::class, 'publicIndex']);
 Route::get('/public/testimonials', [TestimonialController::class, 'publicIndex']);
 Route::get('/public/process-steps', [ProcessStepController::class, 'publicIndex']);
@@ -68,6 +70,7 @@ Route::middleware('auth:sanctum')->apiResource('media', MediaController::class)
 
 Route::middleware('auth:sanctum')->group(function (): void {
     Route::apiResource('services', ServiceController::class);
+    Route::apiResource('team-members', TeamMemberController::class)->parameters(['team-members' => 'teamMember']);
     Route::apiResource('achievements', AchievementController::class);
     Route::apiResource('testimonials', TestimonialController::class);
     Route::apiResource('process-steps', ProcessStepController::class)->parameters(['process-steps' => 'processStep']);

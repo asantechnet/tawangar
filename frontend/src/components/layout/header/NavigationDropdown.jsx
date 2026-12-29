@@ -53,7 +53,7 @@ export default function NavigationDropdown({ item, locale, slug, mobile = false,
       >
         <div className={mobile
           ? "min-h-0 overflow-hidden"
-          : "overflow-hidden rounded-2xl border border-brand-primary/10 bg-white p-2 text-ink shadow-[0_16px_45px_rgba(20,45,28,0.12)]"}>
+          : "overflow-hidden rounded-2xl border border-brand-primary/10 bg-white p-2 text-ink"}>
           <div className={mobile ? "ms-2 my-3 space-y-1 border-s border-brand-primary/15 ps-4" : "space-y-1"}>
             {item.children.map((child) => { const ChildIcon = icons[child.key]; return (
               <Link

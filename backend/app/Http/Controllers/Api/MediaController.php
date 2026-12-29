@@ -15,6 +15,7 @@ use App\Models\HomeHeroSetting;
 use App\Models\MediaItem;
 use App\Models\Service;
 use App\Models\StudyCountry;
+use App\Models\TeamMember;
 use App\Models\Testimonial;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -142,6 +143,9 @@ class MediaController extends Controller
             $usage[] = 'home.hero_image';
         }
 
+        if (TeamMember::query()->where('media_id', $media->id)->exists()) {
+            $usage[] = 'team.image';
+        }
         if (Achievement::query()->where('media_id', $media->id)->exists()) {
             $usage[] = 'achievement.image';
         }

@@ -20,14 +20,14 @@ export function AchievementCard({ item, locale }) {
   const name = achievementText(item?.translations, locale, "name");
   const country = achievementCountry(item, locale);
   return (
-    <article className="relative mx-auto h-full w-full max-w-[17.5rem] px-4 py-5">
+    <article className={`relative mx-auto h-full w-full max-w-[17.5rem] px-4 py-5 ${item ? "group" : ""}`}>
       <span
         aria-hidden="true"
-        className="absolute end-0 top-10 h-28 w-12 rounded-2xl bg-gradient-to-b from-rose-300 to-brand-primary"
+        className="absolute end-0 top-10 h-28 w-12 rounded-2xl bg-gradient-to-b from-rose-300 to-brand-primary transition-transform duration-500 ease-out group-hover:-translate-y-4 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
       />
       <span
         aria-hidden="true"
-        className="absolute bottom-9 start-0 h-28 w-12 rounded-2xl bg-gradient-to-b from-rose-300 to-brand-primary"
+        className="absolute bottom-9 start-0 h-28 w-12 rounded-2xl bg-gradient-to-b from-rose-300 to-brand-primary transition-transform duration-500 ease-out group-hover:translate-y-4 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
       />
       <div className="relative flex h-full flex-col rounded-lg bg-white p-4 text-center shadow-[0_6px_20px_rgba(0,0,0,0.10)] sm:rounded-2xl">
         {!item ? (
@@ -43,7 +43,7 @@ export function AchievementCard({ item, locale }) {
                 <img
                   src={item.image}
                   alt={name}
-                  className="size-full object-cover"
+                  className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                   loading="lazy"
                 />
               )}
@@ -62,7 +62,7 @@ export function AchievementCard({ item, locale }) {
             )}
             {country && (
               <p
-                className="mx-auto mt-2 w-full max-w-40 border-t border-neutral-300 pt-2 text-sm font-semibold text-brand-primary"
+                className="mx-auto mt-2 w-full max-w-40 border-t border-neutral-300 pt-2 text-sm font-semibold text-brand-primary transition-colors duration-300 group-hover:border-brand-primary/60 motion-reduce:transition-none"
                 dir="auto"
               >
                 {country}

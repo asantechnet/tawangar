@@ -20,6 +20,8 @@ import { HomeHeroLoading } from "../pages/HomeHeroSettingsPage";
 import { SectionSettingsLoading } from "../pages/SectionSettingsPage";
 import { ProcessListPage } from "../pages/ProcessListPage";
 import { ProcessEditorSkeleton } from "../pages/ProcessEditorPage";
+import TeamListPage from "../pages/TeamListPage";
+import { TeamMemberEditorSkeleton } from "../pages/TeamEditorPage";
 import AchievementListPage from "../pages/AchievementListPage";
 import { AchievementEditorSkeleton } from "../pages/AchievementEditorPage";
 import TestimonialListPage from "../pages/TestimonialListPage";
@@ -47,6 +49,8 @@ function DashboardPageLoading({ locale, path }) {
   if (path === "testimonial") return <TestimonialListPage locale={locale} skeleton />;
   if (path === "testimonial/new" || /^testimonial\/\d+\/edit$/.test(path)) return <TestimonialEditorSkeleton locale={locale} isNew={path === "testimonial/new"} />;
   if (path === "process") return <ProcessListPage locale={locale} skeleton />;
+  if (path === "team-members") return <TeamListPage locale={locale} skeleton />;
+  if (path === "team-members/new" || /^team-members\/\d+\/edit$/.test(path)) return <TeamMemberEditorSkeleton locale={locale} isNew={path === "team-members/new"} />;
   if (path === "achievements") return <AchievementListPage locale={locale} skeleton />;
   if (path === "achievements/new" || /^achievements\/\d+\/edit$/.test(path)) return <AchievementEditorSkeleton locale={locale} isNew={path === "achievements/new"} />;
   if (path === "process/new" || /^process\/\d+\/edit$/.test(path)) return <ProcessEditorSkeleton locale={locale} id={path === "process/new" ? undefined : path.split("/")[1]} />;
