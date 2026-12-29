@@ -96,7 +96,7 @@ function LocalizedSite() {
       <DashboardAccess locale={requestedLocale} path={dashboardPath}>
         <DashboardLayout activePath={dashboardPath} locale={requestedLocale}>
           {dashboardPath === "" ? (
-            <DashboardOverviewPage locale={locale} />
+            <DashboardOverviewPage locale={requestedLocale} />
           ) : dashboardPath === "profile" ? (
             <AdministratorProfilePage locale={locale} />
           ) : dashboardPath === "footer" ? (
@@ -116,7 +116,7 @@ function LocalizedSite() {
           ) : /^testimonial\/\d+\/edit$/.test(dashboardPath) ? (
             <TestimonialEditorPage locale={requestedLocale} id={dashboardPath.split("/")[1]} />
           ) : dashboardPath === "about" ? (
-            <AboutSettingsPage locale={locale} />
+            <AboutSettingsPage locale={requestedLocale} />
           ) : dashboardPath === "home" ? (
             <HomeHeroSettingsPage locale={requestedLocale} />
           ) : dashboardPath === "study-abroad" ? (
@@ -205,7 +205,7 @@ function LocalizedSite() {
           ) : page.key === "studyAbroad" ? (
             <StudyAbroadPage locale={requestedLocale} />
           ) : page.key === "about" ? (
-            <AboutPage locale={locale} />
+            <AboutPage locale={requestedLocale} />
           ) : page.key === "services" ? (
             <ServicesPage key={requestedLocale} locale={requestedLocale} />
           ) : page.key === "achievements" ? (

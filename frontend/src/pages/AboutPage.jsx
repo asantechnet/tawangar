@@ -1,69 +1,313 @@
-import { useEffect } from "react";
-import { useLocation } from "react-router-dom";
-import { aboutPageContent } from "../content/aboutPageContent";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, Binoculars, Route, Trophy } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { aboutSettingsMessages } from "../content/aboutSettingsMessages";
+import {
+  countryCounterKeys,
+  countryDetailsMessages,
+} from "../content/countryDetailsMessages";
+import { aboutIntroDefaults } from "../content/aboutIntroDefaults";
 import useAboutContent from "../content/useAboutContent";
+import { localizedPath } from "../lib/localizedPath";
+import Button from "../components/ui/Button";
 import Skeleton from "../components/ui/Skeleton";
 
-function AboutRow({ id, image, imageAlt, title, paragraph, imageFirst = false, headingLevel = "h2", loading = false }) {
-  const Heading = headingLevel;
-
+function Statistic({ value, label, locale, floating = false }) {
+  const target = Number(value);
+  const [display, setDisplay] = useState(0);
+  const element = useRef(null);
+  useEffect(() => {
+    const node = element.current;
+    if (!node) return undefined;
+    let frame = 0;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          setDisplay(target);
+          return;
+        }
+        let start;
+        const tick = (time) => {
+          start ??= time;
+          const progress = Math.min((time - start) / 1400, 1);
+          setDisplay(Math.round(target * (1 - (1 - progress) ** 3)));
+          if (progress < 1) frame = window.requestAnimationFrame(tick);
+        };
+        frame = window.requestAnimationFrame(tick);
+      },
+      { threshold: 0.35 },
+    );
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+      window.cancelAnimationFrame(frame);
+    };
+  }, [target]);
   return (
-    <section id={id} className="scroll-mt-[4.75rem] px-5 py-4 sm:px-8 lg:scroll-mt-[5.5rem] lg:px-12 lg:py-5">
-      <div className="mx-auto grid overflow-hidden rounded-[1.5rem] bg-brand-primary/5 lg:grid-cols-2">
-        <div
-          className={`h-64 max-h-64 overflow-hidden sm:h-96 sm:max-h-96 lg:relative lg:h-auto lg:max-h-none lg:self-stretch ${
-            imageFirst ? "order-1" : "order-1 lg:order-2"
-          }`}
-        >
-          {loading ? <Skeleton className="h-full w-full rounded-none lg:absolute lg:inset-0" /> : image && <img
+    <div
+      ref={element}
+      className={
+        floating
+          ? "rounded-lg bg-white px-5 py-4 shadow-[0_1rem_2.5rem_rgba(0,0,0,0.12)]"
+          : "min-w-0"
+      }
+    >
+      {floating && (
+        <Trophy
+          aria-hidden="true"
+          className="mb-3 size-6 text-brand-primary"
+          strokeWidth={1.8}
+        />
+      )}
+      <p
+        aria-label={`${new Intl.NumberFormat(locale).format(target)}+`}
+        className="font-heading text-3xl font-extrabold leading-none text-brand-primary sm:text-4xl xl:text-5xl"
+      >
+        <bdi aria-hidden="true">
+          {new Intl.NumberFormat(locale).format(display)}+
+        </bdi>
+      </p>
+      <p className="mt-2 text-sm font-bold leading-5 text-muted sm:text-base">
+        {label}
+      </p>
+    </div>
+  );
+}
+
+function PurposeColumn({
+  id,
+  content,
+  image,
+  icon: Icon,
+  imageFirst,
+  loading,
+}) {
+  const picture = (
+    <div className="h-48 overflow-hidden rounded-xl bg-brand-primary/5 sm:h-56">
+      {loading ? (
+        <Skeleton className="size-full" />
+      ) : (
+        image && (
+          <img
             src={image}
-            alt={imageAlt}
-            className="h-full max-h-full w-full object-cover lg:absolute lg:inset-0"
-          />}
-        </div>
-        <div
-          className={`flex flex-col justify-center px-7 py-10 sm:px-12 sm:py-14 lg:px-14 xl:px-20 ${
-            imageFirst ? "order-2" : "order-2 lg:order-1"
-          }`}
-        >
-          <span aria-hidden="true" className="mb-6 h-1 w-10 rounded-full bg-brand-secondary" />
-          <Heading className="font-heading text-3xl font-bold leading-tight tracking-tight text-brand-primary sm:text-4xl">
-            {loading ? <Skeleton className="h-9 w-4/5" /> : title}
-          </Heading>
-          <div className="mt-6 text-base leading-8 text-muted sm:text-lg">
-            {loading ? <div className="space-y-3" aria-hidden="true"><Skeleton className="h-5 w-full" /><Skeleton className="h-5 w-full" /><Skeleton className="h-5 w-full" /><Skeleton className="h-5 w-full" /><Skeleton className="h-5 w-full" /></div> : <p className="whitespace-pre-line">{paragraph}</p>}
+            alt=""
+            className="size-full object-cover"
+            loading="lazy"
+          />
+        )
+      )}
+    </div>
+  );
+  const text = (
+    <div className="flex flex-1 flex-col items-center justify-center rounded-xl bg-white px-6 py-10 text-center shadow-[0_8px_30px_rgba(0,0,0,0.06)] sm:px-10 sm:py-12">
+      {loading ? (
+        <>
+          <Skeleton className="size-16" />
+          <Skeleton className="mt-6 h-8 w-40 max-w-full" />
+          <div className="mt-5 w-full space-y-3">
+            <Skeleton className="h-5 w-full" />
+            <Skeleton className="h-5 w-full" />
+            <Skeleton className="mx-auto h-5 w-4/5" />
           </div>
-        </div>
-      </div>
+        </>
+      ) : (
+        <>
+          <Icon
+            aria-hidden="true"
+            strokeWidth={1.8}
+            className="size-14 text-brand-primary sm:size-16"
+          />
+          <h2 className="mt-6 font-heading text-2xl font-bold text-ink sm:text-3xl">
+            {content?.title}
+          </h2>
+          <p className="mt-4 whitespace-pre-line text-base leading-8 text-gray-10 sm:text-lg">
+            {content?.paragraph}
+          </p>
+        </>
+      )}
+    </div>
+  );
+  return (
+    <section id={id} className="flex scroll-mt-24 flex-col gap-5">
+      {imageFirst ? (
+        <>
+          {picture}
+          {text}
+        </>
+      ) : (
+        <>
+          {text}
+          {picture}
+        </>
+      )}
     </section>
   );
 }
 
 export default function AboutPage({ locale }) {
-  const content = aboutPageContent[locale];
+  const { t } = useTranslation();
+  const m = aboutSettingsMessages[locale] ?? aboutSettingsMessages.en;
+  const labels = countryDetailsMessages[locale] ?? countryDetailsMessages.en;
   const { status, data } = useAboutContent();
   const { hash, key } = useLocation();
-
   useEffect(() => {
-    if (hash === "#our-mission" || hash === "#our-vision") {
+    if (
+      (hash === "#our-mission" || hash === "#our-vision") &&
+      status !== "loading"
+    )
       document.getElementById(hash.slice(1))?.scrollIntoView();
-    }
   }, [hash, key, status, locale]);
+  const loading = status === "loading";
   const saved = data?.translations?.[locale];
-  const row = (section) => data?.translations && !saved?.[section]
-    ? { ...content[section], title: "", paragraph: "" }
-    : { ...content[section], ...saved?.[section] };
-  const notice = locale === "fa" ? "محتوای این زبان در دسترس نیست." : locale === "ps" ? "د دې ژبې منځپانګه نشته." : "Content is unavailable in this language.";
-  const errorNotice = locale === "fa" ? "بارگذاری محتوای ذخیره‌شده ممکن نشد." : locale === "ps" ? "خوندي منځپانګه پورته نه شوه." : "Saved content could not be loaded.";
-
+  const fallback = aboutIntroDefaults[locale] ?? aboutIntroDefaults.en;
+  const intro = {
+    title: saved?.intro?.title || fallback.title,
+    paragraph: saved?.intro?.paragraph || fallback.paragraph,
+  };
+  const available = countryCounterKeys.filter(
+    (counter) =>
+      data?.counters?.[counter] !== null &&
+      data?.counters?.[counter] !== undefined,
+  );
+  const fourth = countryCounterKeys[3];
+  const action =
+    {
+      en: "Our Services",
+      fa: "خدمات ما",
+      ps: "زموږ خدمتونه",
+      tr: "Hizmetlerimiz",
+      de: "Unsere Leistungen",
+    }[locale] ?? "Our Services";
   return (
-    <main className="bg-white pb-4 pt-4 lg:pb-10 lg:pt-10">
-      {status === "error" && <p role="alert" className="mx-auto px-5 text-sm text-muted">{errorNotice}</p>}
-      {status === "ready" && !saved && <p role="status" className="mx-auto px-5 text-sm text-muted">{notice}</p>}
-      {status === "loading" ? <div role="status" aria-busy="true"><span className="sr-only">Loading</span><AboutRow id="our-mission" loading /><AboutRow id="our-vision" loading imageFirst /></div> : saved && <>
-        <AboutRow id="our-mission" image={data?.images?.overview} {...row("overview")} />
-        <AboutRow id="our-vision" image={data?.images?.approach} imageFirst {...row("approach")} />
-      </>}
+    <main
+      lang={locale}
+      className="px-5 pb-12 pt-6 sm:px-8 sm:pb-16 sm:pt-8 lg:px-12 lg:pb-20 lg:pt-10 xl:px-24 xl:pb-[var(--section-gap-xl)]"
+    >
+      {status === "error" && (
+        <p role="alert" className="mb-4 text-sm text-muted">
+          {m.loadFailed}
+        </p>
+      )}
+      <section
+        aria-labelledby="about-page-title"
+        aria-busy={loading}
+        className="grid items-center gap-6 md:gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-16 xl:gap-24"
+      >
+        <div>
+          <p className="text-sm font-bold uppercase tracking-[0.18em] text-brand-primary sm:text-base">
+            {t("navigation.about")}
+          </p>
+          <h1
+            id="about-page-title"
+            className="mt-5 font-heading text-3xl font-bold leading-tight text-ink sm:text-4xl xl:text-5xl"
+          >
+            {loading ? <Skeleton className="h-10 w-3/4" /> : intro.title}
+          </h1>
+          <div className="mt-6 text-justify text-base leading-8 text-muted sm:text-lg">
+            {loading ? (
+              <div className="space-y-3">
+                <Skeleton className="h-5 w-full" />
+                <Skeleton className="h-5 w-full" />
+                <Skeleton className="h-5 w-4/5" />
+              </div>
+            ) : (
+              <p className="whitespace-pre-line">{intro.paragraph}</p>
+            )}
+          </div>
+          <Button
+            as={Link}
+            to={localizedPath(locale, "services")}
+            variant="unstyled"
+            size="none"
+            className="mt-4 inline-flex items-center gap-2 font-bold text-brand-primary hover:text-[var(--brand-primary-hover)] focus-visible:outline focus-visible:outline-2"
+            endIcon={<ArrowRight aria-hidden="true" className="size-4 rtl:rotate-180" />}
+          >
+            {action}
+          </Button>
+          {loading ? (
+            <div className="mt-8 grid grid-cols-2 gap-4 border-t-2 border-border pt-6 md:grid-cols-4 lg:grid-cols-3">
+              {[0, 1, 2, 3].map((item) => (
+                <Skeleton
+                  key={item}
+                  className={`h-20 ${item === 3 ? "lg:hidden" : ""}`}
+                />
+              ))}
+            </div>
+          ) : (
+            available.length > 0 && (
+              <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-6 border-t-2 border-border pt-6 md:grid-cols-4 lg:grid-cols-3">
+                {available.map((counter) => (
+                  <div
+                    key={counter}
+                    className={counter === fourth ? "lg:hidden" : ""}
+                  >
+                    <Statistic
+                      value={data.counters[counter]}
+                      label={labels[counter]}
+                      locale={locale}
+                    />
+                  </div>
+                ))}
+              </div>
+            )
+          )}
+        </div>
+        <div className="relative w-full pt-4 md:pt-8 lg:pt-10">
+          {loading ? (
+            <Skeleton className="h-64 w-full rounded-lg sm:h-72 md:h-80 lg:h-[400px] xl:h-[460px]" />
+          ) : (
+            <div className="h-64 overflow-hidden rounded-lg bg-brand-primary/5 sm:h-72 md:h-80 lg:h-[400px] xl:h-[460px]">
+              {data?.images?.intro && (
+                <img
+                  src={data.images.intro}
+                  alt=""
+                  className="size-full object-cover"
+                />
+              )}
+            </div>
+          )}
+          {!loading && available.includes(fourth) && (
+            <div className="absolute end-3 top-3 z-10 hidden lg:block">
+              <Statistic
+                floating
+                value={data.counters[fourth]}
+                label={labels[fourth]}
+                locale={locale}
+              />
+            </div>
+          )}
+        </div>
+      </section>
+      <div
+        aria-busy={loading}
+        className="mt-12 sm:mt-16 lg:mt-20 xl:mt-[var(--section-gap-xl)]"
+      >
+        <div className="grid items-stretch gap-5 md:grid-cols-2">
+          <PurposeColumn
+            id="our-mission"
+            content={saved?.overview}
+            image={data?.images?.overview}
+            icon={Route}
+            imageFirst
+            loading={loading}
+          />
+          <PurposeColumn
+            id="our-vision"
+            content={saved?.approach}
+            image={data?.images?.approach}
+            icon={Binoculars}
+            loading={loading}
+          />
+        </div>
+        {!loading && !saved && (
+          <p role="status" className="mt-5 text-center text-sm text-muted">
+            {m.missing}
+          </p>
+        )}
+      </div>
     </main>
   );
 }

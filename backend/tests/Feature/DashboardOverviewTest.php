@@ -41,7 +41,7 @@ class DashboardOverviewTest extends TestCase
         $this->getJson('/api/dashboard/overview?locale=xx')->assertUnprocessable();
         $response = $this->getJson('/api/dashboard/overview?locale=fa')->assertOk();
         $response->assertJsonPath('data.summaries.0.value', 0)->assertJsonPath('data.summaries.1.value', 0)
-            ->assertJsonPath('data.summaries.2.value', 0)
+            ->assertJsonPath('data.summaries.2.value', 0)->assertJsonPath('data.summaries.3.value', 0)
             ->assertJsonCount(6, 'data.publishing')->assertJsonCount(0, 'data.attention')->assertJsonCount(0, 'data.recentContent');
         $response->assertJsonMissingPath('data.publishing.0.products')->assertJsonMissingPath('data.productDaily');
     }
@@ -69,6 +69,7 @@ class DashboardOverviewTest extends TestCase
         $jobDraft->translations()->create(['locale' => 'en', 'title' => 'Draft job']);
         $response = $this->getJson('/api/dashboard/overview?locale=en')->assertOk();
         $response->assertJsonPath('data.summaries.0.value', 3)->assertJsonPath('data.summaries.1.value', 3)->assertJsonPath('data.summaries.2.value', 2)
+            ->assertJsonPath('data.summaries.3.value', 1)
             ->assertJsonPath('data.publishing.0.id', '2026-07')->assertJsonPath('data.publishing.0.blogPosts', 1)
             ->assertJsonPath('data.publishing.5.blogPosts', 1)->assertJsonCount(4, 'data.recentContent');
         $attention = collect($response->json('data.attention'));

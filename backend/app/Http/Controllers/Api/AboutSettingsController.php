@@ -38,10 +38,17 @@ class AboutSettingsController extends Controller
                 $rules["$prefix.paragraph"] = ['required', 'string', $section === 'home' ? 'max:1000' : 'max:500'];
             }
             $rules["translations.$locale.home.subtitle"] = ['required', 'string', 'max:80'];
+            $rules["translations.$locale.intro"] = ['sometimes', 'array:title,paragraph'];
+            $rules["translations.$locale.intro.title"] = ['nullable', 'string', 'max:80'];
+            $rules["translations.$locale.intro.paragraph"] = ['nullable', 'string', 'max:500'];
         }
         $rules['translations'] = ['required', 'array:en,fa,ps,tr,de', 'required_array_keys:en,fa,ps,tr,de'];
-        foreach (['home_media_id', 'overview_media_id', 'approach_media_id'] as $field) {
+        foreach (['home_media_id', 'overview_media_id', 'approach_media_id', 'intro_media_id'] as $field) {
             $rules[$field] = ['nullable', 'integer', Rule::exists('media_items', 'id')->whereIn('mime_type', ['image/jpeg', 'image/png', 'image/webp'])];
+        }
+        $rules['counters'] = ['sometimes', 'array:students_in_process,visas_approved,admissions,partner_universities'];
+        foreach (['students_in_process', 'visas_approved', 'admissions', 'partner_universities'] as $counter) {
+            $rules["counters.$counter"] = ['nullable', 'integer', 'min:0', 'max:1000000000'];
         }
         $validated = $request->validate($rules);
         $translations = [];
@@ -53,10 +60,19 @@ class AboutSettingsController extends Controller
                     array_flip($allowed),
                 );
             }
+            if (array_key_exists('intro', $validated['translations'][$locale])) {
+                $translations[$locale]['intro'] = $validated['translations'][$locale]['intro'];
+            }
         }
         $validated['translations'] = $translations;
         $setting = DB::transaction(function () use ($validated): AboutSetting {
             $setting = AboutSetting::query()->where('site_key', 'site')->lockForUpdate()->firstOrNew(['site_key' => 'site']);
+            $existing = $setting->translations ?? [];
+            foreach (['en', 'fa', 'ps', 'tr', 'de'] as $locale) {
+                if (! array_key_exists('intro', $validated['translations'][$locale]) && isset($existing[$locale]['intro'])) {
+                    $validated['translations'][$locale]['intro'] = $existing[$locale]['intro'];
+                }
+            }
             $setting->fill($validated);
             $setting->save();
 
@@ -69,18 +85,19 @@ class AboutSettingsController extends Controller
     private function content(?AboutSetting $setting, bool $includeMediaIds): array
     {
         $images = [];
-        foreach (['home', 'overview', 'approach'] as $section) {
+        foreach (['home', 'overview', 'approach', 'intro'] as $section) {
             $id = $setting?->{"{$section}_media_id"};
             $media = $id ? MediaItem::query()->find($id) : null;
             $images[$section] = $media && Storage::disk('public')->exists($media->path) ? $media->url() : null;
         }
 
-        $content = ['translations' => $setting?->translations, 'images' => $images];
+        $content = ['translations' => $setting?->translations, 'images' => $images, 'counters' => $setting?->counters];
         if ($includeMediaIds) {
             $content['media_ids'] = $setting ? [
                 'home' => $setting->home_media_id,
                 'overview' => $setting->overview_media_id,
                 'approach' => $setting->approach_media_id,
+                'intro' => $setting->intro_media_id,
             ] : null;
         }
 

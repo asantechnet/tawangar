@@ -21,15 +21,15 @@ function NavLink({ activePath, collapsed, item, locale, onNavigate }) {
   const link = (
     <Link
       aria-current={active ? "page" : undefined}
-      className={`group flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-bold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary focus-visible:ring-offset-2 ${
-        active ? "bg-brand-primary text-white shadow-sm" : "text-ink hover:bg-brand-secondary/10 hover:text-brand-primary"
+      className={`group relative my-[.18rem] flex min-h-11 items-center gap-3 rounded-md px-3 text-[.8125rem] font-medium transition hover:bg-brand-secondary/10 hover:text-brand-primary active:scale-[.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary focus-visible:ring-offset-2 ${
+        active ? "bg-brand-secondary/10 text-brand-primary hover:translate-x-0" : "text-ink rtl:hover:translate-x-0.5 ltr:hover:-translate-x-0.5"
       } ${collapsed ? "justify-center px-2" : ""}`}
       onClick={onNavigate}
       to={navPath(locale, item.path)}
     >
-      <Icon aria-hidden="true" className={`size-4 shrink-0 ${active ? "" : "text-muted group-hover:text-brand-primary"}`} />
+      <span aria-hidden="true" className={`pointer-events-none absolute start-[-.75rem] h-[55%] w-[3px] rounded-full bg-brand-secondary transition-opacity duration-200 ${active ? "opacity-100" : "opacity-0"}`} />
+      <Icon aria-hidden="true" className="size-[18px] shrink-0" />
       <span className={collapsed ? "sr-only" : "min-w-0 flex-1 truncate"}>{t(`dashboard.${item.key}`)}</span>
-      {active && !collapsed && <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-brand-secondary ring-2 ring-white/45" />}
     </Link>
   );
 
@@ -60,7 +60,7 @@ export default function DashboardSidebar({ activePath, className = "", collapsed
         <div className="space-y-1">
           {dashboardNavigation.filter((item) => item.group === "primary" || item.group === "content" || item.key === "about").map((item) => item.key === "about" ? (
             <div key="about-group">
-              <button type="button" aria-expanded={aboutOpen} onClick={() => setAboutOpen((open) => !open)} className={`flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-start text-sm font-bold text-ink transition-colors hover:bg-brand-secondary/10 hover:text-brand-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary focus-visible:ring-offset-2 ${collapsed ? "justify-center px-2" : ""}`}>
+              <button type="button" aria-expanded={aboutOpen} onClick={() => setAboutOpen((open) => !open)} className={`flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-start text-[.8125rem] font-medium text-ink transition hover:bg-brand-secondary/10 hover:text-brand-primary active:scale-[.97] rtl:hover:translate-x-0.5 ltr:hover:-translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary focus-visible:ring-offset-2 ${collapsed ? "justify-center px-2" : ""}`}>
                 <Info aria-hidden="true" className="size-4 shrink-0 text-muted" />
                 <span className={collapsed ? "sr-only" : "min-w-0 flex-1 truncate"}>{t("dashboard.about")}</span>
                 {!collapsed && <ChevronDown aria-hidden="true" className={`size-4 transition-transform duration-200 motion-reduce:transition-none ${aboutOpen ? "rotate-180" : ""}`} />}
@@ -75,7 +75,7 @@ export default function DashboardSidebar({ activePath, className = "", collapsed
         </div>
 
         <div className="mt-1">
-          <button type="button" aria-expanded={setupOpen} onClick={() => setSetupOpen((open) => !open)} className={`flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-start text-sm font-bold text-ink transition-colors hover:bg-brand-secondary/10 hover:text-brand-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary focus-visible:ring-offset-2 ${collapsed ? "justify-center px-2" : ""}`}>
+          <button type="button" aria-expanded={setupOpen} onClick={() => setSetupOpen((open) => !open)} className={`flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-start text-[.8125rem] font-medium text-ink transition hover:bg-brand-secondary/10 hover:text-brand-primary active:scale-[.97] rtl:hover:translate-x-0.5 ltr:hover:-translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary focus-visible:ring-offset-2 ${collapsed ? "justify-center px-2" : ""}`}>
             <Settings aria-hidden="true" className="size-4 shrink-0 text-muted" />
             <span className={collapsed ? "sr-only" : "min-w-0 flex-1 truncate"}>{t("dashboard.setup")}</span>
             {!collapsed && <ChevronDown aria-hidden="true" className={`size-4 transition-transform duration-200 motion-reduce:transition-none ${setupOpen ? "rotate-180" : ""}`} />}

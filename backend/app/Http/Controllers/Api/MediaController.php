@@ -128,7 +128,7 @@ class MediaController extends Controller
         if (BlogPost::query()->where('featured_media_id', $media->id)->exists()) {
             $usage[] = 'blog.featured_image';
         }
-        foreach (['home', 'overview', 'approach'] as $section) {
+        foreach (['home', 'overview', 'approach', 'intro'] as $section) {
             if (AboutSetting::query()->where("{$section}_media_id", $media->id)->exists()) {
                 $usage[] = "about.$section";
             }

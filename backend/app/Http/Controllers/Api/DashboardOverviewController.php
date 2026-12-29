@@ -67,6 +67,7 @@ class DashboardOverviewController extends Controller
                 ['id' => 'publishedBlogs', 'value' => $published()->count()],
                 ['id' => 'openJobs', 'value' => $jobs->count()],
                 ['id' => 'drafts', 'value' => $drafts],
+                ['id' => 'activeServices', 'value' => Service::query()->where('is_active', true)->count()],
             ],
             'publishing' => $publishing,
             // Daily aggregates cover six complete Gregorian or Solar Hijri months.

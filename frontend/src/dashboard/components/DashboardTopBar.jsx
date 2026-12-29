@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { useState } from "react";
 import { useAuth } from "../../auth/authContext";
+import { assetUrl } from "../../config/site";
 import { localizedPath, parseLocalizedPath } from "../../lib/localizedPath";
 import AdministratorAvatar from "./AdministratorAvatar";
 import { useUnsavedChangesRegistry } from "./editor/unsavedChangesContext";
@@ -60,11 +61,7 @@ export default function DashboardTopBar({ collapsed, locale, onOpenMenu, onToggl
     <header className="sticky top-0 z-30 flex h-[4.75rem] shrink-0 items-center justify-between gap-3 border-b border-border bg-white/95 px-4 backdrop-blur sm:px-6">
       <div className="flex items-center gap-2">
         <IconButton aria-label={t("dashboard.openMenu")} className="group grid size-11 place-items-center rounded-md border-brand-primary/15 text-brand-primary transition-all duration-300 ease-out hover:border-brand-secondary hover:bg-brand-secondary/10 lg:hidden" onClick={onOpenMenu} variant="outline">
-          <span aria-hidden="true" className="flex w-5 flex-col items-end gap-1">
-            <span className="h-0.5 w-5 rounded-full bg-current transition-all duration-300 ease-out group-hover:w-3" />
-            <span className="h-0.5 w-3 rounded-full bg-current transition-all duration-300 ease-out group-hover:w-5" />
-            <span className="h-0.5 w-5 rounded-full bg-current transition-all duration-300 ease-out group-hover:w-3" />
-          </span>
+          <span aria-hidden="true" className="block size-6 bg-current" style={{ mask: `url("${assetUrl("svg/menu.svg")}") center / contain no-repeat`, WebkitMask: `url("${assetUrl("svg/menu.svg")}") center / contain no-repeat` }} />
         </IconButton>
         <div className="hidden lg:block">
           <IconButton aria-label={t(`dashboard.${collapsed ? "expandSidebar" : "collapseSidebar"}`)} className="text-brand-primary hover:bg-brand-secondary/10" onClick={onToggleSidebar} variant="outline">

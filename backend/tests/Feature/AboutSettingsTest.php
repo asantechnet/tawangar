@@ -13,6 +13,26 @@ class AboutSettingsTest extends TestCase
 {
     use LazilyRefreshDatabase;
 
+    public function test_introduction_and_counters_support_five_languages_and_preserve_legacy_updates(): void
+    {
+        Storage::fake('public');
+        $media = MediaItem::query()->create(['path' => 'media/intro.jpg', 'original_name' => 'intro.jpg', 'mime_type' => 'image/jpeg', 'file_size' => 100]);
+        $payload = $this->payload();
+        foreach (['en', 'fa', 'ps', 'tr', 'de'] as $locale) {
+            $payload['translations'][$locale]['intro'] = ['title' => "$locale introduction", 'paragraph' => "$locale description"];
+        }
+        $payload['intro_media_id'] = $media->id;
+        $payload['counters'] = ['students_in_process' => 0, 'visas_approved' => 45, 'admissions' => null, 'partner_universities' => 12];
+        $this->actingAs(User::factory()->create(), 'web')->putJson('/api/about-settings', $payload)->assertOk()->assertJsonPath('data.translations.tr.intro.title', 'tr introduction')->assertJsonPath('data.counters.visas_approved', 45)->assertJsonPath('data.media_ids.intro', $media->id);
+        $this->getJson('/api/about-settings')->assertOk()->assertJsonPath('data.translations.de.intro.paragraph', 'de description')->assertJsonPath('data.counters.students_in_process', 0);
+        $this->deleteJson('/api/media/'.$media->id)->assertConflict()->assertJsonFragment(['about.intro']);
+        $invalid = $payload;
+        $invalid['counters']['admissions'] = -1;
+        $invalid['translations']['ps']['intro']['title'] = str_repeat('x', 81);
+        $this->putJson('/api/about-settings', $invalid)->assertUnprocessable()->assertJsonValidationErrors(['counters.admissions', 'translations.ps.intro.title']);
+        $this->putJson('/api/about-settings', $this->payload())->assertOk()->assertJsonPath('data.translations.tr.intro.title', 'tr introduction')->assertJsonPath('data.counters.visas_approved', 45)->assertJsonPath('data.media_ids.intro', $media->id);
+    }
+
     public function test_public_read_does_not_initialize_or_overwrite_content(): void
     {
         $this->getJson('/api/about-settings')->assertOk()->assertJsonPath('data.translations', null);
