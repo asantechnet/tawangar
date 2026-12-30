@@ -17,7 +17,7 @@ export default function BlogPostPage({ slug, locale, breadcrumbLocale = locale, 
     if (active) setState({ blog });
   }).catch((error) => { if (active) setState({ error: error.response?.status === 404 ? "missing" : "error" }); }); return () => { active = false; }; }, [slug, locale, attempt]);
   if (state.loading) return <><Breadcrumb locale={breadcrumbLocale} page={routePage} /><BlogDetailSkeleton label={m.loading} /></>;
-  if (state.error) return <><Breadcrumb locale={breadcrumbLocale} page={routePage} /><main className="bg-white px-5 pb-10 pt-6 text-center sm:px-8 sm:pb-14 sm:pt-8 lg:px-12 lg:pb-16 lg:pt-10" role={state.error === "error" ? "alert" : "status"}><div className="py-16"><p>{m[state.error]}</p>{state.error === "error" && <Button className="mt-4" onClick={() => setAttempt((n) => n + 1)}>{m.retry}</Button>}</div></main></>;
+  if (state.error) return <><Breadcrumb locale={breadcrumbLocale} page={routePage} /><main className="px-5 pb-10 pt-6 text-center sm:px-8 sm:pb-14 sm:pt-8 lg:px-12 lg:pb-16 lg:pt-10" role={state.error === "error" ? "alert" : "status"}><div className="py-16"><p>{m[state.error]}</p>{state.error === "error" && <Button className="mt-4" onClick={() => setAttempt((n) => n + 1)}>{m.retry}</Button>}</div></main></>;
   const { blog } = state;
   const content = blog.content[locale];
   return (

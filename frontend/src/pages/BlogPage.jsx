@@ -23,7 +23,7 @@ export default function BlogPage({ locale }) {
   const [state, setState] = useState({ loading: true, items: [], lastPage: 1 });
   useEffect(() => { let active = true; const timer = setTimeout(() => { setState((current) => ({ ...current, loading: true, error: false })); blogRepository.list(locale, { page, search: search.trim() || undefined, categories: filters, includeFilters: true }).then((data) => { if (active) setState({ ...data, loading: false }); }).catch(() => { if (active) setState((current) => ({ ...current, items: [], loading: false, error: true })); }); }, 250); return () => { active = false; clearTimeout(timer); }; }, [locale, page, attempt, search, filters]);
   return (
-    <main lang={locale} dir={dir} className="bg-white px-5 pb-10 pt-6 sm:px-8 sm:pb-14 sm:pt-8 lg:px-12 lg:pb-16 lg:pt-10">
+    <main lang={locale} dir={dir} className="px-5 pb-10 pt-6 sm:px-8 sm:pb-14 sm:pt-8 lg:px-12 lg:pb-16 lg:pt-10">
       <div className="mx-auto ">
         <div className="flex items-center justify-between gap-4 border-y border-border py-4">
           <SearchField className="min-w-0 flex-1 sm:max-w-xs" id="blog-search" label={m.search} clearLabel={labels.clearSearch} placeholder={m.searchPlaceholder} maxLength={100} value={search} dir={dir} onChange={(e) => { setSearch(e.target.value); setPage(1); }} onClear={() => { setSearch(""); setPage(1); }} />
