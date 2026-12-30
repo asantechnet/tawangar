@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { localizedPath } from "../../../lib/localizedPath";
 import Button from "../../ui/Button";
 
-export default function NavigationDropdown({ item, locale, slug, mobile = false, active = false, triggerClassName = "", onNavigate, icons = {} }) {
+export default function NavigationDropdown({ item, locale, slug, activePageKey, mobile = false, active = false, triggerClassName = "", onNavigate, icons = {} }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const { hash } = useLocation();
@@ -55,13 +55,13 @@ export default function NavigationDropdown({ item, locale, slug, mobile = false,
           ? "min-h-0 overflow-hidden"
           : "overflow-hidden rounded-2xl border border-brand-primary/10 bg-white p-2 text-ink"}>
           <div className={mobile ? "ms-2 my-3 space-y-1 border-s border-brand-primary/15 ps-4" : "space-y-1"}>
-            {item.children.map((child) => { const ChildIcon = icons[child.key]; return (
+            {item.children.map((child) => { const ChildIcon = icons[child.key]; const childActive = child.hash ? slug === child.slug && hash === child.hash : child.key === activePageKey && !(child.key === "about" && hash === "#team"); return (
               <Link
                 key={child.key}
                 to={`${localizedPath(locale, child.slug)}${child.hash ?? ""}`}
-                aria-current={slug === child.slug && hash === (child.hash ?? "") ? "page" : undefined}
+                aria-current={childActive ? (slug === child.slug ? "page" : "location") : undefined}
                 onClick={() => { setOpen(false); onNavigate?.(); }}
-                className={`nav-highlight flex min-h-11 items-center gap-3 px-4 py-2.5 text-start text-[15px] ${mobile ? "border-b border-[#d4d4d4]/40 last:border-b-0" : ""} ${locale === "fa" ? "font-bold" : "font-semibold"} transition-colors hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-secondary ${active && slug === child.slug && hash === (child.hash ?? "") ? "is-active text-brand-primary" : "text-ink"}`}
+                className={`nav-highlight flex min-h-11 items-center gap-3 px-4 py-2.5 text-start text-[15px] ${mobile ? "border-b border-[#d4d4d4]/40 last:border-b-0" : ""} ${locale === "fa" ? "font-bold" : "font-semibold"} transition-colors hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-secondary ${active && childActive ? "is-active text-brand-primary" : "text-ink"}`}
               >
                 {mobile && ChildIcon && <ChildIcon aria-hidden="true" className="size-4 shrink-0 text-brand-primary" />}
                 <span className="nav-label">{t(`navigation.${child.key}`)}</span>

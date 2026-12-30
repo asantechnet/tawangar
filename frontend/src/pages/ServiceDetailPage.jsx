@@ -14,12 +14,12 @@ export default function ServiceDetailPage({ locale, slug }) {
     return () => controller.abort();
   }, [slug, locale, attempt]);
   return <main lang={locale} className="px-5 pb-10 pt-6 sm:px-8 sm:pb-14 sm:pt-8 lg:px-12 lg:pb-16 lg:pt-10">
-    {state.error ? <div role="alert" className="py-16 text-center"><p>{messages.error}</p><Button variant="outline" className="mt-4" onClick={() => { setState({ loading: true, error: false, data: null }); setAttempt((value) => value + 1); }}>{messages.retry}</Button></div> : <div aria-busy={state.loading} className="grid items-stretch gap-8 lg:grid-cols-2 lg:gap-12">
+    {state.error ? <div role="alert" className="py-16 text-center"><p>{messages.error}</p><Button variant="outline" className="mt-4" onClick={() => { setState({ loading: true, error: false, data: null }); setAttempt((value) => value + 1); }}>{messages.retry}</Button></div> : <div aria-busy={state.loading} className="grid items-start gap-8 lg:grid-cols-2 lg:gap-12">
       <div className="order-2 rounded-2xl bg-white p-7 sm:p-10 lg:order-1 lg:p-12">
         <h1 className="font-heading text-2xl font-bold text-ink sm:text-4xl">{state.loading ? <Skeleton className="h-10 w-3/4" /> : state.data?.translation?.title || messages.missing}</h1>
         <div className="mt-6 text-justify text-base leading-8 text-gray-10 sm:text-lg">{state.loading ? <div className="space-y-3">{[0, 1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-5 w-full" />)}</div> : <p className="whitespace-pre-line">{state.data?.translation?.description}</p>}</div>
       </div>
-      <div className="order-1 flex min-h-64 items-center justify-center overflow-hidden rounded-2xl bg-white lg:order-2 lg:min-h-96">{state.loading ? <Skeleton className="size-full min-h-64 rounded-2xl lg:min-h-96" /> : state.data?.image ? <img src={state.data.image} alt="" className="h-full max-h-[36rem] w-full object-contain" /> : <div aria-hidden="true" className="size-full min-h-64 rounded-2xl bg-brand-primary/5 lg:min-h-96" />}</div>
+      <div className="order-1 h-64 overflow-hidden rounded-2xl bg-brand-primary/5 sm:h-80 lg:sticky lg:top-28 lg:order-2 lg:h-[30rem] xl:h-[34rem]">{state.loading ? <Skeleton className="size-full rounded-2xl" /> : state.data?.image ? <img src={state.data.image} alt="" className="size-full object-cover" /> : null}</div>
     </div>}
   </main>;
 }

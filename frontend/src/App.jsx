@@ -196,7 +196,7 @@ function LocalizedSite() {
           <Hero locale={requestedLocale} />
           <QuickAdmission locale={requestedLocale} />
           <StudyAbroadSection locale={requestedLocale} />
-          <AboutSection locale={locale} />
+          <AboutSection locale={requestedLocale} />
           <ServicesSection key={`services:${requestedLocale}`} locale={requestedLocale} home />
           <CommunityBanner locale={requestedLocale} />
           <OurProcess locale={requestedLocale} />

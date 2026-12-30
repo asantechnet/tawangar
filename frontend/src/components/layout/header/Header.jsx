@@ -1,13 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Award, BriefcaseBusiness, GraduationCap, Handshake, House, Images, Info, MoreHorizontal, Phone, Plane, Users, Wrench, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { assetUrl, navigationItems } from "../../../config/site";
-import { localizedPath } from "../../../lib/localizedPath";
+import { localizedPath, parseLocalizedPath } from "../../../lib/localizedPath";
 import LanguageSwitcher from "./LanguageSwitcher";
 import NavigationDropdown from "./NavigationDropdown";
 import IconButton from "../../ui/IconButton";
-import Input from "../../ui/Input";
+import HeaderSearch from "./HeaderSearch";
 import RrswoLogo from "../../brand/RrswoLogo";
 import Button from "../../ui/Button";
 
@@ -17,6 +17,8 @@ export default function Header({ locale, slug }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchRef = useRef(null);
   const [isScrolled, setIsScrolled] = useState(() => window.scrollY >= 100);
   const hasSolidHeader = true;
   const navTextSize = "text-[17px]";
@@ -41,15 +43,24 @@ export default function Header({ locale, slug }) {
     };
   }, [isMenuOpen]);
 
+  useEffect(() => {
+    if (!searchOpen) return undefined;
+    const close = (event) => { if (event.key === "Escape" || (event.type === "pointerdown" && !searchRef.current?.contains(event.target))) setSearchOpen(false); };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", close);
+    searchRef.current?.querySelector("input")?.focus();
+    return () => { document.removeEventListener("pointerdown", close); document.removeEventListener("keydown", close); };
+  }, [searchOpen]);
+
   const linkClass = (active) =>
     `nav-highlight px-3 py-2.5 ${navTextSize} ${navWeight} transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-secondary ${active ? "is-active text-brand-primary" : "text-ink hover:text-brand-primary"}`;
 
   const mobileLinkClass = (active) =>
     `nav-highlight group flex min-h-14 w-full items-center gap-3 px-2 text-start ${navTextSize} ${navWeight} transition-colors focus-visible:outline-2 focus-visible:outline-brand-secondary ${active ? "is-active text-brand-primary" : "text-ink hover:text-brand-primary"}`;
 
+  const activePageKey = parseLocalizedPath(`/${slug}`).page?.key;
   const isActiveSection = (item) =>
-    item.key === "home" ? false : item.children ? item.children.some((child) => slug === child.slug || slug.startsWith(`${child.slug}/`)) :
-    slug === item.slug || (item.slug !== "" && slug.startsWith(`${item.slug}/`));
+    item.key === "home" ? false : item.children ? item.children.some((child) => child.key === activePageKey) : item.key === activePageKey;
 
   return (
     <header
@@ -72,13 +83,13 @@ export default function Header({ locale, slug }) {
           className="hidden items-center gap-1 xl:flex"
         >
           {navigationItems.map((item) => item.children ? (
-            <NavigationDropdown key={item.key} item={item} locale={locale} slug={slug} active={isActiveSection(item)} triggerClassName={`${linkClass(isActiveSection(item))} inline-flex items-center gap-1`} />
+            <NavigationDropdown key={item.key} item={item} locale={locale} slug={slug} activePageKey={activePageKey} active={isActiveSection(item)} triggerClassName={`${linkClass(isActiveSection(item))} inline-flex items-center gap-1`} />
           ) : <Link key={item.key} to={localizedPath(locale, item.slug)} aria-current={isActiveSection(item) ? (slug === item.slug ? "page" : "location") : undefined} className={linkClass(isActiveSection(item))}><span className="nav-label">{t(`navigation.${item.key}`)}</span></Link>)}
 
         </nav>
 
         <div className="flex shrink-0 items-center gap-4 sm:gap-5">
-          <span aria-hidden="true" className="hidden size-6 cursor-pointer bg-[#353535] transition-colors hover:bg-brand-primary lg:block" style={{ mask: `url("${assetUrl("svg/search-status.svg")}") center / contain no-repeat`, WebkitMask: `url("${assetUrl("svg/search-status.svg")}") center / contain no-repeat` }} />
+          <div ref={searchRef} className="relative hidden lg:block"><button type="button" aria-label={t("menu.search")} aria-expanded={searchOpen} onClick={() => setSearchOpen((value) => !value)} className="block rounded text-[#353535] transition-colors hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-brand-primary"><span aria-hidden="true" className="block size-6 bg-current" style={{ mask: `url("${assetUrl("svg/search-status.svg")}") center / contain no-repeat`, WebkitMask: `url("${assetUrl("svg/search-status.svg")}") center / contain no-repeat` }} /></button><div inert={!searchOpen} className={`absolute end-0 top-full z-50 mt-4 w-[min(22rem,calc(100vw-2rem))] transition-[opacity,transform] duration-200 motion-reduce:transition-none ${searchOpen ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"}`}><HeaderSearch locale={locale} enabled={searchOpen} onNavigate={() => setSearchOpen(false)} /></div></div>
           <LanguageSwitcher
             locale={locale}
             slug={slug}
@@ -124,16 +135,13 @@ export default function Header({ locale, slug }) {
             <X className="size-6" />
           </IconButton>}
         </div>
-        <div className="relative mt-2">
-          <img src={assetUrl("svg/search-status.svg")} alt="" aria-hidden="true" className="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2" />
-          <Input type="search" aria-label={t("menu.search")} placeholder={t("menu.search")} className="ps-11" />
-        </div>
+        <div className="relative mt-2"><HeaderSearch locale={locale} enabled={isMenuOpen} onNavigate={() => setIsMenuOpen(false)} /></div>
         <nav
           className="ui-popover-scroll min-h-0 flex-1 overflow-y-auto py-6"
           aria-label="Mobile primary navigation"
         >
           {navigationItems.map((item) => <div key={`${item.key}-${isMenuOpen}`} className="border-b border-[#d4d4d4]/50 last:border-b-0">{item.children ? (
-            <NavigationDropdown item={item} locale={locale} slug={slug} mobile active={isActiveSection(item)} onNavigate={() => setIsMenuOpen(false)} triggerClassName={mobileLinkClass(isActiveSection(item))} icons={navigationIcons} />
+            <NavigationDropdown item={item} locale={locale} slug={slug} activePageKey={activePageKey} mobile active={isActiveSection(item)} onNavigate={() => setIsMenuOpen(false)} triggerClassName={mobileLinkClass(isActiveSection(item))} icons={navigationIcons} />
           ) : (() => { const Icon = navigationIcons[item.key]; return <Link to={localizedPath(locale, item.slug)} aria-current={isActiveSection(item) ? (slug === item.slug ? "page" : "location") : undefined} onClick={() => setIsMenuOpen(false)} className={mobileLinkClass(isActiveSection(item))}><Icon aria-hidden="true" className="size-5 shrink-0 text-brand-primary" /><span className="nav-label">{t(`navigation.${item.key}`)}</span></Link>; })()}</div>)}
 
         </nav>
