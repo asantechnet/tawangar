@@ -34,6 +34,7 @@ import { brandingMessages } from "../branding/brandingMessages";
 import { blogMessages } from "../blog/blogMessages";
 import { studyCountryMessages } from "../../content/studyCountryMessages";
 import { StudyCountryEditorSkeleton } from "../pages/StudyCountryEditorPage";
+import { CatalogListPage, ScholarshipEditorPage } from "../pages/CatalogDashboardPages";
 
 function DashboardPageLoading({ locale, path }) {
   const direction = localeMetadata[locale].direction;
@@ -62,6 +63,8 @@ function DashboardPageLoading({ locale, path }) {
   if (path === "study-abroad/new" || /^study-abroad\/\d+\/edit$/.test(path)) {
     return <StudyCountryEditorSkeleton locale={locale} isNew={path.endsWith("/new")} />;
   }
+  if (path === "scholarships" || path === "partners") return <CatalogListPage locale={locale} type={path} skeleton />;
+  if (path === "scholarships/new" || /^scholarships\/\d+\/edit$/.test(path)) return <ScholarshipEditorPage locale={locale} id={path === "scholarships/new" ? undefined : path.split("/")[1]} skeleton />;
   if (path === "services/new" || /^services\/\d+\/edit$/.test(path)) return <ServiceEditorSkeleton m={serviceMessages[locale] ?? serviceMessages.en} dir={direction} isNew={path === "services/new"} />;
   if (path === "services") return <ServiceListSkeleton m={serviceMessages[locale] ?? serviceMessages.en} dir={direction} />;
   if (path === "blog/new" || /^blog\/\d+\/edit$/.test(path)) return <BlogEditorSkeleton m={blog} dir={direction} isNew={path === "blog/new"} />;

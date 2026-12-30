@@ -12,7 +12,7 @@ class Vacancy extends Model
 
     public function scopePubliclyEligible(Builder $query, string $locale): void
     {
-        $query->where('status', 'published')->whereDate('closing_date', '>=', now('Asia/Kabul')->toDateString())
+        $query->where('status', 'published')
             ->whereHas('translations', function ($q) use ($locale) {
                 $q->where('locale', $locale);
                 foreach (['title', 'summary', 'department', 'employment_type', 'location'] as $field) {

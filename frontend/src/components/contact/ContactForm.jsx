@@ -125,7 +125,7 @@ export default function ContactForm() {
             <img
               src={assetUrl("media/contact-image.webp")}
               alt=""
-              className="size-full object-contain"
+              className="size-full object-contain rtl:-scale-x-100"
             />
           </div>
         </div>

@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\BlogPost;
+use App\Models\Scholarship;
 use App\Models\Service;
+use App\Models\StudyCountry;
 use App\Models\Vacancy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -13,7 +15,7 @@ class DashboardOverviewController extends Controller
 {
     public function __invoke(Request $request): array
     {
-        $locale = $request->validate(['locale' => ['required', 'in:en,fa,ps']])['locale'];
+        $locale = $request->validate(['locale' => ['required', 'in:en,fa,ps,tr,de']])['locale'];
         $today = now('Asia/Kabul')->startOfDay();
         // English is mandatory for publication, so each public post is counted once.
         $published = fn () => BlogPost::query()->publiclyEligible('en');
@@ -57,10 +59,25 @@ class DashboardOverviewController extends Controller
             $model::query()->when($model === Service::class, fn ($query) => $query->where('is_active', true))->with('translations')->latest('updated_at')->limit(4)->get()
                 ->each(fn ($record) => $recent->push($this->item($record, $module, $locale)));
         }
-        $jobs = Vacancy::query()->publiclyEligible($locale);
+        $jobs = Vacancy::query()->publiclyEligible($locale)->whereDate('closing_date', '>=', $today->toDateString());
         (clone $jobs)->whereDate('closing_date', '<=', $today->copy()->addDays(7)->toDateString())
             ->with('translations')->orderBy('closing_date')->limit(3)->get()
             ->each(fn ($record) => $attention->push($this->item($record, $modules[1], $locale) + ['kind' => 'jobDeadline', 'deadline' => $record->closing_date]));
+
+        $scholarshipModule = ['type' => 'scholarship', 'path' => 'scholarships'];
+        $countryModule = ['type' => 'studyCountry', 'path' => 'study-abroad'];
+        $drafts += Scholarship::query()->where('status', 'draft')->count();
+        Scholarship::query()->where('status', 'draft')->latest('updated_at')->limit(3)->get()
+            ->each(fn ($record) => $attention->push($this->catalogItem($record, $scholarshipModule, $locale) + ['kind' => 'draftContent']));
+        Scholarship::query()->where('status', 'published')
+            ->whereDate('deadline', '>=', $today->toDateString())
+            ->whereDate('deadline', '<=', $today->copy()->addDays(7)->toDateString())
+            ->orderBy('deadline')->limit(3)->get()
+            ->each(fn ($record) => $attention->push($this->catalogItem($record, $scholarshipModule, $locale) + ['kind' => 'jobDeadline', 'deadline' => $record->deadline->toDateString()]));
+        foreach ([[Scholarship::class, $scholarshipModule], [StudyCountry::class, $countryModule]] as [$model, $module]) {
+            $model::query()->latest('updated_at')->limit(4)->get()
+                ->each(fn ($record) => $recent->push($this->catalogItem($record, $module, $locale)));
+        }
 
         return ['data' => [
             'summaries' => [
@@ -68,6 +85,13 @@ class DashboardOverviewController extends Controller
                 ['id' => 'openJobs', 'value' => $jobs->count()],
                 ['id' => 'drafts', 'value' => $drafts],
                 ['id' => 'activeServices', 'value' => Service::query()->where('is_active', true)->count()],
+            ],
+            'contentCounts' => [
+                'publishedBlogs' => $published()->count(),
+                'openJobs' => (clone $jobs)->count(),
+                'activeServices' => Service::query()->where('is_active', true)->count(),
+                'scholarships' => Scholarship::query()->where('status', 'published')->count(),
+                'studyCountries' => StudyCountry::query()->count(),
             ],
             'publishing' => $publishing,
             // Daily aggregates cover six complete Gregorian or Solar Hijri months.
@@ -77,6 +101,23 @@ class DashboardOverviewController extends Controller
             'attention' => $attention->values(),
             'recentContent' => $recent->sortByDesc('sortDate')->take(4)->values(),
         ]];
+    }
+
+    private function catalogItem(Model $record, array $module, string $locale): array
+    {
+        $translations = $record->translations ?? [];
+        $titleLocale = filled($translations[$locale]['title'] ?? null) ? $locale : 'en';
+
+        return [
+            'id' => $module['type'].'-'.$record->id,
+            'title' => $translations[$titleLocale]['title'] ?? null,
+            'titleLocale' => $titleLocale,
+            'type' => $module['type'],
+            'status' => $record instanceof Scholarship ? $record->status : 'published',
+            'date' => $record->updated_at->copy()->timezone('Asia/Kabul')->toDateString(),
+            'sortDate' => $record->updated_at->toISOString(),
+            'path' => $module['path'].'/'.$record->id.'/edit',
+        ];
     }
 
     private function item(Model $record, array $module, string $locale): array

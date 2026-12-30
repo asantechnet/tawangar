@@ -19,11 +19,13 @@ import { localizedPath } from "../../lib/localizedPath";
 import EditorPage from "../components/editor/EditorPage";
 import { jobMessages } from "./jobMessages";
 import { blogMessages } from "../blog/blogMessages";
+import { catalogMessages } from "../../content/catalogMessages";
 
 export default function JobListPage({ locale }) {
   const m = jobMessages[locale] ?? jobMessages.en;
-  const filters = blogMessages[locale] ?? blogMessages.en;
-  const dir = locale === "en" ? "ltr" : "rtl";
+  const c = catalogMessages[locale] ?? catalogMessages.en;
+  const filters = blogMessages[locale] ?? { ...blogMessages.en, filters: c.filter, activeFilters: c.filter, resetFilters: c.reset, applyFilters: c.apply, noResultsDescription: c.noResults };
+  const dir = ["fa", "ps"].includes(locale) ? "rtl" : "ltr";
   const navigate = useNavigate();
   const [search, setSearch] = useState(""); const [status, setStatus] = useState("");
   const [sort, setSort] = useState("updated_at"); const [page, setPage] = useState(1);

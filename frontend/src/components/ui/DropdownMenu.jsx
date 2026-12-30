@@ -4,9 +4,9 @@ function joinClasses(...classes) {
   return classes.filter(Boolean).join(" ");
 }
 
-export function DropdownMenu({ children, dir, ...props }) {
+export function DropdownMenu({ children, dir, modal = false, ...props }) {
   return (
-    <DropdownMenuPrimitive.Root {...props} dir={dir}>
+    <DropdownMenuPrimitive.Root {...props} dir={dir} modal={modal}>
       {children}
     </DropdownMenuPrimitive.Root>
   );

@@ -13,6 +13,8 @@ use App\Models\BlogPost;
 use App\Models\BrandingSetting;
 use App\Models\HomeHeroSetting;
 use App\Models\MediaItem;
+use App\Models\Partner;
+use App\Models\Scholarship;
 use App\Models\Service;
 use App\Models\StudyCountry;
 use App\Models\TeamMember;
@@ -145,6 +147,12 @@ class MediaController extends Controller
 
         if (TeamMember::query()->where('media_id', $media->id)->exists()) {
             $usage[] = 'team.image';
+        }
+        if (Scholarship::query()->where('media_id', $media->id)->exists()) {
+            $usage[] = 'scholarship.image';
+        }
+        if (Partner::query()->where('media_id', $media->id)->exists()) {
+            $usage[] = 'partner.image';
         }
         if (Achievement::query()->where('media_id', $media->id)->exists()) {
             $usage[] = 'achievement.image';

@@ -74,7 +74,7 @@ class VacancyController extends Controller
     {
         $job->fill(collect($input)->only(['status', 'closing_date'])->all());
         $job->save();
-        foreach (['en', 'fa', 'ps'] as $locale) {
+        foreach (['en', 'fa', 'ps', 'tr', 'de'] as $locale) {
             $entry = $input['translations'][$locale] ?? [];
             $job->translations()->updateOrCreate(['locale' => $locale], collect(['title' => null, 'summary' => null, 'description' => null, 'department' => null, 'employment_type' => null, 'location' => null])->merge($entry)->all());
         }

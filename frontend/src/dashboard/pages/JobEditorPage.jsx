@@ -20,7 +20,7 @@ import { emptyRichTextDocument } from "../components/editor/richTextValue";
 import useUnsavedChangesWarning from "../components/editor/useUnsavedChangesWarning";
 import { jobMessages } from "./jobMessages";
 
-const languages = ["en", "fa", "ps"];
+const languages = ["en", "fa", "ps", "tr", "de"];
 const emptyEntry = () => ({ title: "", summary: "", description: structuredClone(emptyRichTextDocument), department: "", employment_type: "", location: "" });
 const blank = () => ({ closing_date: "", translations: Object.fromEntries(languages.map((lang) => [lang, emptyEntry()])) });
 
@@ -38,7 +38,7 @@ export function JobEditorSkeleton({ m, dir, isNew = false }) {
 
 export default function JobEditorPage({ locale, id }) {
   const m = jobMessages[locale] ?? jobMessages.en;
-  const dir = locale === "en" ? "ltr" : "rtl";
+  const dir = ["fa", "ps"].includes(locale) ? "rtl" : "ltr";
   const navigate = useNavigate();
   const [values, setValues] = useState(blank); const [status, setStatus] = useState("draft");
   const [loading, setLoading] = useState(!!id); const [loadError, setLoadError] = useState(false);
@@ -72,12 +72,12 @@ export default function JobEditorPage({ locale, id }) {
   if (loadError) return <EditorPage title={m.edit}><p role="alert">{m.failed}</p><Button onClick={() => navigate(localizedPath(locale, "dashboard/jobs"))}>{m.cancel}</Button></EditorPage>;
   return <EditorPage title={id ? m.edit : m.create} description={m.note}>
     <form className="space-y-5" noValidate onSubmit={(e) => { e.preventDefault(); void submit(status); }}>
-      <LocalizedEditorFields dir={dir} locales={editorLocales.map((item, index) => ({ ...item, label: m.languages[index] }))} tabLabel={m.translations} description={m.translationNote} errorLocales={languages.filter((lang) => Object.keys(errors).some((key) => key.startsWith(`translations.${lang}.`)))} errorLabel={m.invalid}>
+      <LocalizedEditorFields dir={dir} locales={[...editorLocales, { code: "tr", direction: "ltr", label: "Türkçe" }, { code: "de", direction: "ltr", label: "Deutsch" }].map((item, index) => ({ ...item, label: m.languages[index] || item.label }))} tabLabel={m.translations} description={m.translationNote} errorLocales={languages.filter((lang) => Object.keys(errors).some((key) => key.startsWith(`translations.${lang}.`)))} errorLabel={m.invalid}>
         {({ locale: lang, direction }) => <div className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">{[["title", m.titleField], ["department", m.department]].map(([key, label]) => <Field required key={key} label={label} error={fieldError(`translations.${lang}.${key}`)}><Input dir={direction} value={values.translations[lang][key]} onChange={(e) => setEntry(lang, key, e.target.value)} /></Field>)}</div>
           <div className="grid gap-4 sm:grid-cols-3">{[["employment_type", m.type], ["location", m.location]].map(([key, label]) => <Field required key={key} label={label} error={fieldError(`translations.${lang}.${key}`)}><Input dir={direction} value={values.translations[lang][key]} onChange={(e) => setEntry(lang, key, e.target.value)} /></Field>)}<Field required label={m.date} error={fieldError("closing_date")}><DatePicker locale={locale} dir={dir} value={values.closing_date} onChange={(value) => { setDirty(true); setValues((current) => ({ ...current, closing_date: value })); }} /></Field></div>
           <Field required label={m.summary} error={fieldError(`translations.${lang}.summary`)}><Textarea dir={direction} rows={3} value={values.translations[lang].summary} onChange={(e) => setEntry(lang, "summary", e.target.value)} /></Field>
-          <RichTextField required id={`vacancy-description-${lang}`} label={m.body} ariaLabel={m.body} error={fieldError(`translations.${lang}.description`)} labels={blogEditorToolbar[locale]} dir={direction} value={values.translations[lang].description} onChange={(value) => setEntry(lang, "description", value)} />
+          <RichTextField required id={`vacancy-description-${lang}`} label={m.body} ariaLabel={m.body} error={fieldError(`translations.${lang}.description`)} labels={blogEditorToolbar[locale] ?? blogEditorToolbar.en} dir={direction} value={values.translations[lang].description} onChange={(value) => setEntry(lang, "description", value)} />
         </div>}
       </LocalizedEditorFields>
       <EditorActions cancelLabel={m.cancel} onCancel={() => navigate(localizedPath(locale, "dashboard/jobs"))} isSaving={saving} savingLabel={m.saving} saveLabel={status === "published" ? m.saveChanges : m.saveDraft} draftAction={status === "published" ? { label: m.saveDraft, onClick: () => void submit("draft") } : null} publishAction={{ label: m.publish, onClick: () => void submit("published") }} />

@@ -18,7 +18,7 @@ class SaveVacancyRequest extends FormRequest
         return [
             'status' => ['required', Rule::in(['draft', 'published'])],
             'closing_date' => ['nullable', 'date_format:Y-m-d'],
-            'translations' => ['required', 'array:en,fa,ps'],
+            'translations' => ['required', 'array:en,fa,ps,tr,de'],
             'translations.en.title' => ['required', 'string', 'max:255'],
             'translations.*' => ['array:title,summary,description,department,employment_type,location'],
             'translations.*.title' => ['nullable', 'string', 'max:255'],
@@ -43,7 +43,7 @@ class SaveVacancyRequest extends FormRequest
             if (! is_array($translations)) {
                 return;
             }
-            foreach (['en', 'fa', 'ps'] as $locale) {
+            foreach (['en', 'fa', 'ps', 'tr', 'de'] as $locale) {
                 $entry = $translations[$locale] ?? [];
                 if (! is_array($entry)) {
                     continue;

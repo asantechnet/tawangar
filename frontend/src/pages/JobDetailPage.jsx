@@ -1,16 +1,19 @@
-import { ArrowLeft, BriefcaseBusiness, CalendarDays, MapPin } from "lucide-react";
+import { BriefcaseBusiness, CalendarDays, MapPin } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { jobsPageContent } from "../content/jobsContent";
 import { getPublicVacancy, listPublicVacancies, mapVacancy } from "../content/vacancyApi";
 import { localizedPath } from "../lib/localizedPath";
+import { catalogMessages } from "../content/catalogMessages";
 import Breadcrumb from "../components/layout/Breadcrumb";
 import BlogBody from "../components/blog/BlogBody";
 import Skeleton from "../components/ui/Skeleton";
 import Button from "../components/ui/Button";
 
 const messages = {
-  en: { loading: "Loading opportunity", error: "The opportunity could not be loaded.", missing: "This opportunity is unavailable in this language, has closed, or no longer exists.", retry: "Try again" },
+  en: { loading: "Loading opportunity", error: "The opportunity could not be loaded.", missing: "This opportunity is unavailable in this language or no longer exists.", retry: "Try again" },
+  tr: { loading: "İlan yükleniyor", error: "İlan yüklenemedi.", missing: "Bu ilan bu dilde mevcut değil veya artık bulunmuyor.", retry: "Tekrar dene" },
+  de: { loading: "Stelle wird geladen", error: "Die Stelle konnte nicht geladen werden.", missing: "Diese Stelle ist in dieser Sprache nicht verfügbar oder existiert nicht mehr.", retry: "Erneut versuchen" },
   fa: { loading: "در حال بارگذاری فرصت", error: "بارگذاری فرصت ممکن نشد.", missing: "این فرصت به این زبان موجود نیست، بسته شده یا دیگر وجود ندارد.", retry: "تلاش دوباره" },
   ps: { loading: "د فرصت بارول", error: "فرصت بار نه شو.", missing: "دا فرصت په دې ژبه نشته، تړل شوی یا نور شتون نه لري.", retry: "بیا هڅه وکړئ" },
 };
@@ -29,19 +32,19 @@ export default function JobDetailPage({ slug, locale, breadcrumbLocale = locale,
     return () => { active = false; };
   }, [slug, locale, attempt]);
   if (state.loading) return <><Breadcrumb locale={breadcrumbLocale} page={routePage} /><main aria-busy="true" className="mx-auto grid gap-10 px-5 py-16 lg:grid-cols-[minmax(0,1fr)_20rem]" role="status"><span className="sr-only">{m.loading}</span><div className="space-y-5"><Skeleton className="h-4 w-32" /><Skeleton className="h-10 w-3/4" /><Skeleton className="h-20 w-full" /><Skeleton className="h-64 w-full" /></div><Skeleton className="h-56 w-full" /></main></>;
-  if (state.error) return <><Breadcrumb locale={breadcrumbLocale} page={routePage} /><main className="bg-white px-5 py-24 text-center" role={state.error === "error" ? "alert" : "status"}><p>{m[state.error]}</p>{state.error === "error" && <Button className="mt-4" onClick={() => setAttempt((n) => n + 1)}>{m.retry}</Button>}</main></>;
+  if (state.error) return <><Breadcrumb locale={breadcrumbLocale} page={routePage} /><main className="px-5 py-24 text-center" role={state.error === "error" ? "alert" : "status"}><p>{m[state.error]}</p>{state.error === "error" && <Button className="mt-4" onClick={() => setAttempt((n) => n + 1)}>{m.retry}</Button>}</main></>;
   const job = mapVacancy(state.job, locale);
   const content = job.content[locale];
   const related = state.related?.map((item) => mapVacancy(item, locale));
 
   return (
-    <><Breadcrumb locale={breadcrumbLocale} page={routePage} detailTitle={content.title} /><main className="bg-white px-5 pb-12 pt-12 sm:px-8 sm:pb-16 sm:pt-16 lg:pb-20 lg:pt-20">
+    <><Breadcrumb locale={breadcrumbLocale} page={routePage} detailTitle={content.title} /><main className="px-5 pb-10 pt-6 sm:px-8 sm:pb-14 sm:pt-8 lg:px-12 lg:pb-16 lg:pt-10">
       <div className="mx-auto ">
-        <Link className="inline-flex items-center gap-2 text-sm font-extrabold text-brand-primary transition hover:text-brand-secondary" to={localizedPath(locale, "jobs")}><ArrowLeft aria-hidden="true" className="size-4 rtl:rotate-180" />{page.backToJobs}</Link>
-        <div className="mt-7 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-16">
+        <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-16">
           <article>
             <p className="text-sm font-bold uppercase tracking-[0.12em] text-brand-secondary">{content.department}</p>
             <h1 className="mt-3 font-heading text-h2 font-extrabold leading-tight tracking-tight text-brand-primary">{content.title}</h1>
+            {job.isClosed && <p className="mt-4 inline-flex rounded-full bg-surface-muted px-3 py-1 text-sm font-bold text-muted">{(catalogMessages[locale] ?? catalogMessages.en).ended}</p>}
             <p className="mt-5 max-w-3xl text-body-lg leading-8 text-muted">{content.summary}</p>
             <section className="mt-6 border-t border-border pt-5 text-base leading-8 text-muted sm:mt-10 sm:pt-8 sm:text-lg [&_p]:mb-0"><BlogBody document={content.description} /></section>
           </article>

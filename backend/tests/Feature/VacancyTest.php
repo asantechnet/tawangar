@@ -44,7 +44,7 @@ class VacancyTest extends TestCase
         $this->getJson('/api/public/vacancies?locale=en&department=Education&search=Officer&per_page=1')->assertOk()->assertJsonCount(1, 'data');
         $this->getJson('/api/public/vacancies/'.$job['slug'].'?locale=fa')->assertNotFound();
         $this->travelTo(Carbon::parse('2026-12-05 19:30:00', 'UTC'));
-        $this->getJson('/api/public/vacancies/'.$job['slug'].'?locale=en')->assertNotFound();
+        $this->getJson('/api/public/vacancies/'.$job['slug'].'?locale=en')->assertOk()->assertJsonPath('data.is_closed', true);
     }
 
     public function test_publish_validation_and_unsafe_documents(): void
@@ -65,6 +65,17 @@ class VacancyTest extends TestCase
         $empty = $this->payload();
         $empty['translations']['en']['description'] = ['type' => 'doc', 'content' => [['type' => 'paragraph']]];
         $this->postJson('/api/vacancies', $empty)->assertUnprocessable()->assertJsonValidationErrors('translations.en.description');
+    }
+
+    public function test_turkish_and_german_translations_can_be_published(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $payload = $this->payload();
+        $payload['translations']['tr'] = [...$payload['translations']['en'], 'title' => 'Danışman'];
+        $payload['translations']['de'] = [...$payload['translations']['en'], 'title' => 'Berater'];
+        $job = $this->postJson('/api/vacancies', $payload)->assertCreated()->json('data');
+        $this->getJson('/api/public/vacancies/'.$job['slug'].'?locale=tr')->assertOk()->assertJsonPath('data.title', 'Danışman');
+        $this->getJson('/api/public/vacancies/'.$job['slug'].'?locale=de')->assertOk()->assertJsonPath('data.title', 'Berater');
     }
 
     public function test_public_pagination_filters_related_and_publishing_transitions(): void

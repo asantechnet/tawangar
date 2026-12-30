@@ -31,6 +31,7 @@ import ServicesPage from "./pages/ServicesPage";
 import ServiceDetailPage from "./pages/ServiceDetailPage";
 import StudyAbroadPage from "./pages/StudyAbroadPage";
 import StudyCountryDetailPage from "./pages/StudyCountryDetailPage";
+import { PartnersPage, ScholarshipsPage, ScholarshipDetailPage } from "./pages/CatalogPages";
 
 import DashboardLayout from "./dashboard/layouts/DashboardLayout";
 import DashboardOverviewPage from "./dashboard/pages/DashboardOverviewPage";
@@ -54,6 +55,7 @@ import StudyCountryListPage from "./dashboard/pages/StudyCountryListPage";
 import StudyCountryEditorPage from "./dashboard/pages/StudyCountryEditorPage";
 import JobListPage from "./dashboard/pages/JobListPage";
 import JobEditorPage from "./dashboard/pages/JobEditorPage";
+import { CatalogListPage, ScholarshipEditorPage } from "./dashboard/pages/CatalogDashboardPages";
 import SectionSettingsPage from "./dashboard/pages/SectionSettingsPage";
 import EmailConfigurationPage from "./dashboard/pages/EmailConfigurationPage";
 import AboutSettingsPage from "./dashboard/pages/AboutSettingsPage";
@@ -66,7 +68,7 @@ import BrandingProvider from "./branding/BrandingProvider";
 
 function LocalizedSite() {
   const { pathname, search } = useLocation();
-  const { locale: requestedLocale, slug, page, blogSlug, jobSlug, studyCountrySlug, serviceSlug, dashboardPath } =
+  const { locale: requestedLocale, slug, page, blogSlug, jobSlug, studyCountrySlug, serviceSlug, scholarshipSlug, dashboardPath } =
     parseLocalizedPath(pathname);
   // Turkish and German content is not yet available in the existing CMS.
   const locale = requestedLocale === "tr" || requestedLocale === "de" ? "en" : requestedLocale;
@@ -158,11 +160,17 @@ function LocalizedSite() {
           ) : /^blog\/\d+\/edit$/.test(dashboardPath) ? (
             <BlogEditorPage locale={requestedLocale} id={dashboardPath.split("/")[1]} />
           ) : dashboardPath === "jobs" ? (
-            <JobListPage locale={locale} />
+            <JobListPage locale={requestedLocale} />
           ) : dashboardPath === "jobs/new" ? (
-            <JobEditorPage locale={locale} />
+            <JobEditorPage locale={requestedLocale} />
           ) : /^jobs\/\d+\/edit$/.test(dashboardPath) ? (
-            <JobEditorPage locale={locale} id={dashboardPath.split("/")[1]} />
+            <JobEditorPage locale={requestedLocale} id={dashboardPath.split("/")[1]} />
+          ) : dashboardPath === "scholarships" || dashboardPath === "partners" ? (
+            <CatalogListPage key={dashboardPath} locale={requestedLocale} type={dashboardPath} />
+          ) : dashboardPath === "scholarships/new" ? (
+            <ScholarshipEditorPage locale={requestedLocale} />
+          ) : /^scholarships\/\d+\/edit$/.test(dashboardPath) ? (
+            <ScholarshipEditorPage locale={requestedLocale} id={dashboardPath.split("/")[1]} />
           ) : (
             <DashboardPlaceholderPage locale={locale} path={dashboardPath} />
           )}
@@ -202,14 +210,16 @@ function LocalizedSite() {
             locale={requestedLocale}
             page={page}
           />}
-          {serviceSlug ? (
+          {scholarshipSlug ? (
+            <ScholarshipDetailPage key={`${requestedLocale}:${scholarshipSlug}`} locale={requestedLocale} slug={scholarshipSlug} />
+          ) : serviceSlug ? (
             <ServiceDetailPage key={`${requestedLocale}:${serviceSlug}`} locale={requestedLocale} slug={serviceSlug} />
           ) : studyCountrySlug ? (
             <StudyCountryDetailPage key={`${requestedLocale}:${studyCountrySlug}`} locale={requestedLocale} code={studyCountrySlug} page={page} />
           ) : blogSlug ? (
             <BlogPostPage key={`${requestedLocale}:${blogSlug}`} slug={blogSlug} locale={requestedLocale} breadcrumbLocale={requestedLocale} page={page} />
           ) : jobSlug ? (
-            <JobDetailPage key={`${locale}:${jobSlug}`} slug={jobSlug} locale={locale} breadcrumbLocale={requestedLocale} page={page} />
+            <JobDetailPage key={`${requestedLocale}:${jobSlug}`} slug={jobSlug} locale={requestedLocale} breadcrumbLocale={requestedLocale} page={page} />
           ) : page.key === "studyAbroad" ? (
             <StudyAbroadPage locale={requestedLocale} />
           ) : page.key === "about" ? (
@@ -221,7 +231,11 @@ function LocalizedSite() {
           ) : page.key === "blog" ? (
             <BlogPage key={requestedLocale} locale={requestedLocale} />
           ) : page.key === "jobs" ? (
-            <JobsPage locale={locale} />
+            <JobsPage locale={requestedLocale} />
+          ) : page.key === "scholarships" ? (
+            <ScholarshipsPage key={requestedLocale} locale={requestedLocale} />
+          ) : page.key === "partners" ? (
+            <PartnersPage key={requestedLocale} locale={requestedLocale} />
           ) : page.key === "contact" ? (
             <ContactPage />
           ) : (

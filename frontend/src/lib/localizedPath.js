@@ -9,6 +9,7 @@ export function parseLocalizedPath(pathname) {
   const jobSegments = slug.split("/");
   const studyCountrySlug = /^study-abroad\/[a-z0-9-]+$/i.test(slug) ? slug.split("/")[1].toLowerCase() : null;
   const serviceSlug = /^services\/[a-z0-9-]+$/i.test(slug) ? slug.split("/")[1].toLowerCase() : null;
+  const scholarshipSlug = /^scholarships\/[a-z0-9-]+$/i.test(slug) ? slug.split("/")[1].toLowerCase() : null;
   const blogSlug = blogSegments[0] === "blog" && blogSegments.length === 2
     ? blogSegments[1]
     : null;
@@ -20,11 +21,12 @@ export function parseLocalizedPath(pathname) {
     locale,
     slug,
     dashboardPath,
-    page: serviceSlug ? pageBySlug.services : studyCountrySlug ? pageBySlug["study-abroad"] : blogSlug ? pageBySlug.blog : jobSlug ? pageBySlug.jobs : pageBySlug[slug] ?? null,
+    page: scholarshipSlug ? pageBySlug.scholarships : serviceSlug ? pageBySlug.services : studyCountrySlug ? pageBySlug["study-abroad"] : blogSlug ? pageBySlug.blog : jobSlug ? pageBySlug.jobs : pageBySlug[slug] ?? null,
     blogSlug,
     jobSlug,
     studyCountrySlug,
     serviceSlug,
+    scholarshipSlug,
   };
 }
 

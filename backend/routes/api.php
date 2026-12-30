@@ -14,10 +14,12 @@ use App\Http\Controllers\Api\EmailConfigurationController;
 use App\Http\Controllers\Api\FooterSettingsController;
 use App\Http\Controllers\Api\HomeHeroController;
 use App\Http\Controllers\Api\MediaController;
+use App\Http\Controllers\Api\PartnerController;
 use App\Http\Controllers\Api\ProcessStepController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\PublicBlogController;
 use App\Http\Controllers\Api\PublicVacancyController;
+use App\Http\Controllers\Api\ScholarshipController;
 use App\Http\Controllers\Api\SectionSettingsController;
 use App\Http\Controllers\Api\ServiceController;
 use App\Http\Controllers\Api\StudyCountryController;
@@ -58,6 +60,9 @@ Route::get('/public/study-countries', [StudyCountryController::class, 'publicInd
 Route::get('/public/study-countries/{code}/details', [StudyCountryController::class, 'publicDetails'])->where('code', '[A-Za-z0-9-]+');
 Route::get('/public/study-countries/{code}', [StudyCountryController::class, 'publicShow'])->where('code', '[A-Za-z0-9-]+');
 Route::get('/public/vacancies', [PublicVacancyController::class, 'index']);
+Route::get('/public/scholarships', [ScholarshipController::class, 'publicIndex']);
+Route::get('/public/scholarships/{slug}', [ScholarshipController::class, 'publicShow']);
+Route::get('/public/partners', [PartnerController::class, 'publicIndex']);
 Route::get('/public/vacancies/{slug}', [PublicVacancyController::class, 'show']);
 Route::get('/public/blog-posts/{slug}', [PublicBlogController::class, 'show']);
 
@@ -76,6 +81,8 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::apiResource('process-steps', ProcessStepController::class)->parameters(['process-steps' => 'processStep']);
     Route::apiResource('study-countries', StudyCountryController::class)->parameters(['study-countries' => 'studyCountry']);
     Route::apiResource('vacancies', VacancyController::class);
+    Route::apiResource('scholarships', ScholarshipController::class);
+    Route::apiResource('partners', PartnerController::class);
     Route::apiResource('blog-posts', BlogPostController::class)->parameters(['blog-posts' => 'blogPost']);
     Route::apiResource('blog-categories', BlogCategoryController::class)->parameters(['blog-categories' => 'blogCategory'])->only(['index', 'store', 'update', 'destroy']);
 });

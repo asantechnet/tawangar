@@ -63,7 +63,7 @@ function HeroVisual({ images }) {
     () => images.filter((image) => !failed.includes(image)),
     [images, failed],
   );
-  const slides = usable.length ? usable : [assetUrl("media/hero-image1.png")];
+  const slides = usable.length ? usable : [assetUrl("media/hero-image.webp")];
   const cards = [
     ...slides,
     ...Array(Math.max(0, 3 - slides.length)).fill(null),
@@ -85,7 +85,7 @@ function HeroVisual({ images }) {
   return (
     <div className="relative mx-auto w-full max-w-[440px] pb-10 lg:ms-auto lg:me-0 xl:max-w-[540px]">
       <img
-        src={assetUrl("media/cloud.png")}
+        src={assetUrl("media/cloud.webp")}
         alt=""
         aria-hidden="true"
         className="pointer-events-none absolute end-0 -top-12 z-0 w-36 max-w-none object-contain sm:w-44 md:-end-24 md:top-[19%] md:w-52 md:end-0 lg:w-64 xl:w-72 md:-start-32 xl:-start-52 rtl:scale-x-[-1]"
@@ -166,7 +166,7 @@ export default function Hero({ locale }) {
   const slides = useMemo(() => {
     const images = state.data?.images ?? [];
     return [
-      images[0] || assetUrl("media/hero-image1.png"),
+      images[0] || assetUrl("media/hero-image.webp"),
       ...images.slice(1).filter(Boolean),
     ];
   }, [state.data]);

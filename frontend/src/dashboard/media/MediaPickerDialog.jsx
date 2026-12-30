@@ -156,7 +156,7 @@ export default function MediaPickerDialog({
           messages={messages}
           onLoadMore={library.loadMore}
         />
-        <div className="flex justify-end gap-2 border-t border-border pt-4">
+        <div className="sticky -bottom-4 z-10 -mx-4 flex flex-wrap justify-end gap-2 border-t border-border bg-white px-4 pb-4 pt-4 sm:-bottom-6 sm:-mx-6 sm:px-6 sm:pb-6">
           <Button
             onClick={() => onOpenChange(false)}
             type="button"

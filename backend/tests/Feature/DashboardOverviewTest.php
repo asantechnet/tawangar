@@ -3,7 +3,10 @@
 namespace Tests\Feature;
 
 use App\Models\BlogPost;
+use App\Models\MediaItem;
+use App\Models\Scholarship;
 use App\Models\Service;
+use App\Models\StudyCountry;
 use App\Models\User;
 use App\Models\Vacancy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -107,5 +110,29 @@ class DashboardOverviewTest extends TestCase
             ->assertJsonPath('data.publishingDaily.0.date', '2026-03-19')
             ->assertJsonPath('data.publishingDaily.1.date', '2026-03-20')
             ->assertJsonPath('data.publishingDaily.2.date', '2026-03-21');
+    }
+
+    public function test_scholarships_and_study_countries_are_included_in_the_existing_overview(): void
+    {
+        $this->travelTo(now()->parse('2026-12-06 12:00:00', 'Asia/Kabul'));
+        $this->actingAs(User::factory()->create());
+        $draft = Scholarship::create(['slug' => 'draft-award', 'status' => 'draft', 'translations' => ['en' => ['title' => 'Draft award']]]);
+        $closing = Scholarship::create(['slug' => 'closing-award', 'status' => 'published', 'deadline' => '2026-12-13', 'translations' => ['en' => ['title' => 'Closing award'], 'tr' => ['title' => 'Turkish award']]]);
+        Scholarship::create(['slug' => 'expired-award', 'status' => 'published', 'deadline' => '2026-12-05', 'translations' => ['en' => ['title' => 'Expired award']]]);
+        Scholarship::create(['slug' => 'later-award', 'status' => 'published', 'deadline' => '2026-12-14', 'translations' => ['en' => ['title' => 'Later award']]]);
+        $media = MediaItem::create(['path' => 'media/country.jpg', 'original_name' => 'country.jpg', 'mime_type' => 'image/jpeg', 'file_size' => 100]);
+        $this->travel(1)->seconds();
+        $country = StudyCountry::create(['country_code' => 'TR', 'media_id' => $media->id, 'position' => 1, 'translations' => ['en' => ['title' => 'Turkey'], 'tr' => ['title' => 'Turkiye']]]);
+
+        $response = $this->getJson('/api/dashboard/overview?locale=tr')->assertOk()
+            ->assertJsonPath('data.summaries.2.value', 1)
+            ->assertJsonPath('data.contentCounts.scholarships', 3)
+            ->assertJsonPath('data.contentCounts.studyCountries', 1);
+        $attention = collect($response->json('data.attention'));
+        $this->assertTrue($attention->contains(fn ($item) => $item['id'] === 'scholarship-'.$draft->id && $item['kind'] === 'draftContent' && $item['path'] === 'scholarships/'.$draft->id.'/edit'));
+        $this->assertTrue($attention->contains(fn ($item) => $item['id'] === 'scholarship-'.$closing->id && $item['kind'] === 'jobDeadline' && $item['title'] === 'Turkish award'));
+        $this->assertSame(1, $attention->where('kind', 'jobDeadline')->count());
+        $this->assertTrue(collect($response->json('data.recentContent'))->contains(fn ($item) => $item['id'] === 'studyCountry-'.$country->id && $item['path'] === 'study-abroad/'.$country->id.'/edit'));
+        $this->getJson('/api/dashboard/overview?locale=de')->assertOk();
     }
 }

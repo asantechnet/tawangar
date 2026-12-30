@@ -64,3 +64,6 @@ export const jobsPageContent = {
   },
 };
 
+jobsPageContent.tr = { filters: "Filtreler", filterHint: "Fırsatları ekip, tür veya konuma göre filtreleyin.", clearFilters: "Filtreleri temizle", search: "İş ara", searchPlaceholder: "Pozisyon veya anahtar kelime ara", allJobs: "Tüm ilanlar", department: "Departman", employmentType: "Çalışma türü", location: "Konum", viewDetails: "Ayrıntıları gör", jobDetails: "İş ayrıntıları", deadline: "Son başvuru", noResults: "Eşleşen ilan bulunamadı.", backToJobs: "İlanlara dön", overview: "Genel bakış", responsibilities: "Sorumluluklar", qualifications: "Nitelikler", howToApply: "Nasıl başvurulur", related: "Diğer fırsatlar" };
+jobsPageContent.de = { filters: "Filter", filterHint: "Angebote nach Team, Art oder Ort filtern.", clearFilters: "Filter zurücksetzen", search: "Stellen suchen", searchPlaceholder: "Nach Stelle oder Stichwort suchen", allJobs: "Alle Stellen", department: "Abteilung", employmentType: "Beschäftigungsart", location: "Standort", viewDetails: "Details ansehen", jobDetails: "Stellendetails", deadline: "Bewerbungsfrist", noResults: "Keine passenden Stellen gefunden.", backToJobs: "Zurück zu den Stellen", overview: "Überblick", responsibilities: "Aufgaben", qualifications: "Qualifikationen", howToApply: "Bewerbung", related: "Weitere Stellen" };
+
