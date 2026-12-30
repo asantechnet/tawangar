@@ -1,2 +1,5 @@
 User-agent: *
-Disallow:
+Disallow: /sanctum/
+Disallow: /site/index.html
+
+Sitemap: https://tawangar.com/sitemap.xml

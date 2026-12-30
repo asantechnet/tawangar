@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import RrswoLogo from "../components/brand/RrswoLogo";
+import TawangarLogo from "../components/brand/TawangarLogo";
 import { localeMetadata } from "../config/site";
 
 export default function AuthLayout({ children, locale, title }) {
@@ -23,7 +23,7 @@ export default function AuthLayout({ children, locale, title }) {
         <div className="flex flex-1 items-center justify-center py-8 sm:py-12">
           <section className="w-full max-w-md rounded-xl border border-border bg-white p-6 shadow-card sm:p-8" aria-labelledby="auth-page-title">
             <div className="flex flex-col items-center text-center">
-              <RrswoLogo className="h-9 max-w-36 w-auto sm:h-10" />
+              <TawangarLogo className="h-9 max-w-36 w-auto sm:h-10" />
               <div className="mt-7">
                 <h1 className="font-heading text-lg font-extrabold tracking-tight text-brand-primary sm:text-xl lg:text-2xl" id="auth-page-title">{title}</h1>
               </div>

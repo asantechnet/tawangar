@@ -9,8 +9,52 @@ import { mediaMessages } from "./mediaMessages";
 import useMediaLibrary from "./useMediaLibrary";
 
 const pickerTranslations = {
-  tr: { unsupported: "Bu görsel desteklenmiyor.", fileTooLarge: "Görsel çok büyük.", uploadFailed: "Görsel yüklenemedi.", close: "Medya seçiciyi kapat", pickerDescription: "Bir görsel seçin veya yükleyin.", pickerTitle: "Görsel seçin", clearSearch: "Aramayı temizle", search: "Görsellerde ara", searchPlaceholder: "Dosya adı ara", upload: "Görsel yükle", uploading: "Yükleniyor", retry: "Tekrar dene", noResultsTitle: "Eşleşen görsel yok", emptyTitle: "Henüz görsel yok", noResultsDescription: "Başka bir arama deneyin.", emptyDescription: "Başlamak için bir görsel yükleyin.", cancel: "İptal", useSelected: "Seçili görseli kullan", select: "Görsel seç", selected: "Seçildi", loadMoreFailed: "Diğer görseller yüklenemedi." },
-  de: { unsupported: "Dieses Bild wird nicht unterstützt.", fileTooLarge: "Das Bild ist zu groß.", uploadFailed: "Das Bild konnte nicht hochgeladen werden.", close: "Medienauswahl schließen", pickerDescription: "Wählen Sie ein Bild aus oder laden Sie eines hoch.", pickerTitle: "Bild auswählen", clearSearch: "Suche löschen", search: "Bilder suchen", searchPlaceholder: "Dateinamen suchen", upload: "Bild hochladen", uploading: "Wird hochgeladen", retry: "Erneut versuchen", noResultsTitle: "Keine passenden Bilder", emptyTitle: "Noch keine Bilder", noResultsDescription: "Versuchen Sie einen anderen Suchbegriff.", emptyDescription: "Laden Sie ein Bild hoch, um zu beginnen.", cancel: "Abbrechen", useSelected: "Ausgewähltes Bild verwenden", select: "Bild auswählen", selected: "Ausgewählt", loadMoreFailed: "Weitere Bilder konnten nicht geladen werden." },
+  tr: {
+    unsupported: "Bu görsel desteklenmiyor.",
+    fileTooLarge: "Görsel çok büyük.",
+    uploadFailed: "Görsel yüklenemedi.",
+    close: "Medya seçiciyi kapat",
+    pickerDescription: "Bir görsel seçin veya yükleyin.",
+    pickerTitle: "Görsel seçin",
+    clearSearch: "Aramayı temizle",
+    search: "Görsellerde ara",
+    searchPlaceholder: "Dosya adı ara",
+    upload: "Görsel yükle",
+    uploading: "Yükleniyor",
+    retry: "Tekrar dene",
+    noResultsTitle: "Eşleşen görsel yok",
+    emptyTitle: "Henüz görsel yok",
+    noResultsDescription: "Başka bir arama deneyin.",
+    emptyDescription: "Başlamak için bir görsel yükleyin.",
+    cancel: "İptal",
+    useSelected: "Seçili görseli kullan",
+    select: "Görsel seç",
+    selected: "Seçildi",
+    loadMoreFailed: "Diğer görseller yüklenemedi.",
+  },
+  de: {
+    unsupported: "Dieses Bild wird nicht unterstützt.",
+    fileTooLarge: "Das Bild ist zu groß.",
+    uploadFailed: "Das Bild konnte nicht hochgeladen werden.",
+    close: "Medienauswahl schließen",
+    pickerDescription: "Wählen Sie ein Bild aus oder laden Sie eines hoch.",
+    pickerTitle: "Bild auswählen",
+    clearSearch: "Suche löschen",
+    search: "Bilder suchen",
+    searchPlaceholder: "Dateinamen suchen",
+    upload: "Bild hochladen",
+    uploading: "Wird hochgeladen",
+    retry: "Erneut versuchen",
+    noResultsTitle: "Keine passenden Bilder",
+    emptyTitle: "Noch keine Bilder",
+    noResultsDescription: "Versuchen Sie einen anderen Suchbegriff.",
+    emptyDescription: "Laden Sie ein Bild hoch, um zu beginnen.",
+    cancel: "Abbrechen",
+    useSelected: "Ausgewähltes Bild verwenden",
+    select: "Bild auswählen",
+    selected: "Ausgewählt",
+    loadMoreFailed: "Weitere Bilder konnten nicht geladen werden.",
+  },
 };
 
 function isAcceptedFile(file, accept) {
@@ -31,7 +75,10 @@ export default function MediaPickerDialog({
   open,
   usable = () => true,
 }) {
-  const messages = mediaMessages[locale] ?? { ...mediaMessages.en, ...pickerTranslations[locale] };
+  const messages = mediaMessages[locale] ?? {
+    ...mediaMessages.en,
+    ...pickerTranslations[locale],
+  };
   const inputRef = useRef(null);
   const [selected, setSelected] = useState(null);
   const [error, setError] = useState("");
@@ -137,7 +184,10 @@ export default function MediaPickerDialog({
         ) : (
           <div className="grid min-h-48 place-items-center rounded-md border border-dashed border-border bg-surface-muted p-6 text-center">
             <div className="space-y-1.5">
-              <ImagePlus aria-hidden="true" className="mx-auto size-8 text-brand-primary" />
+              <ImagePlus
+                aria-hidden="true"
+                className="mx-auto size-8 text-brand-primary"
+              />
               <p className="font-bold text-ink">
                 {library.search ? messages.noResultsTitle : messages.emptyTitle}
               </p>

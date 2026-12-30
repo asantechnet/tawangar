@@ -6,7 +6,7 @@ import { defaultBranding } from "../../branding/brandingDefaults";
  * Presentation-only logo that reads an already-loaded shared branding value.
  * A caller may still provide `src` for a one-off context.
  */
-export default function RrswoLogo({
+export default function TawangarLogo({
   alt = "Tawangar Educational Consultancy logo",
   className = "",
   imageClassName = "",

@@ -16,7 +16,7 @@ import {
   useFooterSettings,
 } from "../../content/footerSettingsContext";
 import Skeleton from "../ui/Skeleton";
-import RrswoLogo from "../brand/RrswoLogo";
+import TawangarLogo from "../brand/TawangarLogo";
 
 const accessLinks = ["", "about-us", "scholarships", "study-abroad"];
 const usefulLinks = ["careers", "achievements", "media", "partners"];
@@ -127,7 +127,7 @@ export default function Footer({ locale }) {
               to={localizedPath(locale)}
               className="inline-block"
             >
-              <RrswoLogo className="h-9 w-auto max-w-40" />
+              <TawangarLogo className="h-9 w-auto max-w-40" />
             </Link>
             <div className="mt-6 max-w-sm lg:max-w-xs text-justify text-sm leading-6 text-ink sm:text-base sm:leading-7">
               {status === "loading" ? (

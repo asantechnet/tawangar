@@ -7,7 +7,7 @@ import IconButton from "../../components/ui/IconButton";
 import Tooltip from "../../components/ui/Tooltip";
 import BrandFavicon from "../../components/brand/BrandFavicon";
 import { dashboardNavigation } from "../dashboardNavigation";
-import RrswoLogo from "../../components/brand/RrswoLogo";
+import TawangarLogo from "../../components/brand/TawangarLogo";
 
 function navPath(locale, path = "") {
   return localizedPath(locale, `dashboard${path ? `/${path}` : ""}`);
@@ -47,7 +47,7 @@ export default function DashboardSidebar({ activePath, className = "", collapsed
     <aside aria-label={t("dashboard.navigationLabel")} className={`flex h-full flex-col border-e border-border bg-white transition-[width] duration-200 motion-reduce:transition-none ${mobile ? "w-full" : collapsed ? "w-[4.875rem]" : "w-[12.375rem] xl:w-[14.875rem]"} ${className}`}>
       <div className={`flex h-[4.75rem] shrink-0 items-center border-b border-border ${collapsed ? "justify-center px-2" : "justify-between px-5"}`}>
         <Link aria-label="Tawangar Educational Consultancy dashboard" className="shrink-0" onClick={onNavigate} to={navPath(locale)}>
-          {collapsed ? <BrandFavicon alt="Tawangar" className="size-9 rounded-md object-contain" /> : <RrswoLogo className="h-9 w-auto" />}
+          {collapsed ? <BrandFavicon alt="Tawangar" className="size-9 rounded-md object-contain" /> : <TawangarLogo className="h-9 w-auto" />}
         </Link>
         {mobile && (
           <IconButton aria-label={t("dashboard.closeMenu")} className="-me-2 grid size-11 place-items-center rounded-md border border-brand-primary/15 text-brand-primary transition-all duration-200 hover:border-brand-secondary hover:bg-brand-secondary/10" onClick={onRequestClose} size="none" variant="unstyled">

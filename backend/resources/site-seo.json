@@ -1,0 +1,27 @@
+{
+  "en": {
+    "name": "Tawangar Educational Consultancy",
+    "description": "Tawangar supports students with study abroad guidance, university applications and visa preparation.",
+    "pages": {"": "Home", "study-abroad": "Study Abroad", "services": "Services", "achievements": "Achievements", "scholarships": "Scholarships", "media": "Media", "about-us": "About Us", "partners": "Partners", "careers": "Careers", "contact-us": "Contact Us"}
+  },
+  "fa": {
+    "name": "مشاوره تحصیلی توانگر",
+    "description": "توانگر دانشجویان را در مسیر تحصیل در خارج، درخواست پذیرش دانشگاه و آمادگی ویزا راهنمایی می‌کند.",
+    "pages": {"": "خانه", "study-abroad": "تحصیل در خارج", "services": "خدمات", "achievements": "دستاوردها", "scholarships": "بورسیه‌ها", "media": "رسانه", "about-us": "درباره ما", "partners": "همکاران", "careers": "فرصت‌های شغلی", "contact-us": "تماس با ما"}
+  },
+  "ps": {
+    "name": "توانګر تحصیلي مشورتي اداره",
+    "description": "توانګر زده‌کوونکو ته په بهر کې د زده‌کړو، پوهنتون ته د غوښتنلیک او ویزې چمتووالي په اړه لارښوونه کوي.",
+    "pages": {"": "کور", "study-abroad": "په بهر کې زده‌کړې", "services": "خدمتونه", "achievements": "لاسته راوړنې", "scholarships": "بورسونه", "media": "رسنۍ", "about-us": "زموږ په اړه", "partners": "همکاران", "careers": "دندې", "contact-us": "اړیکه"}
+  },
+  "tr": {
+    "name": "Tawangar Eğitim Danışmanlığı",
+    "description": "Tawangar, öğrencilere yurt dışı eğitim, üniversite başvuruları ve vize hazırlığı konusunda rehberlik eder.",
+    "pages": {"": "Ana Sayfa", "study-abroad": "Yurt Dışında Eğitim", "services": "Hizmetler", "achievements": "Başarılar", "scholarships": "Burslar", "media": "Medya", "about-us": "Hakkımızda", "partners": "Ortaklar", "careers": "Kariyer", "contact-us": "İletişim"}
+  },
+  "de": {
+    "name": "Tawangar Bildungsberatung",
+    "description": "Tawangar unterstützt Studierende bei Auslandsstudium, Hochschulbewerbung und Visumsvorbereitung.",
+    "pages": {"": "Startseite", "study-abroad": "Studium im Ausland", "services": "Leistungen", "achievements": "Erfolge", "scholarships": "Stipendien", "media": "Medien", "about-us": "Über uns", "partners": "Partner", "careers": "Karriere", "contact-us": "Kontakt"}
+  }
+}

@@ -1,4 +1,4 @@
-import { ExternalLink, LogOut, PanelLeftClose, PanelLeftOpen, UserRound } from "lucide-react";
+import { LogOut, PanelLeftClose, PanelLeftOpen, UserRound } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -69,22 +69,12 @@ export default function DashboardTopBar({ collapsed, locale, onOpenMenu, onToggl
           </IconButton>
         </div>
       </div>
-      <div className="flex items-center gap-2">
-        <Link
-          aria-label={t("dashboard.viewWebsite")}
-          className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border bg-white px-3 text-sm font-bold text-brand-primary transition-colors duration-200 hover:border-brand-secondary hover:bg-brand-secondary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary focus-visible:ring-offset-2 lg:min-h-10"
-          rel="noopener noreferrer"
-          target="_blank"
-          to={localizedPath(locale)}
-        >
-          <span className="hidden md:inline">{t("dashboard.website")}</span>
-          <ExternalLink aria-hidden="true" className="size-4" />
-        </Link>
+      <div className="flex items-center gap-3 sm:gap-4">
         <PublicLanguageSwitcher compact light locale={locale} onNavigate={(path) => navigate(`${path}${location.search}${location.hash}`)} slug={dashboardSlug} />
         <DropdownMenu dir={locale === "fa" || locale === "ps" ? "rtl" : "ltr"}>
           <DropdownMenuTrigger>
-            <Button aria-label={t("dashboard.accountMenu")} className="grid size-11 place-items-center rounded-full transition-colors hover:bg-brand-secondary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary focus-visible:ring-offset-2 lg:size-10" size="none" variant="unstyled">
-              <AdministratorAvatar administrator={administrator} className="size-full text-xs" decorative />
+            <Button aria-label={t("dashboard.accountMenu")} className="group grid size-11 place-items-center rounded-full transition-colors hover:bg-brand-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary focus-visible:ring-offset-2" size="none" variant="unstyled">
+              <AdministratorAvatar administrator={administrator} className="size-8 text-xs ring-1 ring-border transition-[box-shadow] group-hover:ring-brand-primary/40" decorative />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent

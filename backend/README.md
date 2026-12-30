@@ -1,10 +1,10 @@
-# RRSWO Laravel backend
+# Tawangar Laravel backend
 
 ## Administrator authentication
 
 The React dashboard uses Laravel Sanctum's first-party, cookie-based SPA authentication. It does not issue browser bearer tokens. The browser first requests `/sanctum/csrf-cookie`, then sends credentialed requests to the `/api/auth/*` endpoints with the `X-XSRF-TOKEN` header managed by Axios.
 
-This requires the frontend and API to share one top-level domain. Local development uses `http://localhost:5173` for Vite and `http://localhost:8000` for Laravel. In production, host them on sibling subdomains such as `www.rrswo.org` and `api.rrswo.org`, configure HTTPS, and use a shared session-cookie domain such as `.rrswo.org`.
+Local development uses `http://localhost:5173` for Vite and `http://localhost:8000` for Laravel. The production build is served by Laravel on the same origin as `/api`. See [DEPLOYMENT.md](../DEPLOYMENT.md) for the full deployment procedure.
 
 ## Environment configuration
 
@@ -26,7 +26,7 @@ AUTH_PASSWORD_RESET_THROTTLE=60
 
 SMTP is configured in the authenticated dashboard as described below; environment mail credentials are not used by the application mailer.
 
-For production, use HTTPS URLs, set `SESSION_DOMAIN=.rrswo.org`, `SESSION_SECURE_COOKIE=true`, and list every frontend origin (without a scheme) in `SANCTUM_STATEFUL_DOMAINS`, including its port when applicable. List the corresponding full origins in `CORS_ALLOWED_ORIGINS`. Run the scheduler so `auth:clear-resets` removes expired password-reset tokens.
+For production, use HTTPS, `SESSION_SECURE_COOKIE=true`, and list the site's host in `SANCTUM_STATEFUL_DOMAINS`. The recommended same-origin setup can leave `SESSION_DOMAIN=null`. Run the scheduler so `auth:clear-resets` removes expired password-reset tokens.
 
 ## Email configuration
 
@@ -114,24 +114,24 @@ The command registers existing supported public-disk paths without moving, copyi
 Set `INITIAL_ADMIN_EMAIL` explicitly in the new installation's environment, then create the administrator after migrations using:
 
 ```powershell
-php artisan rrswo:admin:create
+php artisan tawangar:admin:create
 ```
 
 The command asks for the password through a hidden prompt when `INITIAL_ADMIN_PASSWORD` is empty. A deployment can provide `INITIAL_ADMIN_PASSWORD` through its secret manager instead. The command hashes the password, does not display it, and leaves an existing account with the same email unchanged. The default database seeder intentionally does not create a fake user.
 
-For a new client, use a separate database and `.env`, generate a new `APP_KEY`, and configure the frontend and API URLs, session/CORS settings, administrator credentials, branding, media, content and dashboard email configuration before launch. Set `VITE_BASE_PATH` when building the frontend for a subdirectory (for example, `/rrswo/` for the existing GitHub Pages path); the default is `/`.
+For a new installation, use a separate database and `.env`, generate a new `APP_KEY`, and configure the site URL, administrator credentials, branding, media, content and dashboard email before launch. Production assets are built under `/site/`; React routes remain at the domain root.
 
-The application is not yet ready for a clean client installation: several public sections and branding still fall back to bundled RRSWO content. Before removing those fallbacks from the existing site, back up the database and media, compare each public section in all three languages with the saved dashboard settings, and save the missing hero, About, footer, banner, testimonial and branding through their dashboard editors. Services and activities still need a content-management or explicit import implementation before their bundled data can be removed safely. Verify the saved site on a staging copy before changing production. No import or database change is performed by these instructions.
+Review the saved database content, uploads, contact details and translations in all five languages on a staging copy before launch. Migrating code does not migrate those records or files. Follow the deployment guide before replacing any existing site.
 
 ## Password reset
 
-`POST /api/auth/forgot-password` always returns the same neutral success response for known and unknown email addresses. For a known account, Laravel's password broker creates a hashed, expiring token and attempts to send the RRSWO-branded notification. The neutral response does not promise delivery. The email links to:
+`POST /api/auth/forgot-password` always returns the same neutral success response for known and unknown email addresses. For a known account, Laravel's password broker creates a hashed, expiring token and attempts to send the notification. The neutral response does not promise delivery. The email links to:
 
 ```text
 {FRONTEND_URL}/{locale}/dashboard/reset-password/{token}?email={email}
 ```
 
-English omits the locale prefix. If `FRONTEND_URL` is not configured, the email safely omits the actionable link and asks the administrator to contact RRSWO instead.
+English omits the locale prefix. If `FRONTEND_URL` is not configured, the email safely omits the actionable link.
 
 ## Endpoints
 

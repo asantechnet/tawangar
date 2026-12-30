@@ -109,10 +109,9 @@ export default function DashboardAccessSkeleton({ locale, path }) {
             <Skeleton className="size-11 lg:hidden" />
             <Skeleton className="hidden size-10 lg:block" />
           </div>
-          <div className="ms-auto flex items-center gap-2">
-            <Skeleton className="size-11 md:h-10 md:w-24" />
-            <Skeleton className="h-10 w-20" />
-            <Skeleton className="size-10 rounded-full" />
+          <div className="ms-auto flex items-center gap-3 sm:gap-4">
+            <Skeleton className="size-6" />
+            <div className="grid size-11 place-items-center"><Skeleton className="size-8 rounded-full" /></div>
           </div>
         </header>
         <div className="flex-1">

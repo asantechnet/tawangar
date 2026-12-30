@@ -11,7 +11,7 @@ class BlogContentSeeder extends Seeder
     /**
      * Run the database seeds.
      */
-    public function run(): void
+    public function run(bool $refreshExisting = false): void
     {
         $category = BlogCategory::query()->firstOrCreate(['slug' => 'study-guidance']);
         foreach (['en' => 'Study Guidance', 'fa' => 'رهنمای تحصیل', 'ps' => 'د زده کړو لارښود', 'tr' => 'Eğitim Rehberi', 'de' => 'Studienberatung'] as $locale => $name) {
@@ -63,13 +63,25 @@ class BlogContentSeeder extends Seeder
             ],
         ];
 
+        $expansions = json_decode(file_get_contents(database_path('seeders/data/blog-article-expansions.json')), true, 512, JSON_THROW_ON_ERROR);
+
         foreach ($articles as $slug => $translations) {
-            if (BlogPost::query()->where('slug', $slug)->exists()) {
+            if (! $refreshExisting && BlogPost::query()->where('slug', $slug)->exists()) {
                 continue;
             }
-            $post = BlogPost::query()->create(['slug' => $slug, 'status' => 'published', 'published_at' => now('Asia/Kabul')->toDateString(), 'blog_category_id' => $category->id, 'featured_media_id' => null]);
+            $post = BlogPost::query()->firstOrCreate(['slug' => $slug], ['status' => 'published', 'published_at' => now('Asia/Kabul')->toDateString(), 'blog_category_id' => $category->id, 'featured_media_id' => null]);
             foreach ($translations as $locale => [$title, $body]) {
-                $post->translations()->create(['locale' => $locale, 'title' => $title, 'body' => ['type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => $body]]]]], 'reading_minutes' => 3]);
+                $translation = $post->translations()->firstOrNew(['locale' => $locale]);
+                if (! $translation->exists) {
+                    $translation->title = $title;
+                }
+                $paragraphs = [$body, ...$expansions[$slug][$locale]];
+                $translation->body = ['type' => 'doc', 'content' => array_map(
+                    fn (string $paragraph): array => ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => $paragraph]]],
+                    $paragraphs,
+                )];
+                $translation->reading_minutes = 3;
+                $translation->save();
             }
         }
     }

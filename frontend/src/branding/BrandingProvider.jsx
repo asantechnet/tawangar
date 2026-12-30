@@ -37,16 +37,16 @@ function applyBranding(branding) {
 }
 
 function applyFavicon(faviconUrl) {
-  let link = document.querySelector("link[data-rrswo-favicon]");
+  let link = document.querySelector("link[data-tawangar-favicon]");
 
   if (!link) {
     link = document.createElement("link");
     link.rel = "icon";
-    link.dataset.rrswoFavicon = "true";
+    link.dataset.tawangarFavicon = "true";
     document.head.append(link);
   }
 
-  link.dataset.rrswoFaviconSource = faviconUrl;
+  link.dataset.tawangarFaviconSource = faviconUrl;
   link.href = faviconUrl;
 
   // Link elements do not provide consistent error events across browsers.
@@ -55,7 +55,7 @@ function applyFavicon(faviconUrl) {
   if (faviconUrl !== defaultBranding.faviconUrl) {
     const image = new Image();
     image.onerror = () => {
-      if (link.dataset.rrswoFaviconSource === faviconUrl) {
+      if (link.dataset.tawangarFaviconSource === faviconUrl) {
         link.href = defaultBranding.faviconUrl;
       }
     };
@@ -64,9 +64,10 @@ function applyFavicon(faviconUrl) {
 }
 
 export default function BrandingProvider({ children }) {
-  const [branding, setBranding] = useState(defaultBranding);
+  const [initialBranding] = useState(() => window.__INITIAL_DATA__?.branding ?? null);
+  const [branding, setBranding] = useState(() => initialBranding ? toBrandingSettings(initialBranding) : defaultBranding);
   const [error, setError] = useState(null);
-  const [status, setStatus] = useState("loading");
+  const [status, setStatus] = useState(initialBranding ? "ready" : "loading");
   const hasRequestedInitialBranding = useRef(false);
 
   const refreshBranding = useCallback(async () => {
@@ -94,13 +95,14 @@ export default function BrandingProvider({ children }) {
   }, []);
 
   useEffect(() => {
+    if (initialBranding) return;
     if (hasRequestedInitialBranding.current) return;
     hasRequestedInitialBranding.current = true;
 
     // Deferring the initial request avoids a synchronous state transition from
     // the effect while still starting it immediately after mount.
     void Promise.resolve().then(refreshBranding);
-  }, [refreshBranding]);
+  }, [initialBranding, refreshBranding]);
 
   useEffect(() => {
     applyBranding(branding);

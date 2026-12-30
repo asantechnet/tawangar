@@ -9,7 +9,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 
-#[Signature('rrswo:admin:create')]
+#[Signature('tawangar:admin:create', aliases: ['rrswo:admin:create'])]
 #[Description('Create the initial administrator without modifying an existing account')]
 class CreateInitialAdministrator extends Command
 {

@@ -8,7 +8,7 @@ import LanguageSwitcher from "./LanguageSwitcher";
 import NavigationDropdown from "./NavigationDropdown";
 import IconButton from "../../ui/IconButton";
 import HeaderSearch from "./HeaderSearch";
-import RrswoLogo from "../../brand/RrswoLogo";
+import TawangarLogo from "../../brand/TawangarLogo";
 import Button from "../../ui/Button";
 
 const navigationIcons = { home: House, studyAbroad: Plane, services: Wrench, achievements: Award, scholarships: GraduationCap, blog: Images, more: MoreHorizontal, about: Info, team: Users, partners: Handshake, jobs: BriefcaseBusiness, contact: Phone };
@@ -72,7 +72,7 @@ export default function Header({ locale, slug }) {
           aria-label="Tawangar Educational Consultancy home"
           className="shrink-0"
         >
-          <RrswoLogo
+          <TawangarLogo
             className="h-7 w-auto transition-opacity duration-300 sm:h-8 xl:h-10"
             variant={hasSolidHeader ? "default" : "inverse"}
           />
@@ -124,7 +124,7 @@ export default function Header({ locale, slug }) {
         }`}
       >
         <div className="flex h-20 shrink-0 items-center justify-start">
-          <RrswoLogo className="h-7 w-auto sm:h-8" />
+          <TawangarLogo className="h-7 w-auto sm:h-8" />
           {isMenuOpen && <IconButton
             aria-label={t("menu.close")}
             onClick={() => setIsMenuOpen(false)}

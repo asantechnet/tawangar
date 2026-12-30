@@ -115,6 +115,7 @@ function HeroVisual({ images }) {
                 <img
                   src={image}
                   alt=""
+                  fetchPriority={index === 0 ? "high" : "auto"}
                   onError={() =>
                     setFailed((previous) =>
                       previous.includes(image)
@@ -136,7 +137,8 @@ function HeroVisual({ images }) {
 export default function Hero({ locale }) {
   const m = heroMessages[locale] ?? heroMessages.en;
   const labels = copy[locale] ?? copy.en;
-  const [state, setState] = useState({ status: "loading", data: null });
+  const [initialHero] = useState(() => window.__INITIAL_DATA__?.hero ?? null);
+  const [state, setState] = useState(() => initialHero ? { status: "ready", data: initialHero } : { status: "loading", data: null });
   const load = useCallback(() => {
     setState({ status: "loading", data: null });
     getHomeHero()
@@ -144,6 +146,10 @@ export default function Hero({ locale }) {
       .catch(() => setState({ status: "error", data: null }));
   }, []);
   useEffect(() => {
+    if (initialHero) {
+      delete window.__INITIAL_DATA__.hero;
+      return undefined;
+    }
     let active = true;
     getHomeHero()
       .then((data) => {
@@ -155,7 +161,7 @@ export default function Hero({ locale }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [initialHero]);
 
   const content = state.data?.translations?.[locale];
   const complete =

@@ -12,7 +12,7 @@ export const footerContent = {
     tagline: "Working with communities for dignity, opportunity, and lasting change.",
     copyright: "All rights reserved.",
     developedBy: "Developed by",
-    rrswo: "Tawangar Educational Consultancy",
+    tawangar: "Tawangar Educational Consultancy",
   },
   fa: {
     newsletterTitle: "با Tawangar در ارتباط بمانید",
@@ -27,7 +27,7 @@ export const footerContent = {
     tagline: "همراه با جوامع برای کرامت، فرصت و تغییر پایدار.",
     copyright: "تمام حقوق محفوظ است.",
     developedBy: "توسعه‌یافته توسط",
-    rrswo: "Tawangar Educational Consultancy",
+    tawangar: "Tawangar Educational Consultancy",
   },
   ps: {
     newsletterTitle: "له Tawangar سره په اړیکه کې اوسئ",
@@ -42,8 +42,8 @@ export const footerContent = {
     tagline: "له ټولنو سره د کرامت، فرصت او تلپاتې بدلون لپاره کار کوو.",
     copyright: "ټول حقونه خوندي دي.",
     developedBy: "جوړ شوی د",
-    rrswo: "Tawangar Educational Consultancy",
+    tawangar: "Tawangar Educational Consultancy",
   },
-  tr: { exploreTitle: "Keşfedin", quickLinksTitle: "Hızlı bağlantılar", copyright: "Tüm hakları saklıdır.", developedBy: "Geliştiren", rrswo: "Tawangar Eğitim Danışmanlığı", phone: "Telefon", email: "E-posta", address: "Adres", loadError: "Alt bilgi yüklenemedi." },
-  de: { exploreTitle: "Entdecken", quickLinksTitle: "Schnellzugriff", copyright: "Alle Rechte vorbehalten.", developedBy: "Entwickelt von", rrswo: "Tawangar Bildungsberatung", phone: "Telefon", email: "E-Mail", address: "Adresse", loadError: "Die Fußzeileninformationen konnten nicht geladen werden." },
+  tr: { exploreTitle: "Keşfedin", quickLinksTitle: "Hızlı bağlantılar", copyright: "Tüm hakları saklıdır.", developedBy: "Geliştiren", tawangar: "Tawangar Eğitim Danışmanlığı", phone: "Telefon", email: "E-posta", address: "Adres", loadError: "Alt bilgi yüklenemedi." },
+  de: { exploreTitle: "Entdecken", quickLinksTitle: "Schnellzugriff", copyright: "Alle Rechte vorbehalten.", developedBy: "Entwickelt von", tawangar: "Tawangar Bildungsberatung", phone: "Telefon", email: "E-Mail", address: "Adresse", loadError: "Die Fußzeileninformationen konnten nicht geladen werden." },
 };

@@ -1,7 +1,7 @@
 import { ensureCsrfCookie, getApiError, httpClient } from "../api/httpClient";
 
 function requestOptions(locale) {
-  return { headers: { "X-RRSWO-Locale": locale } };
+  return { headers: { "X-Tawangar-Locale": locale } };
 }
 
 export async function signIn({ email, locale, password, remember }) {

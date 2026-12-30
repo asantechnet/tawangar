@@ -40,7 +40,15 @@ function interpolate(template, values) {
   return template.replace(/{{(\w+)}}/g, (_, key) => values[key] ?? "");
 }
 
-function ColorField({ error, label, messages, name, register, setValue, value }) {
+function ColorField({
+  error,
+  label,
+  messages,
+  name,
+  register,
+  setValue,
+  value,
+}) {
   const validColor = isHexColor(value);
   const pickerValue = validColor ? value : "#000000";
   const inputId = `${name}-hex`;
@@ -54,7 +62,12 @@ function ColorField({ error, label, messages, name, register, setValue, value })
         <input
           aria-label={interpolate(messages.colorPicker, { label })}
           className="size-11 shrink-0 cursor-pointer rounded-md border border-border bg-white p-1 outline-none transition focus-visible:ring-2 focus-visible:ring-brand-secondary focus-visible:ring-offset-2"
-          onChange={(event) => setValue(name, event.target.value, { shouldDirty: true, shouldValidate: true })}
+          onChange={(event) =>
+            setValue(name, event.target.value, {
+              shouldDirty: true,
+              shouldValidate: true,
+            })
+          }
           type="color"
           value={pickerValue}
         />
@@ -81,7 +94,15 @@ function ColorField({ error, label, messages, name, register, setValue, value })
       <p className="text-xs leading-5 text-slate-400" id={`${inputId}-help`}>
         {messages.hexHelp}
       </p>
-      {error && <p className="text-xs font-medium text-red-600" id={`${inputId}-error`} role="alert">{error}</p>}
+      {error && (
+        <p
+          className="text-xs font-medium text-red-600"
+          id={`${inputId}-error`}
+          role="alert"
+        >
+          {error}
+        </p>
+      )}
     </div>
   );
 }
@@ -117,11 +138,25 @@ function BrandingLoadError({ messages, onRetry }) {
     <EditorPage description={messages.description} title={messages.title}>
       <section className="max-w-2xl rounded-lg border border-amber-300 bg-amber-50 p-5 text-amber-950 shadow-card">
         <div className="flex gap-3">
-          <AlertTriangle aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
+          <AlertTriangle
+            aria-hidden="true"
+            className="mt-0.5 size-5 shrink-0"
+          />
           <div>
-            <h2 className="font-heading font-extrabold">{messages.loadFailedTitle}</h2>
-            <p className="mt-2 text-sm leading-6">{messages.loadFailedDescription}</p>
-            <Button className="mt-4" onClick={() => { void onRetry(); }} startIcon={<RefreshCw className="size-4" />} variant="outline">
+            <h2 className="font-heading font-extrabold">
+              {messages.loadFailedTitle}
+            </h2>
+            <p className="mt-2 text-sm leading-6">
+              {messages.loadFailedDescription}
+            </p>
+            <Button
+              className="mt-4"
+              onClick={() => {
+                void onRetry();
+              }}
+              startIcon={<RefreshCw className="size-4" />}
+              variant="outline"
+            >
               {messages.retry}
             </Button>
           </div>
@@ -135,13 +170,35 @@ export default function BrandingSettingsPage({ locale }) {
   const messages = brandingMessages[locale] ?? brandingMessages.en;
   const { branding, refreshBranding, status, updateBranding } = useBranding();
   const { getApiError } = useAuth();
-  const schema = useMemo(() => z.object({
-    primaryColor: z.string().trim().regex(/^#[0-9a-fA-F]{6}$/, messages.hexInvalid),
-    secondaryColor: z.string().trim().regex(/^#[0-9a-fA-F]{6}$/, messages.hexInvalid),
-    darkLogo: z.object({ file: z.instanceof(File).nullable(), media: z.any().nullable(), removeExisting: z.boolean() }),
-    whiteLogo: z.object({ file: z.instanceof(File).nullable(), media: z.any().nullable(), removeExisting: z.boolean() }),
-    favicon: z.object({ file: z.instanceof(File).nullable(), media: z.any().nullable(), removeExisting: z.boolean() }),
-  }), [messages.hexInvalid]);
+  const schema = useMemo(
+    () =>
+      z.object({
+        primaryColor: z
+          .string()
+          .trim()
+          .regex(/^#[0-9a-fA-F]{6}$/, messages.hexInvalid),
+        secondaryColor: z
+          .string()
+          .trim()
+          .regex(/^#[0-9a-fA-F]{6}$/, messages.hexInvalid),
+        darkLogo: z.object({
+          file: z.instanceof(File).nullable(),
+          media: z.any().nullable(),
+          removeExisting: z.boolean(),
+        }),
+        whiteLogo: z.object({
+          file: z.instanceof(File).nullable(),
+          media: z.any().nullable(),
+          removeExisting: z.boolean(),
+        }),
+        favicon: z.object({
+          file: z.instanceof(File).nullable(),
+          media: z.any().nullable(),
+          removeExisting: z.boolean(),
+        }),
+      }),
+    [messages.hexInvalid],
+  );
   const {
     control,
     handleSubmit,
@@ -199,7 +256,9 @@ export default function BrandingSettingsPage({ locale }) {
         const field = fieldMap[serverField];
         if (!field) return;
         setError(field, {
-          message: serverField.endsWith("color") ? messages.hexInvalid : messages.fileField.fileTypeNotAllowed,
+          message: serverField.endsWith("color")
+            ? messages.hexInvalid
+            : messages.fileField.fileTypeNotAllowed,
           type: "server",
         });
       });
@@ -214,8 +273,10 @@ export default function BrandingSettingsPage({ locale }) {
     }
   }
 
-  if (status === "loading") return <BrandingSettingsLoading messages={messages} />;
-  if (status === "error") return <BrandingLoadError messages={messages} onRetry={refreshBranding} />;
+  if (status === "loading")
+    return <BrandingSettingsLoading messages={messages} />;
+  if (status === "error")
+    return <BrandingLoadError messages={messages} onRetry={refreshBranding} />;
 
   return (
     <EditorPage
@@ -234,28 +295,65 @@ export default function BrandingSettingsPage({ locale }) {
       description={messages.description}
       title={messages.title}
     >
-      <form className="space-y-5 sm:space-y-6" id="branding-settings-form" noValidate onSubmit={handleSubmit(onSubmit)}>
+      <form
+        className="space-y-5 sm:space-y-6"
+        id="branding-settings-form"
+        noValidate
+        onSubmit={handleSubmit(onSubmit)}
+      >
         {isDirty && (
-          <div className="rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950" role="status">
+          <div
+            className="rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950"
+            role="status"
+          >
             {messages.unsaved}
           </div>
         )}
 
-        <EditorSection description={messages.colorsDescription} title={messages.colorsTitle}>
+        <EditorSection
+          description={messages.colorsDescription}
+          title={messages.colorsTitle}
+        >
           <div className="grid gap-5 md:grid-cols-2">
-            <ColorField error={errors.primaryColor?.message} label={messages.primaryColor} messages={messages} name="primaryColor" register={register} setValue={setValue} value={primaryColor} />
-            <ColorField error={errors.secondaryColor?.message} label={messages.secondaryColor} messages={messages} name="secondaryColor" register={register} setValue={setValue} value={secondaryColor} />
+            <ColorField
+              error={errors.primaryColor?.message}
+              label={messages.primaryColor}
+              messages={messages}
+              name="primaryColor"
+              register={register}
+              setValue={setValue}
+              value={primaryColor}
+            />
+            <ColorField
+              error={errors.secondaryColor?.message}
+              label={messages.secondaryColor}
+              messages={messages}
+              name="secondaryColor"
+              register={register}
+              setValue={setValue}
+              value={secondaryColor}
+            />
           </div>
         </EditorSection>
 
-        <EditorSection description={messages.assetsDescription} title={messages.assetsTitle}>
+        <EditorSection
+          description={messages.assetsDescription}
+          title={messages.assetsTitle}
+        >
           <div className="grid gap-6 lg:grid-cols-3">
             <div className="space-y-3">
               <FileFieldController
                 accept=".jpg,.jpeg,.png,.webp"
                 control={control}
                 disabled={isSubmitting}
-                existingFile={branding.hasDarkLogo ? { name: messages.fileField.existingFile, url: branding.darkLogoUrl } : undefined}
+                existingFile={
+                  branding.hasDarkLogo
+                    ? {
+                        name: messages.fileField.existingFile,
+                        url: branding.darkLogoUrl,
+                      }
+                    : undefined
+                }
                 helpText={messages.darkLogoHelp}
                 label={messages.darkLogo}
                 maxSizeBytes={logoMaxSizeBytes}
@@ -273,7 +371,14 @@ export default function BrandingSettingsPage({ locale }) {
                 accept=".jpg,.jpeg,.png,.webp"
                 control={control}
                 disabled={isSubmitting}
-                existingFile={branding.hasWhiteLogo ? { name: messages.fileField.existingFile, url: branding.whiteLogoUrl } : undefined}
+                existingFile={
+                  branding.hasWhiteLogo
+                    ? {
+                        name: messages.fileField.existingFile,
+                        url: branding.whiteLogoUrl,
+                      }
+                    : undefined
+                }
                 helpText={messages.whiteLogoHelp}
                 label={messages.whiteLogo}
                 maxSizeBytes={logoMaxSizeBytes}
@@ -291,7 +396,14 @@ export default function BrandingSettingsPage({ locale }) {
                 accept=".png,.ico"
                 control={control}
                 disabled={isSubmitting}
-                existingFile={branding.hasFavicon ? { name: messages.fileField.existingFile, url: branding.faviconUrl } : undefined}
+                existingFile={
+                  branding.hasFavicon
+                    ? {
+                        name: messages.fileField.existingFile,
+                        url: branding.faviconUrl,
+                      }
+                    : undefined
+                }
                 helpText={messages.faviconHelp}
                 label={messages.favicon}
                 maxSizeBytes={faviconMaxSizeBytes}
@@ -308,16 +420,37 @@ export default function BrandingSettingsPage({ locale }) {
         </EditorSection>
       </form>
       <MediaPickerDialog
-        accept={pickerTarget === "favicon" ? ".png,.ico" : ".jpg,.jpeg,.png,.webp"}
+        accept={
+          pickerTarget === "favicon" ? ".png,.ico" : ".jpg,.jpeg,.png,.webp"
+        }
         dir={locale === "en" ? "ltr" : "rtl"}
         locale={locale}
-        maxSizeBytes={pickerTarget === "favicon" ? faviconMaxSizeBytes : logoMaxSizeBytes}
-        onOpenChange={(open) => { if (!open) setPickerTarget(null); }}
-        onSelect={(item) => setValue(pickerTarget, { file: null, media: item, removeExisting: false }, { shouldDirty: true, shouldValidate: true })}
+        maxSizeBytes={
+          pickerTarget === "favicon" ? faviconMaxSizeBytes : logoMaxSizeBytes
+        }
+        onOpenChange={(open) => {
+          if (!open) setPickerTarget(null);
+        }}
+        onSelect={(item) =>
+          setValue(
+            pickerTarget,
+            { file: null, media: item, removeExisting: false },
+            { shouldDirty: true, shouldValidate: true },
+          )
+        }
         open={Boolean(pickerTarget)}
-        usable={(item) => pickerTarget === "favicon"
-          ? ["image/png", "image/x-icon", "image/vnd.microsoft.icon"].includes(item.mime_type) && item.file_size <= faviconMaxSizeBytes
-          : ["image/jpeg", "image/png", "image/webp"].includes(item.mime_type) && item.file_size <= logoMaxSizeBytes}
+        usable={(item) =>
+          pickerTarget === "favicon"
+            ? [
+                "image/png",
+                "image/x-icon",
+                "image/vnd.microsoft.icon",
+              ].includes(item.mime_type) &&
+              item.file_size <= faviconMaxSizeBytes
+            : ["image/jpeg", "image/png", "image/webp"].includes(
+                item.mime_type,
+              ) && item.file_size <= logoMaxSizeBytes
+        }
       />
     </EditorPage>
   );

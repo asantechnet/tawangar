@@ -1,5 +1,5 @@
 import FooterSettingsProvider from "./content/FooterSettingsProvider";
-import FooterSettingsPage from "./dashboard/pages/FooterSettingsPage";
+import { lazy, Suspense } from "react";
 import { createBrowserRouter, Navigate, RouterProvider, useLocation } from "react-router-dom";
 import { UnsavedChangesProvider } from "./dashboard/components/editor/UnsavedChangesProvider";
 import { Toaster } from "sonner";
@@ -18,56 +18,65 @@ import QuickAdmission from "./components/home/QuickAdmission";
 import StudyAbroadSection from "./components/home/StudyAbroadSection";
 import PublicLayout from "./layouts/PublicLayout";
 import { localizedPath, parseLocalizedPath } from "./lib/localizedPath";
-import AboutPage from "./pages/AboutPage";
-import AchievementsPage from "./pages/AchievementsPage";
-import BlogPage from "./pages/BlogPage";
-import BlogPostPage from "./pages/BlogPostPage";
-import ContentPage from "./pages/ContentPage";
-import NotFoundPage from "./pages/NotFoundPage";
-import ContactPage from "./pages/ContactPage";
-import JobDetailPage from "./pages/JobDetailPage";
-import JobsPage from "./pages/JobsPage";
-import ServicesPage from "./pages/ServicesPage";
-import ServiceDetailPage from "./pages/ServiceDetailPage";
-import StudyAbroadPage from "./pages/StudyAbroadPage";
-import StudyCountryDetailPage from "./pages/StudyCountryDetailPage";
-import { PartnersPage, ScholarshipsPage, ScholarshipDetailPage } from "./pages/CatalogPages";
+import useSiteMetadata from "./lib/useSiteMetadata";
 
-import DashboardLayout from "./dashboard/layouts/DashboardLayout";
-import DashboardOverviewPage from "./dashboard/pages/DashboardOverviewPage";
-import DashboardPlaceholderPage from "./dashboard/pages/DashboardPlaceholderPage";
-import AdministratorProfilePage from "./dashboard/pages/AdministratorProfilePage";
-import BrandingSettingsPage from "./dashboard/pages/BrandingSettingsPage";
-import MediaLibraryPage from "./dashboard/pages/MediaLibraryPage";
-import BlogListPage from "./dashboard/pages/BlogListPage";
-import BlogEditorPage from "./dashboard/pages/BlogEditorPage";
-import ServiceListPage from "./dashboard/pages/ServiceListPage";
-import ServiceEditorPage from "./dashboard/pages/ServiceEditorPage";
-import { ProcessListPage } from "./dashboard/pages/ProcessListPage";
-import ProcessEditorPage from "./dashboard/pages/ProcessEditorPage";
-import TeamListPage from "./dashboard/pages/TeamListPage";
-import TeamEditorPage from "./dashboard/pages/TeamEditorPage";
-import AchievementListPage from "./dashboard/pages/AchievementListPage";
-import AchievementEditorPage from "./dashboard/pages/AchievementEditorPage";
-import TestimonialListPage from "./dashboard/pages/TestimonialListPage";
-import TestimonialEditorPage from "./dashboard/pages/TestimonialEditorPage";
-import StudyCountryListPage from "./dashboard/pages/StudyCountryListPage";
-import StudyCountryEditorPage from "./dashboard/pages/StudyCountryEditorPage";
-import JobListPage from "./dashboard/pages/JobListPage";
-import JobEditorPage from "./dashboard/pages/JobEditorPage";
-import { CatalogListPage, ScholarshipEditorPage } from "./dashboard/pages/CatalogDashboardPages";
-import SectionSettingsPage from "./dashboard/pages/SectionSettingsPage";
-import EmailConfigurationPage from "./dashboard/pages/EmailConfigurationPage";
-import AboutSettingsPage from "./dashboard/pages/AboutSettingsPage";
-import HomeHeroSettingsPage from "./dashboard/pages/HomeHeroSettingsPage";
 import { getAuthRoute } from "./auth/authRoutes";
-import AuthPages from "./auth/AuthPages";
+import AuthPageSkeleton from "./auth/AuthPageSkeleton";
 import { AuthProvider } from "./auth/AuthProvider";
-import { DashboardAccess, LoginAccess } from "./auth/DashboardAccess";
 import BrandingProvider from "./branding/BrandingProvider";
+
+const FooterSettingsPage = lazy(() => import("./dashboard/pages/FooterSettingsPage"));
+const AboutPage = lazy(() => import("./pages/AboutPage"));
+const AchievementsPage = lazy(() => import("./pages/AchievementsPage"));
+const BlogPage = lazy(() => import("./pages/BlogPage"));
+const BlogPostPage = lazy(() => import("./pages/BlogPostPage"));
+const ContentPage = lazy(() => import("./pages/ContentPage"));
+const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
+const ContactPage = lazy(() => import("./pages/ContactPage"));
+const JobDetailPage = lazy(() => import("./pages/JobDetailPage"));
+const JobsPage = lazy(() => import("./pages/JobsPage"));
+const ServicesPage = lazy(() => import("./pages/ServicesPage"));
+const ServiceDetailPage = lazy(() => import("./pages/ServiceDetailPage"));
+const StudyAbroadPage = lazy(() => import("./pages/StudyAbroadPage"));
+const StudyCountryDetailPage = lazy(() => import("./pages/StudyCountryDetailPage"));
+const PartnersPage = lazy(() => import("./pages/CatalogPages").then((module) => ({ default: module.PartnersPage })));
+const ScholarshipsPage = lazy(() => import("./pages/CatalogPages").then((module) => ({ default: module.ScholarshipsPage })));
+const ScholarshipDetailPage = lazy(() => import("./pages/CatalogPages").then((module) => ({ default: module.ScholarshipDetailPage })));
+const DashboardLayout = lazy(() => import("./dashboard/layouts/DashboardLayout"));
+const DashboardOverviewPage = lazy(() => import("./dashboard/pages/DashboardOverviewPage"));
+const DashboardPlaceholderPage = lazy(() => import("./dashboard/pages/DashboardPlaceholderPage"));
+const AdministratorProfilePage = lazy(() => import("./dashboard/pages/AdministratorProfilePage"));
+const BrandingSettingsPage = lazy(() => import("./dashboard/pages/BrandingSettingsPage"));
+const MediaLibraryPage = lazy(() => import("./dashboard/pages/MediaLibraryPage"));
+const BlogListPage = lazy(() => import("./dashboard/pages/BlogListPage"));
+const BlogEditorPage = lazy(() => import("./dashboard/pages/BlogEditorPage"));
+const ServiceListPage = lazy(() => import("./dashboard/pages/ServiceListPage"));
+const ServiceEditorPage = lazy(() => import("./dashboard/pages/ServiceEditorPage"));
+const ProcessListPage = lazy(() => import("./dashboard/pages/ProcessListPage").then((module) => ({ default: module.ProcessListPage })));
+const ProcessEditorPage = lazy(() => import("./dashboard/pages/ProcessEditorPage"));
+const TeamListPage = lazy(() => import("./dashboard/pages/TeamListPage"));
+const TeamEditorPage = lazy(() => import("./dashboard/pages/TeamEditorPage"));
+const AchievementListPage = lazy(() => import("./dashboard/pages/AchievementListPage"));
+const AchievementEditorPage = lazy(() => import("./dashboard/pages/AchievementEditorPage"));
+const TestimonialListPage = lazy(() => import("./dashboard/pages/TestimonialListPage"));
+const TestimonialEditorPage = lazy(() => import("./dashboard/pages/TestimonialEditorPage"));
+const StudyCountryListPage = lazy(() => import("./dashboard/pages/StudyCountryListPage"));
+const StudyCountryEditorPage = lazy(() => import("./dashboard/pages/StudyCountryEditorPage"));
+const JobListPage = lazy(() => import("./dashboard/pages/JobListPage"));
+const JobEditorPage = lazy(() => import("./dashboard/pages/JobEditorPage"));
+const CatalogListPage = lazy(() => import("./dashboard/pages/CatalogDashboardPages").then((module) => ({ default: module.CatalogListPage })));
+const ScholarshipEditorPage = lazy(() => import("./dashboard/pages/CatalogDashboardPages").then((module) => ({ default: module.ScholarshipEditorPage })));
+const SectionSettingsPage = lazy(() => import("./dashboard/pages/SectionSettingsPage"));
+const EmailConfigurationPage = lazy(() => import("./dashboard/pages/EmailConfigurationPage"));
+const AboutSettingsPage = lazy(() => import("./dashboard/pages/AboutSettingsPage"));
+const HomeHeroSettingsPage = lazy(() => import("./dashboard/pages/HomeHeroSettingsPage"));
+const AuthPages = lazy(() => import("./auth/AuthPages"));
+const DashboardAccess = lazy(() => import("./auth/DashboardAccess").then((module) => ({ default: module.DashboardAccess })));
+const LoginAccess = lazy(() => import("./auth/DashboardAccess").then((module) => ({ default: module.LoginAccess })));
 
 function LocalizedSite() {
   const { pathname, search } = useLocation();
+  useSiteMetadata(pathname);
   const { locale: requestedLocale, slug, page, blogSlug, jobSlug, studyCountrySlug, serviceSlug, scholarshipSlug, dashboardPath } =
     parseLocalizedPath(pathname);
   // Turkish and German content is not yet available in the existing CMS.
@@ -78,9 +87,13 @@ function LocalizedSite() {
   if (authRoute) {
     const authPage = <AuthPages locale={locale} route={authRoute} />;
 
-    return authRoute.page === "login"
-      ? <LoginAccess locale={locale}>{authPage}</LoginAccess>
-      : authPage;
+    return (
+      <Suspense fallback={<AuthPageSkeleton locale={locale} form={authRoute.page} />}>
+        {authRoute.page === "login"
+          ? <LoginAccess locale={locale}>{authPage}</LoginAccess>
+          : authPage}
+      </Suspense>
+    );
   }
 
   if (dashboardPath !== null) {
@@ -97,6 +110,7 @@ function LocalizedSite() {
     }
 
     return (
+      <Suspense fallback={null}>
       <DashboardAccess locale={requestedLocale} path={dashboardPath}>
         <DashboardLayout activePath={dashboardPath} locale={requestedLocale}>
           {dashboardPath === "" ? (
@@ -176,6 +190,7 @@ function LocalizedSite() {
           )}
         </DashboardLayout>
       </DashboardAccess>
+      </Suspense>
     );
   }
 
@@ -184,7 +199,7 @@ function LocalizedSite() {
   ) {
     return (
       <PublicLayout locale={requestedLocale} slug={slug} hideChrome>
-        <NotFoundPage locale={locale} />
+        <Suspense fallback={null}><NotFoundPage locale={locale} /></Suspense>
       </PublicLayout>
     );
   }
@@ -210,6 +225,7 @@ function LocalizedSite() {
             locale={requestedLocale}
             page={page}
           />}
+          <Suspense fallback={null}>
           {scholarshipSlug ? (
             <ScholarshipDetailPage key={`${requestedLocale}:${scholarshipSlug}`} locale={requestedLocale} slug={scholarshipSlug} />
           ) : serviceSlug ? (
@@ -241,13 +257,14 @@ function LocalizedSite() {
           ) : (
             <ContentPage pageKey={page.key} />
           )}
+          </Suspense>
         </>
       )}
     </PublicLayout>
   );
 }
 
-const router = createBrowserRouter([{ path: "*", element: <RouteContent /> }], { basename: import.meta.env.BASE_URL });
+const router = createBrowserRouter([{ path: "*", element: <RouteContent /> }], { basename: import.meta.env.VITE_ROUTER_BASE_PATH || "/" });
 
 export default function App() {
   return (

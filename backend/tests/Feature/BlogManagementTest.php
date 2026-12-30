@@ -7,6 +7,8 @@ use App\Models\BlogCategory;
 use App\Models\BlogPost;
 use App\Models\MediaItem;
 use App\Models\User;
+use Database\Seeders\BlogContentSeeder;
+use Database\Seeders\ExpandedBlogContentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -72,6 +74,41 @@ class BlogManagementTest extends TestCase
         $this->postJson('/api/blog-categories', $data)->assertOk()->assertJsonPath('slug', 'education-2')->assertJsonPath('names.en', 'Education 2');
         $this->putJson('/api/blog-categories/'.$first, ['names' => ['en' => 'Learning']])->assertOk()->assertJsonPath('slug', 'education');
         $this->assertDatabaseHas('blog_categories', ['id' => $second, 'slug' => 'education-1']);
+    }
+
+    public function test_unused_category_can_be_deleted(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $category = BlogCategory::create(['slug' => 'unused']);
+        $category->translations()->create(['locale' => 'en', 'name' => 'Unused']);
+
+        $this->deleteJson('/api/blog-categories/'.$category->id)->assertNoContent();
+
+        $this->assertDatabaseMissing('blog_categories', ['id' => $category->id]);
+        $this->assertDatabaseMissing('blog_category_translations', ['blog_category_id' => $category->id]);
+    }
+
+    public function test_seeded_articles_are_expanded_in_all_languages_without_changing_existing_post_settings(): void
+    {
+        $post = BlogPost::create(['slug' => 'planning-your-study-abroad-journey', 'status' => 'draft', 'published_at' => '2020-01-01']);
+        $post->translations()->create(['locale' => 'en', 'title' => 'Existing title', 'body' => $this->document('Old body')]);
+
+        $this->seed(ExpandedBlogContentSeeder::class);
+        $this->seed(ExpandedBlogContentSeeder::class);
+
+        $this->assertDatabaseHas('blog_posts', ['id' => $post->id, 'status' => 'draft', 'published_at' => '2020-01-01']);
+        $this->assertSame('Existing title', $post->translations()->where('locale', 'en')->firstOrFail()->title);
+        $this->assertSame(6, BlogPost::count());
+        foreach (BlogPost::with('translations')->get() as $article) {
+            $this->assertCount(5, $article->translations);
+            foreach ($article->translations as $translation) {
+                $this->assertCount(3, $translation->body['content']);
+            }
+        }
+        $translation = $post->translations()->where('locale', 'en')->firstOrFail();
+        $translation->update(['body' => $this->document('Editorial update')]);
+        $this->seed(BlogContentSeeder::class);
+        $this->assertSame('Editorial update', BlogText::plainText($translation->fresh()->body));
     }
 
     public function test_publish_validation_media_author_and_plain_excerpt(): void

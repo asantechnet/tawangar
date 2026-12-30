@@ -89,7 +89,7 @@ class FooterSettingsTest extends TestCase
     {
         return [
             'translations' => array_fill_keys(['en', 'fa', 'ps'], ['description' => 'متن آزمایشی', 'address' => 'Kabul']),
-            'phone' => '+93 79 433 0304', 'whatsapp_phone' => '+93 77 760 5740', 'email' => 'info@rrswo.org',
+            'phone' => '+93 79 433 0304', 'whatsapp_phone' => '+93 77 760 5740', 'email' => 'info@tawangar.com',
             'instagram' => null, 'facebook' => 'https://facebook.com/example', 'twitter' => null, 'youtube' => null,
         ];
     }
